@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dag-skill-eviction"
+version = "0.1.0"
+description = "Feature-gated DAG context optimization with skill eviction, parallel fan-out, arbiter decision tree, node-isolated replay, and trace diff."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "python-chess>=1.10.0",
+    "openai>=1.30.0",
+    "python-dotenv>=1.0.0",
+    "pytest>=8.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.setuptools.packages.find]
+include = ["src*", "evals*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

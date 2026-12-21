@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.env
+traces/*.jsonl
+traces/*_failures_snapshot.json
+traces/gm2800_pro_report.json
+traces/n100_sonnet_report.json
+traces/three_modes_report.json

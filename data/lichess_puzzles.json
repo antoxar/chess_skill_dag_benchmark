@@ -1,0 +1,208 @@
+[
+  {
+    "id": "lichess_0000H",
+    "puzzle_id": "0000H",
+    "ply": 29,
+    "fen": "r4rk1/pp3ppp/8/2bqp2Q/3N4/P2Bn2P/1PPN1P2/R1B2RK1 b - - 0 15",
+    "rating": 1554,
+    "themes": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+    ],
+    "bucket": "mate_in_1",
+    "reset_router": true,
+    "ground_truth_best_uci": "d5g2",
+    "ground_truth_best_san": "Qg2#"
+  },
+  {
+    "id": "lichess_00008",
+    "puzzle_id": "00008",
+    "ply": 48,
+    "fen": "r6k/pp2r2p/4Rp1Q/3p4/8/1N1P2b1/PqP3PP/7K w - - 0 25",
+    "rating": 1811,
+    "themes": [
+      "crushing",
+      "hangingPiece",
+      "long",
+      "middlegame"
+    ],
+    "bucket": "middlegame_2q",
+    "reset_router": true,
+    "ground_truth_best_uci": "e6e7",
+    "ground_truth_best_san": "Rxe7"
+  },
+  {
+    "id": "lichess_001m3",
+    "puzzle_id": "001m3",
+    "ply": 75,
+    "fen": "7r/6k1/2b1Rp2/8/P1N3p1/5nP1/5P2/Q4K2 b - - 0 38",
+    "rating": 1455,
+    "themes": [
+      "advantage",
+      "endgame",
+      "short",
+      "skewer"
+    ],
+    "bucket": "single_queen",
+    "reset_router": true,
+    "ground_truth_best_uci": "h8h1",
+    "ground_truth_best_san": "Rh1+"
+  },
+  {
+    "id": "lichess_0008Q",
+    "puzzle_id": "0008Q",
+    "ply": 127,
+    "fen": "8/5R2/1p2P3/p4r2/P6p/1P3Pk1/4K3/8 b - - 2 64",
+    "rating": 1383,
+    "themes": [
+      "advantage",
+      "endgame",
+      "rookEndgame",
+      "short"
+    ],
+    "bucket": "queenless",
+    "reset_router": true,
+    "ground_truth_best_uci": "f5e5",
+    "ground_truth_best_san": "Re5+"
+  },
+  {
+    "id": "lichess_000Vc",
+    "puzzle_id": "000Vc",
+    "ply": 105,
+    "fen": "8/8/4k1p1/2KpP2P/5P2/8/8/8 b - - 0 53",
+    "rating": 1569,
+    "themes": [
+      "crushing",
+      "endgame",
+      "long",
+      "pawnEndgame"
+    ],
+    "bucket": "endgame",
+    "reset_router": true,
+    "ground_truth_best_uci": "g6h5",
+    "ground_truth_best_san": "gxh5"
+  },
+  {
+    "id": "lichess_000Sa",
+    "puzzle_id": "000Sa",
+    "ply": 64,
+    "fen": "2Q2bk1/5p1p/p5p1/2p3P1/4B3/7P/qPr2P2/2K4R w - - 0 33",
+    "rating": 1476,
+    "themes": [
+      "advantage",
+      "endgame",
+      "short"
+    ],
+    "bucket": "opposite_bishops",
+    "reset_router": true,
+    "ground_truth_best_uci": "e4c2",
+    "ground_truth_best_san": "Bxc2"
+  },
+  {
+    "id": "lichess_001wb",
+    "puzzle_id": "001wb",
+    "ply": 33,
+    "fen": "r3k2r/pb1p1ppp/1b4q1/1Q2P3/8/2NP1PP1/PP4P1/R1B2R1K b kq - 0 17",
+    "rating": 1149,
+    "themes": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+    ],
+    "bucket": "mate_in_1",
+    "reset_router": true,
+    "ground_truth_best_uci": "g6h5",
+    "ground_truth_best_san": "Qh5#"
+  },
+  {
+    "id": "lichess_0000D",
+    "puzzle_id": "0000D",
+    "ply": 53,
+    "fen": "5rk1/1p3ppp/pq1Q1b2/8/8/1P3N2/P4PPP/3R2K1 b - - 3 27",
+    "rating": 1529,
+    "themes": [
+      "advantage",
+      "endgame",
+      "short"
+    ],
+    "bucket": "middlegame_2q",
+    "reset_router": true,
+    "ground_truth_best_uci": "f8d8",
+    "ground_truth_best_san": "Rd8"
+  },
+  {
+    "id": "lichess_002Z9",
+    "puzzle_id": "002Z9",
+    "ply": 68,
+    "fen": "4r1k1/1p2R1p1/p2p2Pp/P1pP4/8/1R3p2/1P1q3P/5B1K w - - 0 35",
+    "rating": 1231,
+    "themes": [
+      "endgame",
+      "hangingPiece",
+      "master",
+      "mate",
+      "mateIn1",
+      "oneMove"
+    ],
+    "bucket": "single_queen",
+    "reset_router": true,
+    "ground_truth_best_uci": "e7e8",
+    "ground_truth_best_san": "Rxe8#"
+  },
+  {
+    "id": "lichess_000Zo",
+    "puzzle_id": "000Zo",
+    "ply": 69,
+    "fen": "4r3/1k6/pp3P2/1b5p/3R1p2/P1R2P2/1P4PP/6K1 b - - 0 35",
+    "rating": 1363,
+    "themes": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "operaMate",
+      "short"
+    ],
+    "bucket": "queenless",
+    "reset_router": true,
+    "ground_truth_best_uci": "e8e1",
+    "ground_truth_best_san": "Re1+"
+  },
+  {
+    "id": "lichess_000rO",
+    "puzzle_id": "000rO",
+    "ply": 115,
+    "fen": "3R4/8/8/KB2b3/1p6/1P2k3/3p4/8 b - - 0 58",
+    "rating": 1110,
+    "themes": [
+      "crushing",
+      "endgame",
+      "fork",
+      "master",
+      "short"
+    ],
+    "bucket": "endgame",
+    "reset_router": true,
+    "ground_truth_best_uci": "e5c7",
+    "ground_truth_best_san": "Bc7+"
+  },
+  {
+    "id": "lichess_000aY",
+    "puzzle_id": "000aY",
+    "ply": 29,
+    "fen": "r4rk1/pp2Bppp/2n1b3/q1pp4/8/P1Q2NP1/1PP1PP1P/2KR3R b - - 1 15",
+    "rating": 1412,
+    "themes": [
+      "advantage",
+      "master",
+      "middlegame",
+      "short"
+    ],
+    "bucket": "opposite_bishops",
+    "reset_router": true,
+    "ground_truth_best_uci": "a5c3",
+    "ground_truth_best_san": "Qxc3"
+  }
+]

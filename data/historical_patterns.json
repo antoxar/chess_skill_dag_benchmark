@@ -1,0 +1,98 @@
+[
+  {
+    "id": "back_rank_deflection",
+    "phase": "middlegame",
+    "triggers": ["back_rank_weakness", "deflection"],
+    "title": "Back-rank mate & deflection",
+    "historical_ref": "Capablanca vs Bernstein (1914) / Adams vs Torre (1920)",
+    "heuristic": "Exploit an unventilated king by deflecting the back-rank defender with checks or queen/rook sacrifices."
+  },
+  {
+    "id": "hanging_piece_punish",
+    "phase": "middlegame",
+    "triggers": ["hanging_opponent_pieces", "wins_material"],
+    "title": "Punish hanging/overloaded pieces",
+    "historical_ref": "Morphy Opera Game (1858)",
+    "heuristic": "When an opponent piece is undefended or under-defended, capture or double-attack before retreating."
+  },
+  {
+    "id": "fork_double_attack",
+    "phase": "middlegame",
+    "triggers": ["fork_candidates", "check"],
+    "title": "Double attack & knight/queen fork",
+    "historical_ref": "Alekhine tactical miniatures",
+    "heuristic": "Prioritize checks and forks hitting king plus a loose rook, queen, or minor piece simultaneously."
+  },
+  {
+    "id": "pin_exploitation",
+    "phase": "middlegame",
+    "triggers": ["pinned_pieces"],
+    "title": "Pile up on the pinned piece",
+    "historical_ref": "Anderssen / Rubinstein pin motifs",
+    "heuristic": "A pinned piece cannot defend or recapture safely; strike it with a lower-value piece or overload its neighbor."
+  },
+  {
+    "id": "kingside_open_file_attack",
+    "phase": "middlegame",
+    "triggers": ["open_files", "back_rank_weakness"],
+    "title": "Open-file battery against castled king",
+    "historical_ref": "Kasparov vs Topalov (1999) / Tal sacrifices",
+    "heuristic": "Occupy open files with heavy pieces and trade off the defender's key fianchettoed/castled guard."
+  },
+  {
+    "id": "single_queen_coordination",
+    "phase": "middlegame",
+    "triggers": ["single_queen_asymmetry", "hanging_opponent_pieces"],
+    "title": "Lone queen vs coordinated pieces",
+    "historical_ref": "Botvinnik / Karpov asymmetry endgames",
+    "heuristic": "With the lone queen, attack far-apart weak pawns; against the lone queen, coordinate rooks on protected squares."
+  },
+  {
+    "id": "passed_pawn_race",
+    "phase": "endgame",
+    "triggers": ["passed_pawns", "wins_material"],
+    "title": "Passed pawn race & rule of the square",
+    "historical_ref": "Reti study (1921)",
+    "heuristic": "Check if the enemy king enters the pawn's square; count promotion tempos including checking replies."
+  },
+  {
+    "id": "king_opposition_key_squares",
+    "phase": "endgame",
+    "triggers": ["direct_opposition", "passed_pawns"],
+    "title": "King opposition & key squares",
+    "historical_ref": "Philidor / Classical K+P theory",
+    "heuristic": "Seize direct opposition or outflank laterally so the active king infiltrates ahead of its pawns."
+  },
+  {
+    "id": "rook_behind_passer",
+    "phase": "endgame",
+    "triggers": ["rook_behind_passer", "passed_pawns"],
+    "title": "Tarrasch rule: rook behind passer",
+    "historical_ref": "Tarrasch / Rubinstein rook endgames",
+    "heuristic": "Place your rook behind the most advanced passed pawn (yours or the opponent's) to maximize scope."
+  },
+  {
+    "id": "opposite_bishop_blockade",
+    "phase": "endgame",
+    "triggers": ["opposite_bishops_endgame"],
+    "title": "Opposite-colored bishop fortress/blockade",
+    "historical_ref": "Averbakh / Dvoretsky endgame manual",
+    "heuristic": "Defenders blockade on their bishop's color; attackers create two separated passed pawns to stretch defense."
+  },
+  {
+    "id": "opening_center_tempo",
+    "phase": "opening",
+    "triggers": ["opening_principles", "check"],
+    "title": "Central control & king safety tempo",
+    "historical_ref": "Steinitz / Morphy opening canon",
+    "heuristic": "Claim the center with pawns and minor pieces while avoiding premature flank grabs before castling."
+  },
+  {
+    "id": "tactical_defense_interposition",
+    "phase": "middlegame",
+    "triggers": ["our_hanging_pieces", "defends_threat"],
+    "title": "Prophylactic defense & counter-threat",
+    "historical_ref": "Petrosian / Nimzowitsch prophylaxis",
+    "heuristic": "First verify your own loose pieces and king threats; prefer active defense that neutralizes and counters."
+  }
+]

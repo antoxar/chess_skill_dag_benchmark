@@ -1,0 +1,238 @@
+[
+  {
+    "id": "book_start",
+    "ply": 0,
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "move_history": [],
+    "reset_router": true,
+    "in_opening_book": true,
+    "ground_truth_best_uci": "e2e4",
+    "expected_events": [],
+    "expected_branches": []
+  },
+  {
+    "id": "book_after_e4",
+    "ply": 1,
+    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "move_history": [
+      "e4"
+    ],
+    "reset_router": false,
+    "in_opening_book": true,
+    "ground_truth_best_uci": "e7e5",
+    "expected_events": [],
+    "expected_branches": []
+  },
+  {
+    "id": "open_game_italian",
+    "ply": 5,
+    "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+    "move_history": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4"
+    ],
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [],
+    "expected_branches": [
+      "opening_principles",
+      "open_game",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "anti_gambit_early_queen",
+    "ply": 6,
+    "fen": "r1bqkbnr/pppp1p1p/2n3p1/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+    "move_history": [
+      "e4",
+      "e5",
+      "Qh5",
+      "Nc6",
+      "Bc4",
+      "g6"
+    ],
+    "reset_router": false,
+    "in_opening_book": false,
+    "ground_truth_best_uci": "h5f3",
+    "expected_events": [],
+    "expected_branches": [
+      "opening_principles",
+      "anti_gambit_tactics",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "semi_open_sicilian",
+    "ply": 7,
+    "fen": "rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+    "move_history": [
+      "e4",
+      "c5",
+      "Nf3",
+      "d6",
+      "d4",
+      "cxd4",
+      "Nxd4"
+    ],
+    "reset_router": true,
+    "in_opening_book": false,
+    "expected_events": [],
+    "expected_branches": [
+      "opening_principles",
+      "semi_open_game",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "closed_center_qgd",
+    "ply": 8,
+    "fen": "rnbqk2r/ppp1bppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5",
+    "move_history": [
+      "d4",
+      "d5",
+      "c4",
+      "e6",
+      "Nc3",
+      "Nf6",
+      "Bg5",
+      "Be7"
+    ],
+    "reset_router": true,
+    "in_opening_book": false,
+    "expected_events": [],
+    "expected_branches": [
+      "opening_principles",
+      "closed_center",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "exited_opening_ruy_lopez",
+    "ply": 14,
+    "fen": "r1bq1rk1/2ppbppp/p1n2n2/1p2p3/4P3/1B3N2/PPPP1PPP/RNBQR1K1 w - - 2 8",
+    "move_history": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5",
+      "a6",
+      "Ba4",
+      "Nf6",
+      "O-O",
+      "Be7",
+      "Re1",
+      "b5",
+      "Bb3",
+      "O-O"
+    ],
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [
+      "exited_opening"
+    ],
+    "expected_branches": [
+      "middlegame_attack",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "middlegame_in_check",
+    "ply": 18,
+    "fen": "r1bq1rk1/ppp2Bpp/2n5/3p4/3P4/2N2N2/PPP2PPP/R1BQ1RK1 b - - 0 11",
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [],
+    "expected_branches": [
+      "middlegame_attack",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "transition_single_queen",
+    "ply": 24,
+    "fen": "r4rk1/ppp2ppp/2n2n2/3p4/3P4/2NB1N2/PPP2PPP/R2Q1RK1 w - - 0 13",
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [
+      "single_queen_asymmetry"
+    ],
+    "expected_branches": [
+      "single_queen_asymmetry",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "reset_two_queens_setup",
+    "ply": 28,
+    "fen": "r1bq1rk1/ppp2ppp/2n2n2/3p4/3P4/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 15",
+    "reset_router": true,
+    "in_opening_book": false,
+    "expected_events": [
+      "exited_opening"
+    ],
+    "expected_branches": [
+      "middlegame_attack",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "transition_queens_traded",
+    "ply": 30,
+    "fen": "r1b2rk1/ppp2ppp/2n2n2/3p4/3P4/2NB1N2/PPP2PPP/R1B2RK1 w - - 0 16",
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [
+      "queens_traded"
+    ],
+    "expected_branches": [
+      "queenless_play",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "opposite_bishops_middlegame",
+    "ply": 36,
+    "fen": "r4rk1/ppp1bppp/8/3p4/2BP4/5N2/PPP2PPP/R4RK1 w - - 0 19",
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [
+      "opposite_bishops_detected"
+    ],
+    "expected_branches": [
+      "queenless_play",
+      "opposite_bishops",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "entered_endgame_ocb",
+    "ply": 44,
+    "fen": "3r2k1/p3b2p/8/8/8/3B4/P6P/4R1K1 w - - 0 23",
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [
+      "entered_endgame"
+    ],
+    "expected_branches": [
+      "endgame_conversion",
+      "opposite_bishops",
+      "tactics_forcing"
+    ]
+  },
+  {
+    "id": "pure_endgame_conversion",
+    "ply": 52,
+    "fen": "6k1/6p1/8/4P3/8/8/5K2/4R3 w - - 0 27",
+    "reset_router": false,
+    "in_opening_book": false,
+    "expected_events": [],
+    "expected_branches": [
+      "endgame_conversion"
+    ]
+  }
+]

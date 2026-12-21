@@ -1,0 +1,112 @@
+{
+  "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1": {
+    "san": "e4",
+    "uci": "e2e4",
+    "opening": "King's Pawn Opening"
+  },
+  "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1": {
+    "san": "e5",
+    "uci": "e7e5",
+    "opening": "Open Game"
+  },
+  "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2": {
+    "san": "Nf3",
+    "uci": "g1f3",
+    "opening": "King's Knight Opening"
+  },
+  "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2": {
+    "san": "Nf3",
+    "uci": "g1f3",
+    "opening": "Sicilian Defense"
+  },
+  "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1": {
+    "san": "d5",
+    "uci": "d7d5",
+    "opening": "Closed Game"
+  },
+  "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2": {
+    "san": "Bf4",
+    "uci": "c1f4",
+    "opening": "London System"
+  },
+  "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3": {
+    "san": "Bb5",
+    "uci": "f1b5",
+    "opening": "Ruy Lopez"
+  },
+  "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2": {
+    "san": "d4",
+    "uci": "d2d4",
+    "opening": "French Defense"
+  },
+  "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4": {
+    "san": "Ba4",
+    "uci": "b5a4",
+    "opening": "Ruy Lopez (Morphy Defense)"
+  },
+  "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2": {
+    "san": "d6",
+    "uci": "d7d6",
+    "opening": "Sicilian Defense (Open)"
+  },
+  "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/8/PPP2PPP/RNBQKB1R w KQkq - 1 5": {
+    "san": "Nc3",
+    "uci": "b1c3",
+    "opening": "Sicilian Najdorf/Classical Setup"
+  },
+  "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2": {
+    "san": "d5",
+    "uci": "d7d5",
+    "opening": "French Defense (Main)"
+  },
+  "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3": {
+    "san": "Nc3",
+    "uci": "b1c3",
+    "opening": "French Classical"
+  },
+  "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2": {
+    "san": "d4",
+    "uci": "d2d4",
+    "opening": "Caro-Kann Defense"
+  },
+  "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2": {
+    "san": "d5",
+    "uci": "d7d5",
+    "opening": "Caro-Kann Main"
+  },
+  "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2": {
+    "san": "e6",
+    "uci": "e7e6",
+    "opening": "Queen's Gambit Declined"
+  },
+  "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3": {
+    "san": "Nf3",
+    "uci": "g1f3",
+    "opening": "Slav Defense"
+  },
+  "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2": {
+    "san": "c4",
+    "uci": "c2c4",
+    "opening": "Indian Defense"
+  },
+  "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2": {
+    "san": "g6",
+    "uci": "g7g6",
+    "opening": "King's Indian / Grunfeld"
+  },
+  "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1": {
+    "san": "e5",
+    "uci": "e7e5",
+    "opening": "English Opening"
+  },
+  "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1": {
+    "san": "d5",
+    "uci": "d7d5",
+    "opening": "Reti Opening"
+  },
+  "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3": {
+    "san": "Nc3",
+    "uci": "b1c3",
+    "opening": "Nimzo/QID Complex"
+  }
+}

@@ -1,0 +1,183 @@
+[
+  {
+    "id": "lichess_004Op",
+    "puzzle_id": "004Op",
+    "ply": 51,
+    "fen": "2kr2r1/1bp4n/1pq1p2p/p1P5/1P3B2/P6P/5RP1/RB3QK1 b - - 4 26",
+    "rating": 2280,
+    "themes": [
+      "crushing",
+      "deflection",
+      "kingsideAttack",
+      "middlegame",
+      "pin",
+      "sacrifice",
+      "skewer",
+      "veryLong"
+    ],
+    "bucket": "middlegame_2q",
+    "reset_router": true,
+    "ground_truth_best_uci": "d8d1",
+    "ground_truth_best_san": "Rd1"
+  },
+  {
+    "id": "lichess_004M1",
+    "puzzle_id": "004M1",
+    "ply": 80,
+    "fen": "8/pp3kp1/6p1/2p3P1/3n1NKP/6B1/PPqr2B1/4R3 w - - 6 41",
+    "rating": 2065,
+    "themes": [
+      "advantage",
+      "master",
+      "middlegame",
+      "short"
+    ],
+    "bucket": "single_queen",
+    "reset_router": true,
+    "ground_truth_best_uci": "g2e4",
+    "ground_truth_best_san": "Be4"
+  },
+  {
+    "id": "lichess_004sY",
+    "puzzle_id": "004sY",
+    "ply": 113,
+    "fen": "8/2k3n1/K2p2p1/2pP2Pp/2P4P/7B/8/8 b - - 1 57",
+    "rating": 2191,
+    "themes": [
+      "crushing",
+      "endgame",
+      "short"
+    ],
+    "bucket": "queenless",
+    "reset_router": true,
+    "ground_truth_best_uci": "c7d8",
+    "ground_truth_best_san": "Kd8"
+  },
+  {
+    "id": "lichess_004Ax",
+    "puzzle_id": "004Ax",
+    "ply": 84,
+    "fen": "8/5k2/4R2p/p7/5rPK/8/7P/8 w - - 3 43",
+    "rating": 1999,
+    "themes": [
+      "crushing",
+      "endgame",
+      "exposedKing",
+      "long",
+      "rookEndgame"
+    ],
+    "bucket": "endgame",
+    "reset_router": true,
+    "ground_truth_best_uci": "e6h6",
+    "ground_truth_best_san": "Rxh6"
+  },
+  {
+    "id": "lichess_00A5m",
+    "puzzle_id": "00A5m",
+    "ply": 120,
+    "fen": "8/1p6/p1p2p2/P3b3/1PK3P1/2PB4/3k4/8 w - - 4 61",
+    "rating": 1965,
+    "themes": [
+      "bishopEndgame",
+      "crushing",
+      "endgame",
+      "quietMove",
+      "veryLong"
+    ],
+    "bucket": "opposite_bishops",
+    "reset_router": true,
+    "ground_truth_best_uci": "d3f5",
+    "ground_truth_best_san": "Bf5"
+  },
+  {
+    "id": "lichess_004Ys",
+    "puzzle_id": "004Ys",
+    "ply": 38,
+    "fen": "r4rk1/5pbp/p1n1p1p1/2p3NP/1p1q1B2/3P3Q/PPP3P1/R3R1K1 w - - 3 20",
+    "rating": 2417,
+    "themes": [
+      "advantage",
+      "defensiveMove",
+      "middlegame",
+      "veryLong"
+    ],
+    "bucket": "middlegame_2q",
+    "reset_router": true,
+    "ground_truth_best_uci": "f4e3",
+    "ground_truth_best_san": "Be3"
+  },
+  {
+    "id": "lichess_004sg",
+    "puzzle_id": "004sg",
+    "ply": 75,
+    "fen": "6k1/p3b2p/1p1pP3/2P3P1/2np3B/P6P/3Q3K/8 b - - 0 38",
+    "rating": 2439,
+    "themes": [
+      "advantage",
+      "clearance",
+      "endgame",
+      "hangingPiece",
+      "long",
+      "quietMove"
+    ],
+    "bucket": "single_queen",
+    "reset_router": true,
+    "ground_truth_best_uci": "c4d2",
+    "ground_truth_best_san": "Nxd2"
+  },
+  {
+    "id": "lichess_005qG",
+    "puzzle_id": "005qG",
+    "ply": 72,
+    "fen": "8/8/1p1k1p1p/3np3/2B2p2/PP1K1PP1/7P/8 w - - 0 37",
+    "rating": 2310,
+    "themes": [
+      "crushing",
+      "defensiveMove",
+      "endgame",
+      "long"
+    ],
+    "bucket": "queenless",
+    "reset_router": true,
+    "ground_truth_best_uci": "c4d5",
+    "ground_truth_best_san": "Bxd5"
+  },
+  {
+    "id": "lichess_004b0",
+    "puzzle_id": "004b0",
+    "ply": 95,
+    "fen": "5k2/4bB2/4P3/2p2P2/2b5/8/p7/B6K b - - 5 48",
+    "rating": 2368,
+    "themes": [
+      "advancedPawn",
+      "bishopEndgame",
+      "crushing",
+      "deflection",
+      "endgame",
+      "promotion",
+      "quietMove",
+      "veryLong"
+    ],
+    "bucket": "endgame",
+    "reset_router": true,
+    "ground_truth_best_uci": "e7g5",
+    "ground_truth_best_san": "Bg5"
+  },
+  {
+    "id": "lichess_0055Y",
+    "puzzle_id": "0055Y",
+    "ply": 46,
+    "fen": "r1b2rk1/p3pp2/2B5/2Qpq3/3N2pp/4b3/2P2PPP/1R2K2R w K - 0 24",
+    "rating": 2055,
+    "themes": [
+      "advantage",
+      "defensiveMove",
+      "middlegame",
+      "short"
+    ],
+    "bucket": "middlegame_2q",
+    "reset_router": true,
+    "ground_truth_best_uci": "f2e3",
+    "ground_truth_best_san": "fxe3"
+  }
+]

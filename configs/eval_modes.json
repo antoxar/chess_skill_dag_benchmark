@@ -1,0 +1,114 @@
+{
+  "economy_fast": {
+    "description": "Minimum tokens: compact board summary + forcing lists, 2 branches, no combo graph, no escalation, no Pass-2.",
+    "opening": {
+      "max_branches": 2,
+      "include_forcing": true,
+      "use_middlegame_patterns": false,
+      "use_endgame_patterns": false,
+      "use_combo_graph": false,
+      "use_historical_motifs": false
+    },
+    "middlegame": {
+      "max_branches": 2,
+      "include_forcing": true,
+      "use_middlegame_patterns": false,
+      "use_endgame_patterns": false,
+      "use_combo_graph": false,
+      "use_historical_motifs": false
+    },
+    "endgame": {
+      "max_branches": 2,
+      "include_forcing": true,
+      "use_middlegame_patterns": false,
+      "use_endgame_patterns": true,
+      "use_combo_graph": false,
+      "use_historical_motifs": false
+    },
+    "escalation": {
+      "enabled": false,
+      "confidence_gap": 0.15
+    },
+    "cascade_early_exit": {
+      "enabled": true,
+      "confidence_threshold": 0.85
+    }
+  },
+  "balanced_dag": {
+    "description": "Balanced cost/accuracy: fixed endgame routing + patterns + historical motifs + gated SEE/quiescence graph on tactics branch + escalation + observable Pass-2.",
+    "opening": {
+      "max_branches": 3,
+      "include_forcing": true,
+      "forcing_tactics_only": false,
+      "use_middlegame_patterns": false,
+      "use_endgame_patterns": false,
+      "use_combo_graph": false,
+      "use_historical_motifs": true
+    },
+    "middlegame": {
+      "max_branches": 3,
+      "include_forcing": true,
+      "forcing_tactics_only": false,
+      "use_middlegame_patterns": true,
+      "use_endgame_patterns": false,
+      "use_combo_graph": "tactics_only",
+      "combo_max_branches": 5,
+      "use_historical_motifs": true
+    },
+    "endgame": {
+      "max_branches": 3,
+      "include_forcing": true,
+      "forcing_tactics_only": false,
+      "use_middlegame_patterns": false,
+      "use_endgame_patterns": true,
+      "use_combo_graph": "tactics_only",
+      "combo_max_branches": 5,
+      "use_historical_motifs": true
+    },
+    "escalation": {
+      "enabled": true,
+      "confidence_gap": 0.25
+    },
+    "cascade_early_exit": {
+      "enabled": true,
+      "confidence_threshold": 0.90
+    }
+  },
+  "deep_tactical_graph": {
+    "description": "Maximum accuracy: all branches get gated full-reply SEE/quiescence tactical facts (E1-E3/S1-S4) + patterns + motifs + wider escalation + observable Pass-2.",
+    "opening": {
+      "max_branches": 3,
+      "include_forcing": true,
+      "forcing_tactics_only": false,
+      "use_middlegame_patterns": false,
+      "use_endgame_patterns": false,
+      "use_combo_graph": "all",
+      "combo_max_branches": 5,
+      "use_historical_motifs": true
+    },
+    "middlegame": {
+      "max_branches": 3,
+      "include_forcing": true,
+      "forcing_tactics_only": false,
+      "use_middlegame_patterns": true,
+      "use_endgame_patterns": false,
+      "use_combo_graph": "all",
+      "combo_max_branches": 6,
+      "use_historical_motifs": true
+    },
+    "endgame": {
+      "max_branches": 3,
+      "include_forcing": true,
+      "forcing_tactics_only": false,
+      "use_middlegame_patterns": false,
+      "use_endgame_patterns": true,
+      "use_combo_graph": "all",
+      "combo_max_branches": 6,
+      "use_historical_motifs": true
+    },
+    "escalation": {
+      "enabled": true,
+      "confidence_gap": 0.35
+    }
+  }
+}
