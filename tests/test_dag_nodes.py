@@ -246,7 +246,7 @@ def test_node_replay_trace_and_metrics(tmp_path: Path) -> None:
     assert replayed["replayed_skill"] == "queenless_play"
     assert replayed["legal_on_first_try_after"] is True
 
-    metrics = compute_metrics([rec1], [{"id": "p14", "expected_active_branches": rec1["active_branches"]}])
+    metrics = compute_metrics([rec1], [{"id": "p14", "expected_branches": rec1["active_branches"]}])
     assert metrics["count"] == 1
     assert metrics["legal_first_try_rate"] == 1.0
     assert metrics["router_error_rate"] == 0.0
@@ -391,6 +391,7 @@ def test_statistical_helpers_and_open_vs_closed_harness() -> None:
         puzzles_path=REPO_ROOT / "data" / "lichess_100_puzzles.json",
         n=5,
         seed=42,
+        arms=("flat", "flat_with_tools", "dag_no_tools", "dag", "no_skill", "random_skill"),
         mock=True,
     )
     assert ovc["puzzle_set_sha256"].startswith("sha256:")

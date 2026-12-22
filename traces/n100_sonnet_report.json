@@ -1,0 +1,147 @@
+{
+  "model": "Claude Sonnet 5.5 (Medium)",
+  "n": 100,
+  "flat": {
+    "count": 100,
+    "mode": "flat",
+    "puzzle_accuracy": 0.51,
+    "puzzle_correct": 51,
+    "puzzle_total": 100,
+    "accuracy_by_bucket": {
+      "endgame_pawn_light": {
+        "correct": 15,
+        "total": 27,
+        "rate": 0.5556
+      },
+      "endgame_rook_minor": {
+        "correct": 10,
+        "total": 19,
+        "rate": 0.5263
+      },
+      "middlegame_2q": {
+        "correct": 12,
+        "total": 30,
+        "rate": 0.4
+      },
+      "opening": {
+        "correct": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "opposite_bishops": {
+        "correct": 5,
+        "total": 11,
+        "rate": 0.4545
+      },
+      "single_queen": {
+        "correct": 8,
+        "total": 12,
+        "rate": 0.6667
+      }
+    },
+    "accuracy_by_rating_band": {
+      "1800-2199": {
+        "correct": 13,
+        "total": 30,
+        "rate": 0.4333
+      },
+      "2200+": {
+        "correct": 3,
+        "total": 11,
+        "rate": 0.2727
+      },
+      "<1800": {
+        "correct": 35,
+        "total": 59,
+        "rate": 0.5932
+      }
+    },
+    "tokens_per_correct_solve": 6756.9,
+    "legal_first_try_rate": 0.99,
+    "fallback_rate": 0.01,
+    "avg_tokens_in_total": 3446.0,
+    "avg_tokens_out_total": 45.0,
+    "total_tokens_in": 344600,
+    "total_tokens_out": 4500,
+    "peak_tokens_in_branch": 3446,
+    "avg_wall_clock_ms": 0.0,
+    "escalation_rate": 0.0,
+    "book_hit_rate": 0.0,
+    "router_error_rate": null,
+    "skill_failure_rate": 0.01
+  },
+  "dag_v2": {
+    "count": 100,
+    "mode": "dag",
+    "puzzle_accuracy": 0.63,
+    "puzzle_correct": 63,
+    "puzzle_total": 100,
+    "accuracy_by_bucket": {
+      "endgame_pawn_light": {
+        "correct": 18,
+        "total": 27,
+        "rate": 0.6667
+      },
+      "endgame_rook_minor": {
+        "correct": 12,
+        "total": 19,
+        "rate": 0.6316
+      },
+      "middlegame_2q": {
+        "correct": 18,
+        "total": 30,
+        "rate": 0.6
+      },
+      "opening": {
+        "correct": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "opposite_bishops": {
+        "correct": 4,
+        "total": 11,
+        "rate": 0.3636
+      },
+      "single_queen": {
+        "correct": 10,
+        "total": 12,
+        "rate": 0.8333
+      }
+    },
+    "accuracy_by_rating_band": {
+      "1800-2199": {
+        "correct": 18,
+        "total": 30,
+        "rate": 0.6
+      },
+      "2200+": {
+        "correct": 2,
+        "total": 11,
+        "rate": 0.1818
+      },
+      "<1800": {
+        "correct": 43,
+        "total": 59,
+        "rate": 0.7288
+      }
+    },
+    "tokens_per_correct_solve": 2144.4,
+    "legal_first_try_rate": 1.0,
+    "fallback_rate": 0.0,
+    "avg_tokens_in_total": 1351.0,
+    "avg_tokens_out_total": 45.0,
+    "total_tokens_in": 135100,
+    "total_tokens_out": 4500,
+    "peak_tokens_in_branch": 1351,
+    "avg_wall_clock_ms": 0.0,
+    "escalation_rate": 0.0,
+    "book_hit_rate": 0.0,
+    "router_error_rate": 0.0,
+    "skill_failure_rate": 0.0
+  },
+  "head_to_head": {
+    "both_ok": 46,
+    "dag_only": 17,
+    "flat_only": 5
+  }
+}

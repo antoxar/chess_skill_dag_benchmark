@@ -1,0 +1,195 @@
+{
+  "model": "Gemini Neon (Low)",
+  "puzzles_count": 10,
+  "modes": {
+    "economy_fast": {
+      "metrics": {
+        "count": 10,
+        "mode": "dag",
+        "puzzle_accuracy": 0.4,
+        "puzzle_correct": 4,
+        "puzzle_total": 10,
+        "accuracy_by_bucket": {
+          "endgame": {
+            "correct": 1,
+            "total": 2,
+            "rate": 0.5
+          },
+          "middlegame_2q": {
+            "correct": 2,
+            "total": 3,
+            "rate": 0.6667
+          },
+          "opposite_bishops": {
+            "correct": 0,
+            "total": 1,
+            "rate": 0.0
+          },
+          "queenless": {
+            "correct": 0,
+            "total": 2,
+            "rate": 0.0
+          },
+          "single_queen": {
+            "correct": 1,
+            "total": 2,
+            "rate": 0.5
+          }
+        },
+        "accuracy_by_rating_band": {
+          "1800-2199": {
+            "correct": 1,
+            "total": 5,
+            "rate": 0.2
+          },
+          "2200+": {
+            "correct": 3,
+            "total": 5,
+            "rate": 0.6
+          }
+        },
+        "tokens_per_correct_solve": 732.5,
+        "legal_first_try_rate": 1.0,
+        "fallback_rate": 0.0,
+        "avg_tokens_in_total": 293.0,
+        "avg_tokens_out_total": 45.0,
+        "total_tokens_in": 2930,
+        "total_tokens_out": 450,
+        "peak_tokens_in_branch": 293,
+        "avg_wall_clock_ms": 0.0,
+        "escalation_rate": 0.0,
+        "book_hit_rate": 0.0,
+        "router_error_rate": 0.0,
+        "skill_failure_rate": 0.0
+      },
+      "fallback_count": 0,
+      "est_cost_per_1k": 0.281
+    },
+    "balanced_dag": {
+      "metrics": {
+        "count": 10,
+        "mode": "dag",
+        "puzzle_accuracy": 0.3,
+        "puzzle_correct": 3,
+        "puzzle_total": 10,
+        "accuracy_by_bucket": {
+          "endgame": {
+            "correct": 1,
+            "total": 2,
+            "rate": 0.5
+          },
+          "middlegame_2q": {
+            "correct": 1,
+            "total": 3,
+            "rate": 0.3333
+          },
+          "opposite_bishops": {
+            "correct": 0,
+            "total": 1,
+            "rate": 0.0
+          },
+          "queenless": {
+            "correct": 0,
+            "total": 2,
+            "rate": 0.0
+          },
+          "single_queen": {
+            "correct": 1,
+            "total": 2,
+            "rate": 0.5
+          }
+        },
+        "accuracy_by_rating_band": {
+          "1800-2199": {
+            "correct": 1,
+            "total": 5,
+            "rate": 0.2
+          },
+          "2200+": {
+            "correct": 2,
+            "total": 5,
+            "rate": 0.4
+          }
+        },
+        "tokens_per_correct_solve": 1693.3,
+        "legal_first_try_rate": 1.0,
+        "fallback_rate": 0.0,
+        "avg_tokens_in_total": 508.0,
+        "avg_tokens_out_total": 45.0,
+        "total_tokens_in": 5080,
+        "total_tokens_out": 450,
+        "peak_tokens_in_branch": 508,
+        "avg_wall_clock_ms": 0.0,
+        "escalation_rate": 0.0,
+        "book_hit_rate": 0.0,
+        "router_error_rate": 0.0,
+        "skill_failure_rate": 0.0
+      },
+      "fallback_count": 0,
+      "est_cost_per_1k": 0.389
+    },
+    "deep_tactical_graph": {
+      "metrics": {
+        "count": 10,
+        "mode": "dag",
+        "puzzle_accuracy": 0.4,
+        "puzzle_correct": 4,
+        "puzzle_total": 10,
+        "accuracy_by_bucket": {
+          "endgame": {
+            "correct": 1,
+            "total": 2,
+            "rate": 0.5
+          },
+          "middlegame_2q": {
+            "correct": 1,
+            "total": 3,
+            "rate": 0.3333
+          },
+          "opposite_bishops": {
+            "correct": 0,
+            "total": 1,
+            "rate": 0.0
+          },
+          "queenless": {
+            "correct": 1,
+            "total": 2,
+            "rate": 0.5
+          },
+          "single_queen": {
+            "correct": 1,
+            "total": 2,
+            "rate": 0.5
+          }
+        },
+        "accuracy_by_rating_band": {
+          "1800-2199": {
+            "correct": 1,
+            "total": 5,
+            "rate": 0.2
+          },
+          "2200+": {
+            "correct": 3,
+            "total": 5,
+            "rate": 0.6
+          }
+        },
+        "tokens_per_correct_solve": 1310.0,
+        "legal_first_try_rate": 1.0,
+        "fallback_rate": 0.0,
+        "avg_tokens_in_total": 524.0,
+        "avg_tokens_out_total": 45.0,
+        "total_tokens_in": 5240,
+        "total_tokens_out": 450,
+        "peak_tokens_in_branch": 524,
+        "avg_wall_clock_ms": 0.0,
+        "escalation_rate": 0.0,
+        "book_hit_rate": 0.0,
+        "router_error_rate": 0.0,
+        "skill_failure_rate": 0.0
+      },
+      "fallback_count": 0,
+      "est_cost_per_1k": 0.397
+    }
+  }
+}

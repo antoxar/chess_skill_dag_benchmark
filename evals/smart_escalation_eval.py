@@ -25,7 +25,7 @@ from src.arbiter import Arbiter
 from src.frame import BranchResult
 from src.patterns import build_combination_graph
 
-DEFAULT_FAILURES_PATH = Path(__file__).resolve().parent.parent / "traces" / "gemini3_flash_failures_snapshot.json"
+DEFAULT_FAILURES_PATH = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "gemini3_flash_failures_snapshot.json"
 
 
 def flag_bad_decision(fen: str, proposed_move: str, branch_results: list[BranchResult] | None = None) -> dict[str, Any]:

@@ -761,7 +761,7 @@ class DAGRunner:
             refuted_moves = {
                 str(n["move"])
                 for n in cg.get("refuted_forcing", [])
-                if bool(n.get("allows_mate", False))
+                if "allows_mate" in (n.get("tags") or ())
             }
 
         decision = self.arbiter.decide(
@@ -1063,7 +1063,7 @@ class DAGRunner:
                         self.stage_configs = saved_cfgs
                     rec["mode"] = "dag_no_tools"
                 elif mode == "flat_with_tools":
-                    book_hit = self.router.lookup_opening_book(fen) if hasattr(self.router, "lookup_opening_book") else None
+                    book_hit = self.router._lookup_book_move(fen) if hasattr(self.router, "_lookup_book_move") else None
                     if book_hit is not None:
                         rec, handoff = self.run_dag_step(fen=fen, ply=ply, move_history=move_history, handoff_in=handoff, position_id=pos_id)
                         rec["mode"] = "flat_with_tools"
@@ -1071,13 +1071,27 @@ class DAGRunner:
                         rec, handoff = self.run_flat_step(fen=fen, ply=ply, handoff_in=handoff, position_id=pos_id)
                         rec["mode"] = "flat_with_tools"
                 elif mode == "no_skill":
-                    rec = self.run_custom_skill_step(fen=fen, ply=ply, skill_id="no_skill", skill_text="Choose the best legal UCI move.", position_id=pos_id)
+                    rec, handoff = self.run_custom_skill_step(
+                        fen=fen,
+                        ply=ply,
+                        skill_ids=[],
+                        mode_label="no_skill",
+                        handoff_in=handoff,
+                        position_id=pos_id,
+                    )
                 elif mode == "random_skill":
                     import random
 
                     rng = random.Random(f"{pos_id}:{ply}")
                     rand_id = rng.choice(sorted(self.router.skill_texts.keys()))
-                    rec = self.run_custom_skill_step(fen=fen, ply=ply, skill_id=f"random:{rand_id}", skill_text=self.router.skill_texts[rand_id], position_id=pos_id)
+                    rec, handoff = self.run_custom_skill_step(
+                        fen=fen,
+                        ply=ply,
+                        skill_ids=[rand_id],
+                        mode_label="random_skill",
+                        handoff_in=handoff,
+                        position_id=pos_id,
+                    )
                 else:
                     rec, handoff = self.run_flat_step(
                         fen=fen,

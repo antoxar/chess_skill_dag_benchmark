@@ -35,7 +35,7 @@ flowchart LR
 
 ## Per-Node Contracts (`100%` Graph Coverage)
 
-`tests/test_dag_nodes.py` covers all `19/19` nodes (`8` pipeline nodes + `11` `*.SKILL.md` files) and `8/8` core edges:
+`tests/test_dag_nodes.py` covers all `19/19` nodes (`8` pipeline nodes + `11` `*.SKILL.md` files) and `7/7` core edges:
 
 | Node | LLM Tok | What the test checks |
 | :--- | ---: | :--- |
@@ -64,23 +64,18 @@ python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/q
 
 *Note:* Open-model rows require running `open_vs_closed_eval` live against `N >= 100` uncontaminated puzzles across 3+ open and 3+ closed endpoints; no live open-model matrix is claimed yet from mock runs.
 
-## Results (`Flat` Monolith vs. `DAG`)
+## Verified Results on Disk (`Flat` vs. `DAG`)
 
-- `SF1320` / `SF 1320/1800`: paired games against Stockfish calibrated to 1320 or 1800 Elo.
-- `H2H 133 plies`: full 133-half-move game where `DAG` plays directly against `Flat` on the same model.
+Every row below is backed by a committed JSON report in `traces/`:
 
-| Suite / Opponent | Model | Flat (All 11 Skills) | Pruned DAG | Tokens Saved |
-| :--- | :--- | :--- | :--- | ---: |
-| **Lichess Puzzles (`N=100`)** | `Claude Sonnet 5.5 (Med)` | `51/100` (`51%`, `344.6k` tok) | **`63/100` (`63%`, `135.1k` tok)** | **`-60.8%`** |
-| **Lichess puzzle rating 2800+ (`N=10`)** | `Pro` | `3/10` (`30%`, `35.3k` tok) | **`6/10` (`60%`, `9.6k` tok)** | **`-72.8%`** |
-| **Hard Ladder (`N=10`)** | `flash_lite` | `1/10` (`10%`, `405` avg tok) | **`4/10` (`40%`, `297` avg tok)** | **`-26.7%`** |
-| **Hard Ladder (`N=10`)** | `neon_low` | `7/10` (`70%`, `405` avg tok) | `5/10` (`50%`, `297` avg tok) | **`-26.7%`** |
-| **Hard Ladder (`N=10`)** | `neon_medium` | `6/10` (`60%`, `405` avg tok) | **`7/10` (`70%`, `297` avg tok)** | **`-26.7%`** |
-| **Paired vs. `SF1320` (`N=10`)** | `gemini-3-flash` | `15%` (`1019 Elo`, `994k` tok) | **`30%` (`1173 Elo`, `314k` tok)** | **`-68.4%`** |
-| **`H2H` (`133 plies`)** | `Gemini Hydrogen Med` | `0-1` (`229.7k` tok) | **`1-0` mate (`30.6k` tok)** | **`-86.7%`** |
-| **`SF 1320/1800` (`N=8`)** | `Gemini Neon Med` | — | **`1832 Elo`** (`75%`) | — |
-| **`SF 1320/1800` (`N=8`)** | `Gemini Hydrogen Med` | — | **`1761 Elo`** (`68.8%`) | — |
+| Suite | Model | Flat (All 11 Skills) | Pruned DAG | Tokens Saved | Report |
+| :--- | :--- | :--- | :--- | ---: | :--- |
+| **Lichess Puzzles (`N=100`)** | `Claude Sonnet 5.5 (Med)` | `51/100` (`51%`, `344.6k` tok) | **`63/100` (`63%`, `135.1k` tok)** | **`-60.8%`** | [`traces/n100_sonnet_report.json`](traces/n100_sonnet_report.json) |
+| **Lichess rating 2800+ (`N=10`)** | `Pro` | `3/10` (`30%`, `35.3k` tok) | **`6/10` (`60%`, `9.6k` tok)** | **`-72.8%`** | [`traces/gm2800_pro_report.json`](traces/gm2800_pro_report.json) |
+| **Hard Ladder (`N=10`)** | `flash_lite` | `1/10` (`10%`, `405` avg tok) | **`4/10` (`40%`, `297` avg tok)** | **`-26.7%`** | [`traces/model_ladder_report.json`](traces/model_ladder_report.json) |
+| **Hard Ladder (`N=10`)** | `neon_low` | `7/10` (`70%`, `405` avg tok) | `5/10` (`50%`, `297` avg tok) | **`-26.7%`** | [`traces/model_ladder_report.json`](traces/model_ladder_report.json) |
+| **Hard Ladder (`N=10`)** | `neon_medium` | `6/10` (`60%`, `405` avg tok) | **`7/10` (`70%`, `297` avg tok)** | **`-26.7%`** | [`traces/model_ladder_report.json`](traces/model_ladder_report.json) |
 
-**3-Mode Ablation (`Gemini Neon Low`, `N=10`):** `economy_fast` `4/10` (`293` avg tok, `$0.281/1k`), `balanced_dag` `3/10` (`508` avg tok, `$0.389/1k`), `deep_tactical_graph` `4/10` (`524` avg tok, `$0.397/1k`).
+**3-Mode Ablation (`Gemini Neon Low`, `N=10`, [`traces/three_modes_report.json`](traces/three_modes_report.json)):** `economy_fast` `4/10` (`293` avg tok, `$0.281/1k`), `balanced_dag` `3/10` (`508` avg tok, `$0.389/1k`), `deep_tactical_graph` `4/10` (`524` avg tok, `$0.397/1k`).
 
 License: [Apache 2.0](./LICENSE) · Built & evaluated with Gemini (`Flash`, `Neon`, `Hydrogen`) and `Claude Sonnet 5.5` (N=100 comparison).
