@@ -150,9 +150,11 @@ def format_board_summary(fen: str, include_forcing: bool = False) -> str:
                 items.append(f"{sym}{sq_name}" if ptype != chess.PAWN else sq_name)
         return ", ".join(items)
 
+    opp_color = chess.BLACK if board.turn == chess.WHITE else chess.WHITE
+    opp_side = "Black" if board.turn == chess.WHITE else "White"
     lines = [
         f"side_to_move: {side}",
-        f"pieces: White: {_side_pieces(chess.WHITE)} | Black: {_side_pieces(chess.BLACK)}",
+        f"your_pieces ({side}): {_side_pieces(board.turn)} | opponent_pieces ({opp_side}): {_side_pieces(opp_color)}",
     ]
 
     if include_forcing:

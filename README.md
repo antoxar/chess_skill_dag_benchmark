@@ -77,7 +77,8 @@ Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.
 
 | Model | Class | `flat` | `dag` (Model Opening) | Input Token Delta | White / Black (`dag`) | Report |
 | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
-| `google/gemini-3-flash-preview` | Closed | `39/90` (`43.3%`, `323.8k` in) | **`40/90` (`44.4%`, `126.6k` in)** | **`-60.9%`** | `51.1%` / `37.8%` | [`traces/apple_wb90_3_flash.json`](traces/apple_wb90_3_flash.json) |
+| `google/gemini-3-flash-preview` (`v2`, `your_pieces`) | Closed | `37/90` (`41.1%`, `324.2k` in) | **`39/90` (`43.3%`, `127.5k` in)** | **`-60.7%`** | `48.9%` / `37.8%` | [`traces/apple_wb90_3_flash_v2.json`](traces/apple_wb90_3_flash_v2.json) |
+| `google/gemini-3-flash-preview` (`v1`) | Closed | `39/90` (`43.3%`, `323.8k` in) | **`40/90` (`44.4%`, `126.6k` in)** | **`-60.9%`** | `51.1%` / `37.8%` | [`traces/apple_wb90_3_flash.json`](traces/apple_wb90_3_flash.json) |
 | `meta-llama/llama-3.3-70b-instruct` | Open 70B | `13/90` (`14.4%`, `320.5k` in) | **`18/90` (`20.0%`, `130.4k` in)** | **`-59.3%`** | `28.9%` / `11.1%` | [`traces/apple_wb90_llama_70b.json`](traces/apple_wb90_llama_70b.json) |
 | `mistralai/mistral-small-3.2-24b-instruct` | Open 24B | `12/90` (`13.3%`, `334.0k` in) | **`16/90` (`17.8%`, `127.3k` in)** | **`-61.9%`** | `28.9%` / `6.7%` | [`traces/apple_wb90_mistral_24b.json`](traces/apple_wb90_mistral_24b.json) |
 | `qwen/qwen3-32b` | Open 32B | `12/90` (`13.3%`, `309.2k` in) | **`14/90` (`15.6%`, `125.4k` in)** | **`-59.4%`** | `22.2%` / `8.9%` | [`traces/apple_wb90_qwen3_32b.json`](traces/apple_wb90_qwen3_32b.json) |
@@ -90,6 +91,8 @@ Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.
 | `meta-llama/llama-3.3-70b-instruct` | `37.5% -> 37.5%` | `11.3% ->` **`18.9%`** | `13.6% ->` **`18.2%`** | `14.3% -> 14.3%` |
 | `mistralai/mistral-small-3.2-24b-instruct` | `12.5% ->` **`25.0%`** | `17.0% ->` **`18.9%`** | `4.5% ->` **`13.6%`** | `14.3% -> 14.3%` |
 | `qwen/qwen3-32b` | `25.0% -> 12.5%` | `15.1% ->` **`20.8%`** | `4.5% -> 4.5%` | `14.3% -> 14.3%` |
+
+*Additional CLI subagent check (`Gemini Hydrogen (Medium)`, 16-pos `8W + 8B` slice):* `16/16` legal, `9/16` (`56.2%`) exact, **`12/16` (`75.0%`)** within 30 cp (`avg_cp_loss=12.4`; White `5/8` `17.9` cp, Black **`7/8` `7.0` cp**).
 
 *Additional models on the earlier `N=85` (`65W / 20B`, `--no-opening-book`) split:* `google/gemini-2.5-flash-lite` (`19/85 -> 25/85`, `-60.9%` in, [`apple_seq_flash_lite.json`](traces/apple_seq_flash_lite.json)), `deepseek/deepseek-chat` (`24/85 -> 23/85`, `-61.2%` in, `endgame` `8.3% -> 33.3%`, [`apple_seq_deepseek_chat.json`](traces/apple_seq_deepseek_chat.json)), `google/gemma-3-12b-it` (`13/85 -> 16/85`, `-65.2%` in, [`apple_seq_gemma_12b.json`](traces/apple_seq_gemma_12b.json)), `google/gemma-3-4b-it` (`7/85 -> 10/85`, `-48.7%` in, [`apple_seq_gemma_4b.json`](traces/apple_seq_gemma_4b.json)).
 
