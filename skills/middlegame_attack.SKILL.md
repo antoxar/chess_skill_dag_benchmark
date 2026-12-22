@@ -19,3 +19,4 @@ triggers:
 - Keep central tension flexible until your attacking pieces achieve maximum synergy.
 - Measure concrete tempo count during opposite-side castling races every single move.
 - Shortlist top 2 attacking plans, check opponent's fastest counter-strike against each, and rerank before committing.
+- When no direct king attack exists, improve your worst-placed piece and restrict opponent pawn breaks rather than forcing premature sacrifices.

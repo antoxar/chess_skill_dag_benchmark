@@ -425,7 +425,9 @@ def test_game_type_classification_and_past_games_sequential_eval():
 
     seq_path = REPO_ROOT / "data" / "past_games_sequences.json"
     seq_items = json.loads(seq_path.read_text(encoding="utf-8"))
-    assert len(seq_items) == 85
+    assert len(seq_items) == 90
+    assert sum(1 for item in seq_items if " w " in item["fen"]) == 45
+    assert sum(1 for item in seq_items if " b " in item["fen"]) == 45
     seen_games: set[str] = set()
     for item in seq_items:
         gid = item["game_id"]
@@ -437,14 +439,16 @@ def test_game_type_classification_and_past_games_sequential_eval():
 
     seq_eval = run_open_vs_closed_eval(
         puzzles_path=seq_path,
-        n=85,
+        n=90,
         arms=("flat", "dag"),
         mock=True,
     )
-    assert seq_eval["n_sampled"] == 85
+    assert seq_eval["n_sampled"] == 90
     for model_rep in seq_eval["models"].values():
         assert "overall_by_game_type" in model_rep
         assert set(model_rep["overall_by_game_type"].keys()) >= {"opening", "tactical_middlegame", "positional_middlegame", "endgame"}
         dag_rep = model_rep["arms"]["dag"]
         assert dag_rep["context_factor"]["handoff_used_count"] > 0
         assert dag_rep["context_factor"]["eviction_events"] > 0
+        assert dag_rep["context_factor"]["by_color"]["white"]["total"] == 45
+        assert dag_rep["context_factor"]["by_color"]["black"]["total"] == 45

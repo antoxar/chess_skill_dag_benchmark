@@ -135,9 +135,33 @@ def _summarize_by_game_type_and_context(
     mid = max(1, len(trace) // 2)
     first_half = trace[:mid]
     second_half = trace[mid:] or trace[:mid]
+    color_buckets: dict[str, list[dict[str, Any]]] = {"white": [], "black": []}
+    for rec in trace:
+        col = "white" if " w " in str(rec.get("fen", "")) else "black"
+        color_buckets[col].append(rec)
+    by_color = {
+        col: {
+            "total": len(recs),
+            "correct": sum(
+                1
+                for r in recs
+                if str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
+            ),
+            "accuracy": round(
+                sum(
+                    1
+                    for r in recs
+                    if str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
+                ) / max(1, len(recs)),
+                4,
+            ),
+        }
+        for col, recs in color_buckets.items()
+    }
     context_factor = {
         "eviction_events": sum(len(r.get("evicted_on_transition") or []) for r in trace),
         "handoff_used_count": sum(1 for r in trace if r.get("handoff_in") is not None),
+        "by_color": by_color,
         "avg_tokens_in_first_half": round(
             sum(int(r.get("tokens_in_total", 0)) for r in first_half) / max(1, len(first_half)), 1
         ),

@@ -71,29 +71,27 @@ python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/q
 
 Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.3%`) and `dag_no_tools` matches `flat_with_tools` (`76.7% == 76.7%`) at **`~62–63%` fewer input tokens** (`~57%` fewer total tokens). On weak 9B open weights (`qwen3.5-9b`), DAG saves `-62.6%` input tokens but does not rescue base chess accuracy (`20%` vs `30%`; `gap_closed_by_dag_pct = -30.0%`), triggering the rollback-to-flat rule.
 
-## Apple-to-Apple Sequential Benchmark (`N=85`, 3 Past Games, Closed + OSS)
+## Apple-to-Apple Sequential Benchmark (`N=90`, 50/50 White & Black, Closed + OSS)
 
-To compare all models on the **exact same** multi-step benchmark without static opening-book overrides (`--no-opening-book`, `reset_router: true` only at game start, `reset_router: false` across plies), `data/past_games_sequences.json` replays `85` sequential plies (`opening=8`, `tactical_middlegame=43`, `positional_middlegame=22`, `endgame=12`) with Stockfish cp-margin scoring:
+`data/past_games_sequences.json` replays `90` interleaved sequential plies (`45` White, `45` Black; `opening=8`, `tactical_middlegame=53`, `positional_middlegame=22`, `endgame=7`) from 3 recorded games (`reset_router: true` only at game start, `--no-opening-book`, Stockfish cp-margin scored):
 
-| Model | Class | `flat` | `dag` (Model Opening) | Input Token Delta | McNemar `p` | Report |
-| :--- | :--- | :--- | :--- | ---: | ---: | :--- |
-| `google/gemini-3-flash-preview` | Closed | `35/85` (`41.2%`, `297.1k` in) | **`37/85` (`43.5%`, `112.6k` in)** | **`-62.1%`** | `0.754` | [`traces/apple_seq_3_flash.json`](traces/apple_seq_3_flash.json) |
-| `google/gemini-2.5-flash-lite` | Closed | `19/85` (`22.4%`, `326.4k` in) | **`25/85` (`29.4%`, `127.7k` in)** | **`-60.9%`** | `0.070` | [`traces/apple_seq_flash_lite.json`](traces/apple_seq_flash_lite.json) |
-| `deepseek/deepseek-chat` | Open | `24/85` (`28.2%`, `291.7k` in) | `23/85` (`27.1%`, `113.1k` in) | **`-61.2%`** | `1.000` | [`traces/apple_seq_deepseek_chat.json`](traces/apple_seq_deepseek_chat.json) |
-| `google/gemma-3-12b-it` | Open 12B | `13/85` (`15.3%`, `361.8k` in) | **`16/85` (`18.8%`, `125.7k` in)** | **`-65.2%`** | `0.508` | [`traces/apple_seq_gemma_12b.json`](traces/apple_seq_gemma_12b.json) |
-| `google/gemma-3-4b-it` | Open 4B | `7/85` (`8.2%`, `324.3k` in) | **`10/85` (`11.8%`, `166.4k` in)** | **`-48.7%`** | `0.453` | [`traces/apple_seq_gemma_4b.json`](traces/apple_seq_gemma_4b.json) |
+| Model | Class | `flat` | `dag` (Model Opening) | Input Token Delta | White / Black (`dag`) | Report |
+| :--- | :--- | :--- | :--- | ---: | :--- | :--- |
+| `google/gemini-3-flash-preview` | Closed | `39/90` (`43.3%`, `323.8k` in) | **`40/90` (`44.4%`, `126.6k` in)** | **`-60.9%`** | `51.1%` / `37.8%` | [`traces/apple_wb90_3_flash.json`](traces/apple_wb90_3_flash.json) |
+| `meta-llama/llama-3.3-70b-instruct` | Open 70B | `13/90` (`14.4%`, `320.5k` in) | **`18/90` (`20.0%`, `130.4k` in)** | **`-59.3%`** | `28.9%` / `11.1%` | [`traces/apple_wb90_llama_70b.json`](traces/apple_wb90_llama_70b.json) |
+| `mistralai/mistral-small-3.2-24b-instruct` | Open 24B | `12/90` (`13.3%`, `334.0k` in) | **`16/90` (`17.8%`, `127.3k` in)** | **`-61.9%`** | `28.9%` / `6.7%` | [`traces/apple_wb90_mistral_24b.json`](traces/apple_wb90_mistral_24b.json) |
+| `qwen/qwen3-32b` | Open 32B | `12/90` (`13.3%`, `309.2k` in) | **`14/90` (`15.6%`, `125.4k` in)** | **`-59.4%`** | `22.2%` / `8.9%` | [`traces/apple_wb90_qwen3_32b.json`](traces/apple_wb90_qwen3_32b.json) |
 
-**Per-Phase Breakdown (`flat` -> `dag`, `N=85`):**
+**Per-Phase Breakdown (`flat` -> `dag`, `N=90` Balanced):**
 
-| Model | `opening` (`8`) | `tactical_middlegame` (`43`) | `positional_middlegame` (`22`) | `endgame` (`12`) |
+| Model | `opening` (`8`) | `tactical_middlegame` (`53`) | `positional_middlegame` (`22`) | `endgame` (`7`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `google/gemini-3-flash-preview` | `75.0% -> 62.5%` (`5/8`) | `51.2% ->` **`55.8%`** | `22.7% ->` **`27.3%`** | `16.7% -> 16.7%` |
-| `google/gemini-2.5-flash-lite` | `25.0% -> 25.0%` | `27.9% ->` **`39.5%`** | `13.6% ->` **`18.2%`** | `16.7% -> 16.7%` |
-| `deepseek/deepseek-chat` | `37.5% -> 25.0%` | `34.9% -> 32.6%` | `22.7% -> 13.6%` | `8.3% ->` **`33.3%`** |
-| `google/gemma-3-12b-it` | `25.0% -> 25.0%` | `20.9% ->` **`25.6%`** | `9.1% -> 4.5%` | `0.0% ->` **`16.7%`** |
-| `google/gemma-3-4b-it` | `12.5% ->` **`25.0%`** | `9.3% ->` **`14.0%`** | `0.0% -> 0.0%` | `16.7% -> 16.7%` |
+| `google/gemini-3-flash-preview` | `50.0% ->` **`62.5%`** | `52.8% -> 52.8%` | `22.7% -> 22.7%` | `28.6% -> 28.6%` |
+| `meta-llama/llama-3.3-70b-instruct` | `37.5% -> 37.5%` | `11.3% ->` **`18.9%`** | `13.6% ->` **`18.2%`** | `14.3% -> 14.3%` |
+| `mistralai/mistral-small-3.2-24b-instruct` | `12.5% ->` **`25.0%`** | `17.0% ->` **`18.9%`** | `4.5% ->` **`13.6%`** | `14.3% -> 14.3%` |
+| `qwen/qwen3-32b` | `25.0% -> 12.5%` | `15.1% ->` **`20.8%`** | `4.5% -> 4.5%` | `14.3% -> 14.3%` |
 
-*Key findings:* (1) Switching openings from the static 0-LLM book (`3/8 = 37.5%` on `3-Flash`) to `--no-opening-book` model play raised `3-Flash` opening accuracy to `5/8` (`62.5%`) and overall DAG to `37/85` (`43.5%` vs `flat` `41.2%`). (2) Across all 5 models, DAG cuts input tokens by **`48.7%–65.2%`** while matching or beating `flat` (`+7.0 pp` on `Flash-Lite`, `+3.5 pp` on `Gemma-12B` and `Gemma-4B`, `+2.4 pp` on `3-Flash`, and `endgame` gains on `DeepSeek` `8.3% -> 33.3%` and `Gemma-12B` `0.0% -> 16.7%`).
+*Additional models on the earlier `N=85` (`65W / 20B`, `--no-opening-book`) split:* `google/gemini-2.5-flash-lite` (`19/85 -> 25/85`, `-60.9%` in, [`apple_seq_flash_lite.json`](traces/apple_seq_flash_lite.json)), `deepseek/deepseek-chat` (`24/85 -> 23/85`, `-61.2%` in, `endgame` `8.3% -> 33.3%`, [`apple_seq_deepseek_chat.json`](traces/apple_seq_deepseek_chat.json)), `google/gemma-3-12b-it` (`13/85 -> 16/85`, `-65.2%` in, [`apple_seq_gemma_12b.json`](traces/apple_seq_gemma_12b.json)), `google/gemma-3-4b-it` (`7/85 -> 10/85`, `-48.7%` in, [`apple_seq_gemma_4b.json`](traces/apple_seq_gemma_4b.json)).
 
 **4-Arm Context Ablation (`google/gemini-3-flash-preview`, `N=85` with static book, [`traces/sequential_past_games_live.json`](traces/sequential_past_games_live.json)):** `flat` `36/85` (`42.4%`, `297.2k` in), `flat_with_tools` `35/85` (`41.2%`, `291.4k` in), `dag_no_tools` `32/85` (`37.6%`, `110.5k` in, `473.2` cp-loss in tactical middlegame), `dag` `36/85` (`42.4%`, `110.0k` in, `61` evictions, `81` handoffs).
 

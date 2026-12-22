@@ -19,3 +19,5 @@ triggers:
 - Prefer harmonious development over grabbing a risky poisoned flank pawn.
 - Challenge uncastled enemy kings by opening central files only when ahead in tempo.
 - Recheck king diagonal safety around f2 and f7 before committing a bishop far away.
+- Before quiet development, check if the opponent's last move attacks e4/d4/e5/d5 or threatens a fork/pin; defend or counter-strike central tension first.
+- Compare candidate developing moves against immediate tactical captures or center breaks before committing.

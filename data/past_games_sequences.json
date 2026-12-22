@@ -6,6 +6,7 @@
     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
     "ground_truth_best_uci": "e2e4",
     "game_type": "opening",
+    "color": "white",
     "reset_router": true,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -16,6 +17,7 @@
     "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
     "ground_truth_best_uci": "c7c5",
     "game_type": "opening",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -26,6 +28,7 @@
     "fen": "r1bqkbnr/pppppppp/2n5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2",
     "ground_truth_best_uci": "d2d4",
     "game_type": "opening",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -36,6 +39,7 @@
     "fen": "r1bqkbnr/pppppppp/2n5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
     "ground_truth_best_uci": "d7d5",
     "game_type": "opening",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -46,6 +50,7 @@
     "fen": "r1bqkbnr/pppppppp/8/8/3nP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
     "ground_truth_best_uci": "d1d4",
     "game_type": "opening",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -56,6 +61,7 @@
     "fen": "r1bqkbnr/pppppppp/8/8/3QP3/8/PPP2PPP/RNB1KBNR b KQkq - 0 3",
     "ground_truth_best_uci": "c7c6",
     "game_type": "opening",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -66,6 +72,7 @@
     "fen": "r1bqkb1r/pppppppp/5n2/8/3QP3/8/PPP2PPP/RNB1KBNR w KQkq - 1 4",
     "ground_truth_best_uci": "e4e5",
     "game_type": "opening",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -76,6 +83,7 @@
     "fen": "r1bqkb1r/pppQpppp/5n2/8/4P3/8/PPP2PPP/RNB1KBNR b KQkq - 0 4",
     "ground_truth_best_uci": "c8d7",
     "game_type": "opening",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -86,6 +94,7 @@
     "fen": "r1bqkb1r/pppnpppp/8/8/4P3/8/PPP2PPP/RNB1KBNR w KQkq - 0 5",
     "ground_truth_best_uci": "g1f3",
     "game_type": "positional_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -96,6 +105,7 @@
     "fen": "r1bqkb1r/pppnpppp/8/4P3/8/8/PPP2PPP/RNB1KBNR b KQkq - 0 5",
     "ground_truth_best_uci": "e7e6",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -106,6 +116,7 @@
     "fen": "r1bqkb1r/ppp1pppp/8/4n3/8/8/PPP2PPP/RNB1KBNR w KQkq - 0 6",
     "ground_truth_best_uci": "b1a3",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -116,6 +127,7 @@
     "fen": "r1bqkb1r/ppp1pppp/8/1B2n3/8/8/PPP2PPP/RNB1K1NR b KQkq - 1 6",
     "ground_truth_best_uci": "c8d7",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -126,6 +138,7 @@
     "fen": "r1bqkb1r/ppp1pppp/2n5/1B6/8/8/PPP2PPP/RNB1K1NR w KQkq - 2 7",
     "ground_truth_best_uci": "b1c3",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -136,6 +149,7 @@
     "fen": "r1bqkb1r/ppp1pppp/2B5/8/8/8/PPP2PPP/RNB1K1NR b KQkq - 0 7",
     "ground_truth_best_uci": "b7c6",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -146,6 +160,7 @@
     "fen": "r1bqkb1r/p1p1pppp/2p5/8/8/8/PPP2PPP/RNB1K1NR w KQkq - 0 8",
     "ground_truth_best_uci": "b1c3",
     "game_type": "positional_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -156,6 +171,7 @@
     "fen": "r1bqkb1r/p1p1pppp/2p5/8/8/5N2/PPP2PPP/RNB1K2R b KQkq - 1 8",
     "ground_truth_best_uci": "f7f6",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -166,6 +182,7 @@
     "fen": "r1b1kb1r/p1p1pppp/2p5/8/8/5N2/PPP2PPP/RNBqK2R w KQkq - 2 9",
     "ground_truth_best_uci": "e1d1",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -176,6 +193,7 @@
     "fen": "r1b1kb1r/p1p1pppp/2p5/8/8/5N2/PPP2PPP/RNBK3R b kq - 0 9",
     "ground_truth_best_uci": "c6c5",
     "game_type": "positional_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -186,6 +204,7 @@
     "fen": "r3kb1r/p1p1pppp/2p1b3/8/8/5N2/PPP2PPP/RNBK3R w kq - 1 10",
     "ground_truth_best_uci": "c1e3",
     "game_type": "positional_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -196,6 +215,7 @@
     "fen": "r3kb1r/p1p1pppp/2p1b3/8/8/5N2/PPP1KPPP/RNB4R b kq - 2 10",
     "ground_truth_best_uci": "g7g6",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -206,6 +226,7 @@
     "fen": "r3kb1r/p1p1pppp/2p5/8/8/5N2/bPP1KPPP/RNB4R w kq - 0 11",
     "ground_truth_best_uci": "a1a2",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -216,6 +237,7 @@
     "fen": "r3kb1r/p1p1pppp/2p5/8/8/5N2/RPP1KPPP/1NB4R b kq - 0 11",
     "ground_truth_best_uci": "e7e5",
     "game_type": "positional_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -226,6 +248,7 @@
     "fen": "2kr1b1r/p1p1pppp/2p5/8/8/5N2/RPP1KPPP/1NB4R w - - 1 12",
     "ground_truth_best_uci": "a2a7",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -236,6 +259,7 @@
     "fen": "2kr1b1r/R1p1pppp/2p5/8/8/5N2/1PP1KPPP/1NB4R b - - 0 12",
     "ground_truth_best_uci": "d8d5",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -246,6 +270,7 @@
     "fen": "2k2b1r/R1p1pppp/2p5/8/8/5N2/1PPrKPPP/1NB4R w - - 1 13",
     "ground_truth_best_uci": "f3d2",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -256,6 +281,7 @@
     "fen": "2k2b1r/R1p1pppp/2p5/8/8/5N2/1PPK1PPP/1NB4R b - - 0 13",
     "ground_truth_best_uci": "e7e5",
     "game_type": "positional_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -266,6 +292,7 @@
     "fen": "2k2b1r/R1p2ppp/2p5/4p3/8/5N2/1PPK1PPP/1NB4R w - - 0 14",
     "ground_truth_best_uci": "f3e5",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -276,6 +303,7 @@
     "fen": "2k2b1r/2R2ppp/2p5/4p3/8/5N2/1PPK1PPP/1NB4R b - - 0 14",
     "ground_truth_best_uci": "c8c7",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -286,6 +314,7 @@
     "fen": "5b1r/2k2ppp/2p5/4p3/8/5N2/1PPK1PPP/1NB4R w - - 0 15",
     "ground_truth_best_uci": "f3e5",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -296,6 +325,7 @@
     "fen": "5b1r/2k2ppp/2p5/4N3/8/8/1PPK1PPP/1NB4R b - - 0 15",
     "ground_truth_best_uci": "f8c5",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -306,6 +336,7 @@
     "fen": "7r/2k2ppp/2p5/4N3/1b6/8/1PPK1PPP/1NB4R w - - 1 16",
     "ground_truth_best_uci": "c2c3",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -316,6 +347,7 @@
     "fen": "7r/2k2ppp/2p5/4N3/1b6/2N5/1PPK1PPP/2B4R b - - 2 16",
     "ground_truth_best_uci": "c6c5",
     "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -326,6 +358,7 @@
     "fen": "7r/2k2ppp/2p5/4N3/8/2b5/1PPK1PPP/2B4R w - - 0 17",
     "ground_truth_best_uci": "d2c3",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -336,6 +369,7 @@
     "fen": "7r/2k2ppp/2p5/4N3/8/2K5/1PP2PPP/2B4R b - - 0 17",
     "ground_truth_best_uci": "h8d8",
     "game_type": "endgame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -346,6 +380,7 @@
     "fen": "7r/2k2ppp/8/2p1N3/8/2K5/1PP2PPP/2B4R w - - 0 18",
     "ground_truth_best_uci": "e5c4",
     "game_type": "endgame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -356,6 +391,7 @@
     "fen": "7r/2k2Npp/8/2p5/8/2K5/1PP2PPP/2B4R b - - 0 18",
     "ground_truth_best_uci": "h8e8",
     "game_type": "endgame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -366,6 +402,7 @@
     "fen": "7r/5Npp/2k5/2p5/8/2K5/1PP2PPP/2B4R w - - 1 19",
     "ground_truth_best_uci": "f7h8",
     "game_type": "endgame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -376,6 +413,7 @@
     "fen": "7N/6pp/2k5/2p5/8/2K5/1PP2PPP/2B4R b - - 0 19",
     "ground_truth_best_uci": "h7h5",
     "game_type": "endgame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -386,6 +424,7 @@
     "fen": "7N/6pp/8/2pk4/8/2K5/1PP2PPP/2B4R w - - 1 20",
     "ground_truth_best_uci": "h1d1",
     "game_type": "endgame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -396,6 +435,7 @@
     "fen": "7N/6pp/8/2pk4/8/2K5/1PP2PPP/2BR4 b - - 2 20",
     "ground_truth_best_uci": "d5c6",
     "game_type": "endgame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_flat_20261219T170410Z.jsonl"
   },
@@ -406,7 +446,19 @@
     "fen": "r2q1rk1/2pbbppp/p2p1n2/1p1P4/2n1P3/5N1P/PPB2PP1/RNBQR1K1 w - - 1 14",
     "ground_truth_best_uci": "f3d4",
     "game_type": "positional_middlegame",
+    "color": "white",
     "reset_router": true,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply27",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 27,
+    "fen": "r2q1rk1/2pbbppp/p2p1n2/1p1PN3/2n1P3/7P/PPB2PP1/RNBQR1K1 b - - 2 14",
+    "ground_truth_best_uci": "d6e5",
+    "game_type": "tactical_middlegame",
+    "color": "black",
+    "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
   {
@@ -416,6 +468,18 @@
     "fen": "r2q1rk1/2pbbppp/p2p1n2/1p1Pn3/4P3/7P/PPB2PP1/RNBQR1K1 w - - 0 15",
     "ground_truth_best_uci": "f2f4",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply29",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 29,
+    "fen": "r2q1rk1/2pbbppp/p2p1n2/1p1Pn3/4P3/2N4P/PPB2PP1/R1BQR1K1 b - - 1 15",
+    "ground_truth_best_uci": "b5b4",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -426,6 +490,18 @@
     "fen": "r2q1rk1/2pbbppp/p2p1n2/3Pn3/1p2P3/2N4P/PPB2PP1/R1BQR1K1 w - - 0 16",
     "ground_truth_best_uci": "c3e2",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply31",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 31,
+    "fen": "r2q1rk1/2pbbppp/p2p1n2/3Pn3/1p2PB2/2N4P/PPB2PP1/R2QR1K1 b - - 1 16",
+    "ground_truth_best_uci": "b4c3",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -436,6 +512,18 @@
     "fen": "r2q1rk1/2pbbppp/p2p1n2/3Pn3/4PB2/2p4P/PPB2PP1/R2QR1K1 w - - 0 17",
     "ground_truth_best_uci": "f4e5",
     "game_type": "tactical_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply33",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 33,
+    "fen": "r2q1rk1/2pbbppp/p2p1n2/3PB3/4P3/2p4P/PPB2PP1/R2QR1K1 b - - 0 17",
+    "ground_truth_best_uci": "d6e5",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -444,8 +532,20 @@
     "game_id": "past_flat_vs_ab2_26_85",
     "ply": 34,
     "fen": "r2q1rk1/2pbbppp/p4n2/3Pp3/4P3/2p4P/PPB2PP1/R2QR1K1 w - - 0 18",
-    "ground_truth_best_uci": "b2b4",
+    "ground_truth_best_uci": "b2c3",
     "game_type": "tactical_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply35",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 35,
+    "fen": "r2q1rk1/2pbbppp/p4n2/3Pp3/4P3/2P4P/P1B2PP1/R2QR1K1 b - - 0 18",
+    "ground_truth_best_uci": "e7c5",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -454,8 +554,20 @@
     "game_id": "past_flat_vs_ab2_26_85",
     "ply": 36,
     "fen": "r2q1rk1/2pb1ppp/p4n2/2bPp3/4P3/2P4P/P1B2PP1/R2QR1K1 w - - 1 19",
-    "ground_truth_best_uci": "c2a4",
+    "ground_truth_best_uci": "a1b1",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply37",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 37,
+    "fen": "r2q1rk1/2pb1ppp/p4n2/2bPp3/4P3/2PB3P/P4PP1/R2QR1K1 b - - 2 19",
+    "ground_truth_best_uci": "d8b8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -464,8 +576,20 @@
     "game_id": "past_flat_vs_ab2_26_85",
     "ply": 38,
     "fen": "r2q1rk1/2pb1ppp/5n2/p1bPp3/4P3/2PB3P/P4PP1/R2QR1K1 w - - 0 20",
-    "ground_truth_best_uci": "d3f1",
+    "ground_truth_best_uci": "d3c2",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply39",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 39,
+    "fen": "r2q1rk1/2pb1ppp/5n2/p1bPp3/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 1 20",
+    "ground_truth_best_uci": "a8b8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -474,8 +598,20 @@
     "game_id": "past_flat_vs_ab2_26_85",
     "ply": 40,
     "fen": "r2q1rk1/2pb1p1p/5n2/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 w - - 0 21",
-    "ground_truth_best_uci": "g2g3",
+    "ground_truth_best_uci": "a1b1",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply41",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 41,
+    "fen": "r2q1rk1/2pb1p1p/5n2/p1bPp1p1/4P3/2PB3P/P4PP1/R2QR1K1 b - - 1 21",
+    "ground_truth_best_uci": "g8h8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -484,8 +620,20 @@
     "game_id": "past_flat_vs_ab2_26_85",
     "ply": 42,
     "fen": "3q1rk1/r1pb1p1p/5n2/p1bPp1p1/4P3/2PB3P/P4PP1/R2QR1K1 w - - 2 22",
-    "ground_truth_best_uci": "a1b1",
+    "ground_truth_best_uci": "d3e2",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply43",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 43,
+    "fen": "3q1rk1/r1pb1p1p/5n2/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 3 22",
+    "ground_truth_best_uci": "g8h8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -494,8 +642,20 @@
     "game_id": "past_flat_vs_ab2_26_85",
     "ply": 44,
     "fen": "r2q1rk1/2pb1p1p/5n2/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 w - - 4 23",
-    "ground_truth_best_uci": "d1d2",
+    "ground_truth_best_uci": "d1d3",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply45",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 45,
+    "fen": "r2q1rk1/2pb1p1p/5n2/p1bPp1p1/4P3/2PB3P/P4PP1/R2QR1K1 b - - 5 23",
+    "ground_truth_best_uci": "g8h8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -506,6 +666,18 @@
     "fen": "r2q1rk1/2pb1p2/5n1p/p1bPp1p1/4P3/2PB3P/P4PP1/R2QR1K1 w - - 0 24",
     "ground_truth_best_uci": "a1b1",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply47",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 47,
+    "fen": "r2q1rk1/2pb1p2/5n1p/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 1 24",
+    "ground_truth_best_uci": "g5g4",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -514,8 +686,20 @@
     "game_id": "past_flat_vs_ab2_26_85",
     "ply": 48,
     "fen": "3q1rk1/r1pb1p2/5n1p/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 w - - 2 25",
-    "ground_truth_best_uci": "e1e3",
+    "ground_truth_best_uci": "a1b1",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply49",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 49,
+    "fen": "3q1rk1/r1pb1p2/5n1p/p1bPp1p1/4P3/2PB3P/P4PP1/R2QR1K1 b - - 3 25",
+    "ground_truth_best_uci": "f6h7",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -526,6 +710,18 @@
     "fen": "r2q1rk1/2pb1p2/5n1p/p1bPp1p1/4P3/2PB3P/P4PP1/R2QR1K1 w - - 4 26",
     "ground_truth_best_uci": "a1b1",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply51",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 51,
+    "fen": "r2q1rk1/2pb1p2/5n1p/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 5 26",
+    "ground_truth_best_uci": "g8h8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -536,6 +732,18 @@
     "fen": "r2q1rk1/3b1p2/2p2n1p/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 w - - 0 27",
     "ground_truth_best_uci": "d5c6",
     "game_type": "tactical_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
+  },
+  {
+    "id": "past_flat_vs_ab2_26_85_ply53",
+    "game_id": "past_flat_vs_ab2_26_85",
+    "ply": 53,
+    "fen": "r2q1rk1/3b1p2/2P2n1p/p1b1p1p1/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 0 27",
+    "ground_truth_best_uci": "d7c6",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -546,156 +754,18 @@
     "fen": "r2q1rk1/3b1p2/2P4p/p1b1p1p1/2B1n3/2P4P/P4PP1/R2QR1K1 w - - 0 28",
     "ground_truth_best_uci": "e1e4",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
   {
-    "id": "past_flat_vs_ab2_26_85_ply56",
+    "id": "past_flat_vs_ab2_26_85_ply55",
     "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 56,
-    "fen": "r2q2k1/3b1r2/2P4p/p1b1p1p1/4n3/2P4P/P4PP1/R2QR1K1 w - - 0 29",
-    "ground_truth_best_uci": "e1e4",
+    "ply": 55,
+    "fen": "r2q1rk1/3b1B2/2P4p/p1b1p1p1/4n3/2P4P/P4PP1/R2QR1K1 b - - 0 28",
+    "ground_truth_best_uci": "f8f7",
     "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply58",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 58,
-    "fen": "r2q2k1/3b1r2/2P4p/p3p1p1/4R3/2P4P/P4bP1/R2Q2K1 w - - 0 30",
-    "ground_truth_best_uci": "g1h1",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply60",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 60,
-    "fen": "r2q2k1/3b1r2/2P4p/p1b1p1p1/4R3/2P4P/P5PK/R2Q4 w - - 2 31",
-    "ground_truth_best_uci": "c6d7",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply62",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 62,
-    "fen": "r2q2k1/3P1r2/8/p1b1p1pp/4R3/2P4P/P5PK/R2Q4 w - - 0 32",
-    "ground_truth_best_uci": "d1d5",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply64",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 64,
-    "fen": "r2q2k1/3P1r2/1b6/p3R1pp/8/2P4P/P5PK/R2Q4 w - - 1 33",
-    "ground_truth_best_uci": "e5e8",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply66",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 66,
-    "fen": "r2q1k2/3P1r2/1b6/p5Rp/8/2P4P/P5PK/R2Q4 w - - 1 34",
-    "ground_truth_best_uci": "d1d6",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply68",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 68,
-    "fen": "r2q1k2/3Pr3/1b1Q4/p5Rp/8/2P4P/P5PK/R7 w - - 3 35",
-    "ground_truth_best_uci": "a1f1",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply70",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 70,
-    "fen": "r2q4/3Pk3/1b6/p5Rp/8/2P4P/P5PK/R7 w - - 0 36",
-    "ground_truth_best_uci": "g5e5",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply72",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 72,
-    "fen": "r2q4/3k4/1b6/p3R2p/8/2P4P/P5PK/R7 w - - 0 37",
-    "ground_truth_best_uci": "a1d1",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply74",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 74,
-    "fen": "r2q4/8/1bk5/p2R3p/8/2P4P/P5PK/R7 w - - 2 38",
-    "ground_truth_best_uci": "d5d8",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply76",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 76,
-    "fen": "3r4/8/1bk5/p6p/8/2P4P/P5PK/R7 w - - 0 39",
-    "ground_truth_best_uci": "h2g3",
-    "game_type": "endgame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply78",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 78,
-    "fen": "3r4/8/2k5/p6p/2Pb4/7P/P5PK/R7 w - - 1 40",
-    "ground_truth_best_uci": "a1e1",
-    "game_type": "endgame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply80",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 80,
-    "fen": "3r4/8/2k5/p1P4p/8/7P/P5PK/b7 w - - 0 41",
-    "ground_truth_best_uci": "h2g3",
-    "game_type": "endgame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply82",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 82,
-    "fen": "3r4/8/8/p1k4p/8/6KP/P5P1/b7 w - - 0 42",
-    "ground_truth_best_uci": "g3f4",
-    "game_type": "endgame",
-    "reset_router": false,
-    "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
-  },
-  {
-    "id": "past_flat_vs_ab2_26_85_ply84",
-    "game_id": "past_flat_vs_ab2_26_85",
-    "ply": 84,
-    "fen": "3r4/8/8/p1k4p/3b4/5K1P/P5P1/8 w - - 2 43",
-    "ground_truth_best_uci": "g2g4",
-    "game_type": "endgame",
+    "color": "black",
     "reset_router": false,
     "source": "match_flat_vs_ab2_20261219T170906Z.jsonl"
   },
@@ -706,7 +776,19 @@
     "fen": "r1bq1rk1/2p1bppp/p2p1n2/np2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1 w - - 1 10",
     "ground_truth_best_uci": "b3c2",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": true,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply19",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 19,
+    "fen": "r1bq1rk1/2p1bppp/p2p1n2/np2p3/4P3/2P2N1P/PPBP1PP1/RNBQR1K1 b - - 2 10",
+    "ground_truth_best_uci": "f8e8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
+    "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
   {
@@ -716,6 +798,18 @@
     "fen": "r2q1rk1/2p1bppp/p2pbn2/np2p3/4P3/2P2N1P/PPBP1PP1/RNBQR1K1 w - - 3 11",
     "ground_truth_best_uci": "d2d4",
     "game_type": "tactical_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply21",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 21,
+    "fen": "r2q1rk1/2p1bppp/p2pbn2/np2p3/3PP3/2P2N1P/PPB2PP1/RNBQR1K1 b - - 0 11",
+    "ground_truth_best_uci": "c7c5",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -726,6 +820,18 @@
     "fen": "r2q1rk1/2p1bppp/p2pbn2/np6/3pP3/2P2N1P/PPB2PP1/RNBQR1K1 w - - 0 12",
     "ground_truth_best_uci": "c3d4",
     "game_type": "tactical_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply23",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 23,
+    "fen": "r2q1rk1/2p1bppp/p2pbn2/np6/3PP3/5N1P/PPB2PP1/RNBQR1K1 b - - 0 12",
+    "ground_truth_best_uci": "c7c5",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -736,6 +842,18 @@
     "fen": "r2q1rk1/2p1bppp/p2pbn2/1p6/2nPP3/5N1P/PPB2PP1/RNBQR1K1 w - - 1 13",
     "ground_truth_best_uci": "b2b3",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply25",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 25,
+    "fen": "r2q1rk1/2p1bppp/p2pbn2/1p6/2nPP3/1P3N1P/P1B2PP1/RNBQR1K1 b - - 0 13",
+    "ground_truth_best_uci": "c4b6",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -746,6 +864,18 @@
     "fen": "r2q1rk1/2p1bppp/p2pbn2/np6/3PP3/1P3N1P/P1B2PP1/RNBQR1K1 w - - 1 14",
     "ground_truth_best_uci": "d4d5",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply27",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 27,
+    "fen": "r2q1rk1/2p1bppp/p2pbn2/np1P4/4P3/1P3N1P/P1B2PP1/RNBQR1K1 b - - 0 14",
+    "ground_truth_best_uci": "e6d7",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -754,8 +884,20 @@
     "game_id": "past_dag_vs_ab3_18_46",
     "ply": 28,
     "fen": "r2q1rk1/2pbbppp/p2p1n2/np1P4/4P3/1P3N1P/P1B2PP1/RNBQR1K1 w - - 1 15",
-    "ground_truth_best_uci": "b1c3",
+    "ground_truth_best_uci": "c1b2",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply29",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 29,
+    "fen": "r2q1rk1/2pbbppp/p2p1n2/np1P4/4P3/1P3N1P/P1BN1PP1/R1BQR1K1 b - - 2 15",
+    "ground_truth_best_uci": "c7c6",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -764,8 +906,20 @@
     "game_id": "past_dag_vs_ab3_18_46",
     "ply": 30,
     "fen": "r2q1rk1/2pbbpp1/p2p1n2/np1P3p/4P3/1P3N1P/P1BN1PP1/R1BQR1K1 w - - 0 16",
-    "ground_truth_best_uci": "c1b2",
+    "ground_truth_best_uci": "f3g5",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply31",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 31,
+    "fen": "r2q1rk1/2pbbpp1/p2p1n2/np1P3p/4P3/1P3N1P/P1B2PP1/R1BQRNK1 b - - 1 16",
+    "ground_truth_best_uci": "c7c6",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -776,6 +930,18 @@
     "fen": "r2q1rk1/1npbbpp1/p2p1n2/1p1P3p/4P3/1P3N1P/P1B2PP1/R1BQRNK1 w - - 2 17",
     "ground_truth_best_uci": "c1b2",
     "game_type": "positional_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply33",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 33,
+    "fen": "r2q1rk1/1npbbpp1/p2p1n2/1p1P3p/4P3/1P3NNP/P1B2PP1/R1BQR1K1 b - - 3 17",
+    "ground_truth_best_uci": "f8e8",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -786,6 +952,18 @@
     "fen": "r2q1rk1/2pbbpp1/p2p1n2/1pnP3p/4P3/1P3NNP/P1B2PP1/R1BQR1K1 w - - 4 18",
     "ground_truth_best_uci": "e4e5",
     "game_type": "tactical_middlegame",
+    "color": "white",
+    "reset_router": false,
+    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
+  },
+  {
+    "id": "past_dag_vs_ab3_18_46_ply35",
+    "game_id": "past_dag_vs_ab3_18_46",
+    "ply": 35,
+    "fen": "r2q1rk1/2pbbpp1/p2p1n2/1pnP3p/1P2P3/5NNP/P1B2PP1/R1BQR1K1 b - - 0 18",
+    "ground_truth_best_uci": "c5a4",
+    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
@@ -796,56 +974,18 @@
     "fen": "r2q1rk1/2pbbpp1/p2p1n2/1p1P3p/1P2n3/5NNP/P1B2PP1/R1BQR1K1 w - - 0 19",
     "ground_truth_best_uci": "g3e4",
     "game_type": "tactical_middlegame",
+    "color": "white",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   },
   {
-    "id": "past_dag_vs_ab3_18_46_ply38",
+    "id": "past_dag_vs_ab3_18_46_ply37",
     "game_id": "past_dag_vs_ab3_18_46",
-    "ply": 38,
-    "fen": "r2q1rk1/2pbbpp1/p2p1n2/1p1P3p/1P6/2n2NNP/P1B2PP1/1RBQR1K1 w - - 2 20",
-    "ground_truth_best_uci": "d1d3",
+    "ply": 37,
+    "fen": "r2q1rk1/2pbbpp1/p2p1n2/1p1P3p/1P2n3/5NNP/P1B2PP1/1RBQR1K1 b - - 1 19",
+    "ground_truth_best_uci": "e4g3",
     "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
-  },
-  {
-    "id": "past_dag_vs_ab3_18_46_ply40",
-    "game_id": "past_dag_vs_ab3_18_46",
-    "ply": 40,
-    "fen": "r2q1rk1/2pbbpp1/p2p1n2/1p1P3p/1P6/3Q1NNP/P1B2PP1/1nB1R1K1 w - - 0 21",
-    "ground_truth_best_uci": "c2b1",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
-  },
-  {
-    "id": "past_dag_vs_ab3_18_46_ply42",
-    "game_id": "past_dag_vs_ab3_18_46",
-    "ply": 42,
-    "fen": "3q1rk1/r1pbbpp1/p2p1n2/1p1P3p/1P6/3Q1NNP/P4PP1/1BB1R1K1 w - - 1 22",
-    "ground_truth_best_uci": "c1g5",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
-  },
-  {
-    "id": "past_dag_vs_ab3_18_46_ply44",
-    "game_id": "past_dag_vs_ab3_18_46",
-    "ply": 44,
-    "fen": "3q1rk1/r1p1bpp1/p2p1n2/1p1P3N/1P6/3Q1N1b/P4PP1/1BB1R1K1 w - - 0 23",
-    "ground_truth_best_uci": "h5f6",
-    "game_type": "tactical_middlegame",
-    "reset_router": false,
-    "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
-  },
-  {
-    "id": "past_dag_vs_ab3_18_46_ply46",
-    "game_id": "past_dag_vs_ab3_18_46",
-    "ply": 46,
-    "fen": "3q1rk1/r1p2pp1/p2p1b2/1p1P4/1P6/3Q1N1b/P4PP1/1BB1R1K1 w - - 0 24",
-    "ground_truth_best_uci": "d3h7",
-    "game_type": "tactical_middlegame",
+    "color": "black",
     "reset_router": false,
     "source": "match_dag_vs_ab3_20261219T221357Z.jsonl"
   }
