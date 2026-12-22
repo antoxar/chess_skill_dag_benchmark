@@ -851,7 +851,30 @@ class DAGRunner:
         step_start = time.perf_counter()
         features = extract_features(fen, ply=ply)
         all_skill_ids = sorted(self.router.skill_texts.keys())
-        combined_skills = "\n\n".join(self.router.skill_texts[sid] for sid in all_skill_ids)
+        phase_groups = [
+            ("Phase 1: Opening", ("opening_principles", "open_game", "semi_open_game", "closed_center", "anti_gambit_tactics")),
+            ("Phase 2: Middlegame", ("middlegame_attack", "single_queen_asymmetry", "queenless_play")),
+            ("Phase 3: Endgame", ("endgame_conversion", "opposite_bishops")),
+            ("Phase 4: Tactics", ("tactics_forcing",)),
+        ]
+        sections: list[str] = [
+            "# CHESS SKILL PLAYBOOK (STRUCTURED MONOLITH)",
+            "Select and apply ONLY the section matching the current position phase.",
+        ]
+        used: set[str] = set()
+        for heading, group_ids in phase_groups:
+            group_blocks = [
+                f"## {sid}\n{self.router.skill_texts[sid]}"
+                for sid in group_ids
+                if sid in self.router.skill_texts
+            ]
+            if group_blocks:
+                sections.append(f"# {heading}\n" + "\n\n".join(group_blocks))
+                used.update(group_ids)
+        remaining = [f"## {sid}\n{self.router.skill_texts[sid]}" for sid in all_skill_ids if sid not in used]
+        if remaining:
+            sections.append("# Additional Skills\n" + "\n\n".join(remaining))
+        combined_skills = "\n\n".join(sections)
 
         branch_res = run_single_branch(
             client=self.client,
