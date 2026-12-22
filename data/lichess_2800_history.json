@@ -71,7 +71,7 @@
     "game_events": [
       "ply13:exited_opening"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_03kqY",
@@ -199,7 +199,7 @@
       "ply13:exited_opening",
       "ply85:single_queen_asymmetry"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_0ABvC",
@@ -291,7 +291,7 @@
       "ply46:single_queen_asymmetry",
       "ply47:queens_traded"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_00jmD",
@@ -402,7 +402,7 @@
       "ply37:queens_traded",
       "ply48:entered_endgame"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_02pFU",
@@ -492,7 +492,7 @@
       "ply13:exited_opening",
       "ply49:opposite_bishops_detected"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_005yO",
@@ -566,7 +566,7 @@
     "game_events": [
       "ply13:exited_opening"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_0BV9z",
@@ -690,7 +690,7 @@
       "ply13:exited_opening",
       "ply34:single_queen_asymmetry"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_0AOdQ",
@@ -768,7 +768,7 @@
       "ply32:single_queen_asymmetry",
       "ply33:queens_traded"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_01AU0",
@@ -886,7 +886,7 @@
       "ply84:opposite_bishops_detected",
       "ply85:entered_endgame"
     ],
-    "reset_router": false
+    "reset_router": true
   },
   {
     "id": "lichess_03MPe",
@@ -971,6 +971,6 @@
       "ply13:exited_opening",
       "ply34:opposite_bishops_detected"
     ],
-    "reset_router": false
+    "reset_router": true
   }
 ]

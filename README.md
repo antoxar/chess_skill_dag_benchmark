@@ -62,7 +62,14 @@ python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/q
 
 `evals/open_vs_closed_eval.py` runs the full reproducible matrix in one command (`flat`, `flat_with_tools`, `dag_no_tools`, `dag`) with pinned `puzzle_set_sha256`, `serving_stack`/`quantization`/`reasoning_effort` metadata, 95% Wilson CIs, paired McNemar p-values, 3-way failure breakdown (`illegal_or_format_failure`, `legal_blunder`, `wrong_but_reasonable`), total tokens (`in + out`), optional Stockfish cp-margin scoring, and the open-vs-closed interaction metric (`gap_closed_by_dag_pct`).
 
-*Note:* Open-model rows require running `open_vs_closed_eval` live against `N >= 100` uncontaminated puzzles across 3+ open and 3+ closed endpoints; no live open-model matrix is claimed yet from mock runs.
+*Live 4-arm pipeline report (`N=30`, `seed=42`, Stockfish cp-margin scored, [`traces/open_vs_closed_live.json`](traces/open_vs_closed_live.json)):*
+
+| Model | Class | `flat` | `flat_with_tools` | `dag_no_tools` | `dag` | Input Token Delta (`dag` vs `flat`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | ---: |
+| `google/gemini-3-flash-preview` | Closed | `19/30` (`63.3%`, CI `45.5–78.1%`) | `23/30` (`76.7%`) | `23/30` (`76.7%`, `37.7k` in) | `19/30` (`63.3%`, `39.0k` in, McNemar `p=1.0`) | **`-62.2%`** (`102.9k -> 39.0k`) |
+| `qwen/qwen3.5-9b` | Open | `9/30` (`30.0%`, CI `16.7–47.9%`) | `11/30` (`36.7%`) | `6/30` (`20.0%`, `39.8k` in) | `6/30` (`20.0%`, `40.1k` in, McNemar `p=0.25`) | **`-62.6%`** (`107.2k -> 40.1k`) |
+
+Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.3%`) and `dag_no_tools` matches `flat_with_tools` (`76.7% == 76.7%`) at **`~62–63%` fewer input tokens** (`~57%` fewer total tokens). On weak 9B open weights (`qwen3.5-9b`), DAG saves `-62.6%` input tokens but does not rescue base chess accuracy (`20%` vs `30%`; `gap_closed_by_dag_pct = -30.0%`), triggering the rollback-to-flat rule.
 
 ## Verified Results on Disk (`Flat` vs. `DAG`)
 

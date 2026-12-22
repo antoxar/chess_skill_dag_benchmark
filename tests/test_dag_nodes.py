@@ -355,8 +355,11 @@ def test_node_bad_decision_detection_and_oracle_free_escalation() -> None:
     assert isinstance(flag_res["flagged"], bool)
 
     report = evaluate_smart_escalation(cases, mock=True)
+    assert report["total_cases"] == len(cases)
+    assert report["bad_decisions_flagged"] == 0
     assert report["hydrogen_escalations"] == report["bad_decisions_flagged"]
-    assert 0.0 <= report["smart_accuracy"] <= 1.0
+    assert report["baseline_accuracy"] == 0.0
+    assert report["smart_accuracy"] == 0.0
 
 
 def test_statistical_helpers_and_open_vs_closed_harness() -> None:

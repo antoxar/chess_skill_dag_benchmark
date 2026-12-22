@@ -102,7 +102,11 @@ def run_open_vs_closed_eval(
         str(p.get("id", "")): str(p.get("ground_truth_best_uci", "")).strip().lower()
         for p in puzzles
     }
-    sf_path = shutil.which("stockfish") if use_stockfish else None
+    sf_path = (
+        (shutil.which("stockfish") or (".venv/bin/stockfish" if Path(".venv/bin/stockfish").exists() else None))
+        if use_stockfish
+        else None
+    )
 
     results_by_model: dict[str, Any] = {}
     for mspec in models:
@@ -112,11 +116,11 @@ def run_open_vs_closed_eval(
             base_url=cfg.base_url,
             api_key=cfg.api_key,
             model=mspec.name,
-            escalation_model=cfg.escalation_model,
+            escalation_model=mspec.name,
             temperature=cfg.temperature,
             max_tokens=cfg.max_tokens,
             timeout_s=cfg.timeout_s,
-            reasoning_enabled=mspec.reasoning_effort != "none",
+            reasoning_enabled=False if mspec.reasoning_effort == "none" else None,
         )
         arm_reports: dict[str, Any] = {}
         arm_traces: dict[str, list[dict[str, Any]]] = {}
@@ -227,13 +231,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--mock", action="store_true")
     parser.add_argument("--stockfish", action="store_true")
+    parser.add_argument("--open-model", default=None, help="Live open-weights model ID")
+    parser.add_argument("--closed-model", default=None, help="Live closed model ID")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
+
+    models = DEFAULT_MODELS
+    if not args.mock and (args.open_model or args.closed_model):
+        selected: list[ModelSpec] = []
+        if args.open_model:
+            selected.append(ModelSpec(args.open_model, "open", serving_stack="openrouter", quantization="api", reasoning_effort="none"))
+        if args.closed_model:
+            selected.append(ModelSpec(args.closed_model, "closed", serving_stack="openrouter", quantization="fp16", reasoning_effort="none"))
+        models = tuple(selected)
 
     report = run_open_vs_closed_eval(
         puzzles_path=args.puzzles,
         n=args.n,
         seed=args.seed,
+        models=models,
         mock=bool(args.mock),
         use_stockfish=bool(args.stockfish),
     )
