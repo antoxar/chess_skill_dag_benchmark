@@ -70,7 +70,23 @@ class Arbiter:
         legal_moves = sorted(move.uci() for move in board.legal_moves)
         legal_set = set(legal_moves)
 
+        if not legal_moves:
+            return ArbiterDecision(
+                selected_move="",
+                winner_branch="fallback",
+                reason="fallback",
+                escalation_triggered=False,
+                fallback_used=True,
+                evicted_losing_branches=[b.branch_id for b in branch_results],
+                valid_candidates=[],
+            )
+
         valid = [b for b in branch_results if b.move in legal_set]
+        # Never let an illegal-move fallback (fallback_used=True) beat a real legal proposal.
+        non_fallback_valid = [b for b in valid if not b.fallback_used]
+        if non_fallback_valid:
+            valid = non_fallback_valid
+
         if refuted_moves:
             non_refuted = [b for b in valid if b.move not in refuted_moves]
             if non_refuted:
@@ -152,8 +168,8 @@ class Arbiter:
             esc_tokens_in = int(esc_result.get("tokens_in", 0))
             esc_tokens_out = int(esc_result.get("tokens_out", 0))
             esc_latency_ms = float(esc_result.get("latency_ms", 0.0))
-            candidate = str(esc_result.get("move", "")).strip()
-            if candidate in legal_set:
+            candidate = str(esc_result.get("move", "")).strip().lower()
+            if candidate in legal_set and (not refuted_moves or candidate not in refuted_moves):
                 chosen_move = candidate
                 matching = [b for b in sorted_valid if b.move == chosen_move]
                 if matching:

@@ -58,9 +58,17 @@ def play_lichess_game(game_id: str, token: str, mode: str = "balanced_dag", mock
     for event in _stream_ndjson(f"/bot/game/stream/{game_id}", token):
         etype = event.get("type")
         if etype == "gameFull":
-            white_id = event.get("white", {}).get("id", "")
-            bot_id = os.getenv("LICHESS_BOT_ID", "").lower()
-            bot_color = chess.WHITE if (bot_id and white_id.lower() == bot_id) else chess.BLACK
+            white_id = str(event.get("white", {}).get("id", "")).lower()
+            black_id = str(event.get("black", {}).get("id", "")).lower()
+            bot_id = os.getenv("LICHESS_BOT_ID", "").strip().lower()
+            if not bot_id:
+                raise RuntimeError("LICHESS_BOT_ID must be set in environment to identify bot color.")
+            if bot_id == white_id:
+                bot_color = chess.WHITE
+            elif bot_id == black_id:
+                bot_color = chess.BLACK
+            else:
+                raise RuntimeError(f"LICHESS_BOT_ID={bot_id!r} not in gameFull white={white_id!r}, black={black_id!r}")
             state = event.get("state", {})
         elif etype == "gameState":
             state = event

@@ -41,16 +41,20 @@ def replay_node(
     skill_path: str | Path,
     branch_id: str | None = None,
     mock: bool | None = None,
+    position_id: str | None = None,
 ) -> dict[str, Any]:
-    """Replay a single frozen ply with one replaced SKILL.md and return a JSON delta."""
+    """Replay a single frozen ply (or position_id) with one replaced SKILL.md and return a JSON delta."""
     trace_file = Path(trace_path)
     skill_file = Path(skill_path)
 
     records = load_trace(trace_file)
-    record = next((r for r in records if int(r.get("ply", -1)) == int(ply)), None)
+    if position_id is not None:
+        record = next((r for r in records if str(r.get("position_id", "")) == str(position_id)), None)
+    else:
+        record = next((r for r in records if int(r.get("ply", -1)) == int(ply)), None)
     if record is None:
-        available = [r.get("ply") for r in records]
-        raise ValueError(f"Ply {ply} not found in {trace_file}. Available plies: {available}")
+        available = [(r.get("position_id"), r.get("ply")) for r in records]
+        raise ValueError(f"Target position_id={position_id!r} ply={ply} not found in {trace_file}. Available: {available}")
 
     skill_text = skill_file.read_text(encoding="utf-8")
     replayed_skill_id = skill_file.name.removesuffix(".SKILL.md").removesuffix(".md")
@@ -63,6 +67,9 @@ def replay_node(
         sid for sid in (record.get("evicted_on_transition") or []) if sid != replayed_skill_id
     ]
     baseline = _select_baseline_branch(record, replayed_skill_id, explicit_branch_id=branch_id)
+    board_ctx = (record.get("board_contexts") or {}).get(
+        baseline.get("branch_id") if baseline else replayed_skill_id
+    )
 
     config = LLMConfig.from_env(mock_override=mock)
     client = build_llm_client(config)
@@ -78,6 +85,7 @@ def replay_node(
         handoff_in=handoff_in,
         evicted_skills=evicted_ids,
         evicted_hashes={},
+        board_context=board_ctx,
     )
 
     skill_hash_before = baseline.get("skill_hash") if baseline else None

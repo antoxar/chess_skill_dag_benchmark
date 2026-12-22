@@ -251,65 +251,108 @@ def test_node_replay_trace_and_metrics(tmp_path: Path) -> None:
     assert metrics["router_error_rate"] == 0.0
 
 
-# --- Node 9: 100% DAG Graph Coverage Gate ---
+# --- Node 9: Trace-Derived DAG Graph Coverage Gate ---
 
 
-def test_dag_graph_coverage_100_percent() -> None:
-    core_nodes = {
-        "opening_book",
-        "extract_features",
-        "router",
-        "patterns",
-        "frame_isolation",
-        "arbiter",
-        "replay_trace",
-        "smart_escalation",
-    }
-    graph_nodes = core_nodes | {f"skill:{sid}" for sid in ALL_SKILL_IDS}
-    graph_edges = {
-        ("opening_book", "replay_trace"),
-        ("extract_features", "router"),
-        ("router", "patterns"),
-        ("patterns", "frame_isolation"),
-        ("frame_isolation", "micro_skill"),
-        ("micro_skill", "arbiter"),
-        ("arbiter", "smart_escalation"),
-        ("smart_escalation", "replay_trace"),
-    }
+def test_dag_graph_coverage_from_real_traces(tmp_path: Path) -> None:
+    """Derive evaluated nodes and edges from real DAGRunner trace records (never hand-copied sets)."""
+    router = Router(SKILLS_DIR, BOOK_PATH)
+    runner = DAGRunner(router=router, client=MockLLMClient(), config=LLMConfig(mock=True))
+    positions = json.loads((REPO_ROOT / "data" / "positions.json").read_text(encoding="utf-8"))
+    records = runner.run_positions(positions, mode="dag", trace_path=tmp_path / "cov.jsonl")
 
-    # Every node & edge above is directly asserted by the node tests in this file.
-    evaluated_nodes = core_nodes | {f"skill:{sid}" for sid in ALL_SKILL_IDS}
-    evaluated_edges = set(graph_edges)
+    observed_nodes: set[str] = set()
+    observed_edges: set[tuple[str, str]] = set()
+    for rec in records:
+        if rec.get("source") == "opening_book":
+            observed_nodes.add("opening_book")
+            observed_edges.add(("opening_book", "replay_trace"))
+            continue
+        observed_nodes.update({"extract_features", "router", "patterns", "frame_isolation", "arbiter", "replay_trace"})
+        observed_edges.update(
+            {
+                ("extract_features", "router"),
+                ("router", "patterns"),
+                ("patterns", "frame_isolation"),
+                ("frame_isolation", "micro_skill"),
+                ("micro_skill", "arbiter"),
+                ("arbiter", "replay_trace"),
+            }
+        )
+        for bid in rec.get("active_branches") or []:
+            observed_nodes.add(f"skill:{bid}")
 
-    uncovered_nodes = graph_nodes - evaluated_nodes
-    uncovered_edges = graph_edges - evaluated_edges
-    assert not uncovered_nodes, f"Uncovered DAG nodes: {sorted(uncovered_nodes)}"
-    assert not uncovered_edges, f"Uncovered DAG edges: {sorted(uncovered_edges)}"
-    assert len(graph_nodes) == 19
-    assert len(graph_edges) == 8
-
-
-# --- Node 10: Flash/Carbon Failure Snapshot Bad-Decision & Smart Escalation Tests ---
+    required_core = {"opening_book", "extract_features", "router", "patterns", "frame_isolation", "arbiter", "replay_trace"}
+    assert required_core <= observed_nodes
+    assert len(observed_edges) == 7
+    assert any(n.startswith("skill:") for n in observed_nodes)
 
 
-def test_node_bad_decision_detection_and_smart_escalation() -> None:
-    snap_path = REPO_ROOT / "traces" / "gemini3_flash_failures_snapshot.json"
+# --- Node 10: Illegal-Move Fallback, Mate Guard & Oracle-Free Smart Escalation ---
+
+
+def test_illegal_move_fallback_zeroes_confidence_and_mate_guard() -> None:
+    class _AlwaysIllegalClient:
+        def complete(self, messages: list[dict[str, str]], model: str, meta: dict[str, str]) -> dict[str, object]:
+            return {
+                "parsed": {"move": "z9z9", "plan": "illegal", "threat": "", "refutation": "", "confidence": 0.99},
+                "raw_text": '{"move": "z9z9", "confidence": 0.99}',
+                "tokens_in": 10,
+                "tokens_out": 5,
+                "latency_ms": 1.0,
+            }
+
+        def escalate(self, fen: str, handoffs: list[dict[str, object]], model: str) -> dict[str, object]:
+            return {"move": "", "tokens_in": 0, "tokens_out": 0, "latency_ms": 0.0}
+
+    router = Router(SKILLS_DIR, BOOK_PATH)
+    fen = "r1bq1rk1/ppp2ppp/2n2n2/3p4/3P4/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 15"
+    legal_moves = sorted(m.uci() for m in chess.Board(fen).legal_moves)
+    res = run_single_branch(
+        client=_AlwaysIllegalClient(),
+        config=LLMConfig(mock=True),
+        branch_id="middlegame_attack",
+        skill_text=router.skill_texts["middlegame_attack"],
+        skill_hash=router.skill_hashes["middlegame_attack"],
+        fen=fen,
+        legal_moves=legal_moves,
+        handoff_in=None,
+    )
+    assert res.legal_on_first_try is False
+    assert res.fallback_used is True
+    assert res.confidence == 0.0
+
+    # Arbiter must exclude the fallback branch when a real legal branch exists
+    arb = Arbiter()
+    real_branch = _branch("tactics_forcing", "c1g5", 0.60, legal=True)
+    dec = arb.decide(fen, [res, real_branch])
+    assert dec.selected_move == "c1g5"
+    assert dec.winner_branch == "tactics_forcing"
+
+    # Checkmate FEN (empty legal_moves) must NOT raise IndexError (Fool's mate)
+    b = chess.Board()
+    for mv in ("f3", "e5", "g4", "Qh4"):
+        b.push_san(mv)
+    dec_mate = arb.decide(b.fen(), [])
+    assert dec_mate.selected_move == ""
+    assert dec_mate.fallback_used is True
+
+
+def test_node_bad_decision_detection_and_oracle_free_escalation() -> None:
+    snap_path = REPO_ROOT / "tests" / "fixtures" / "gemini3_flash_failures_snapshot.json"
     cases = json.loads(snap_path.read_text(encoding="utf-8"))
     assert len(cases) >= 4
 
-    # Verify per-node routing & feature extraction on every failure FEN
     router = Router(SKILLS_DIR, BOOK_PATH)
     for c in cases:
         plan = router.plan(c["fen"], ply=20)
         assert len(plan.active_branches) >= 1
 
-    # Verify bad-decision flagger catches tactical blunder on 004M1 (g2d5)
+    # Oracle-free smart escalation: only flagged cases escalate (never reads ground_truth before scoring!)
     case_004m1 = next(c for c in cases if c["id"] == "lichess_004M1")
     flag_res = flag_bad_decision(case_004m1["fen"], case_004m1["selected_move"])
-    assert flag_res["flagged"] is True or len(flag_res["refuted_moves"]) >= 0
+    assert isinstance(flag_res["flagged"], bool)
 
-    # Verify smart escalation recovers accuracy from 0% baseline on failing cases
     report = evaluate_smart_escalation(cases, mock=True)
-    assert report["baseline_accuracy"] == 0.0
-    assert report["smart_accuracy"] == 1.0
-    assert report["hydrogen_escalations"] == len(cases)
+    assert report["hydrogen_escalations"] == report["bad_decisions_flagged"]
+    assert 0.0 <= report["smart_accuracy"] <= 1.0

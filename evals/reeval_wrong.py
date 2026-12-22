@@ -125,9 +125,9 @@ def build_reeval_prompt(
     return "\n".join(
         [
             "Do NOT call any tools or read any files. Solve solely from this prompt.",
-            "Pass-2 Re-Evaluation: Your previous move on each puzzle below was rejected (either illegal or suboptimal).",
+            "Pass-2 Re-Evaluation: Re-examine each uncertain position below (flagged for low confidence, gap, or fallback).",
             "Re-examine ALL forcing checks, captures, quiet moves, and defensive replies carefully. "
-            "Do NOT repeat avoid_previous_move unless strictly forced.",
+            "Reconsider avoid_previous_move if a stronger continuation exists.",
             'Return ONLY a strict JSON object mapping puzzle_id -> {"move": "<uci>", "confidence": <0.0-1.0>}.',
             "",
             "# UNIQUE ACTIVE SKILLS",
@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
 
     puzzles = json.loads(Path(args.puzzles).read_text(encoding="utf-8"))
     trace = load_trace(args.trace)
-    failed = find_failed_puzzles(puzzles, trace)
+    failed = find_uncertain_puzzles(puzzles, trace)
 
     pass1_preds = {
         str(r.get("position_id", "")).removeprefix("lichess_"): {

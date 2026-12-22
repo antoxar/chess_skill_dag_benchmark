@@ -108,11 +108,16 @@ def _has_early_queen_or_gambit_hint(board: chess.Board, ply: int) -> bool:
         if white_queens[0] != chess.D1 or black_queens[0] != chess.D8:
             return True
 
-    # Early pawn imbalance (gambit accepted or pawn sacrificed early).
+    # Early pawn imbalance (true gambit: only when side down a pawn does NOT have an immediate recapture).
     white_pawns = len(board.pieces(chess.PAWN, chess.WHITE))
     black_pawns = len(board.pieces(chess.PAWN, chess.BLACK))
     if abs(white_pawns - black_pawns) >= 1 and piece_count >= 28:
-        return True
+        has_immediate_recapture = any(
+            board.is_capture(m) and (board.piece_at(m.to_square) is not None)
+            for m in board.legal_moves
+        )
+        if not has_immediate_recapture:
+            return True
 
     # King's Gambit motif (f4 with e4/e5 tension).
     wp = board.pieces(chess.PAWN, chess.WHITE)

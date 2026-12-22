@@ -78,7 +78,7 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
             "plan": cleaned[:160],
             "threat": "",
             "refutation": "",
-            "confidence": float(cf_match.group(1)) if cf_match else 0.75,
+            "confidence": float(cf_match.group(1)) if cf_match else 0.0,
         }
     return {"move": "", "plan": cleaned[:160], "threat": "", "refutation": "", "confidence": 0.0}
 
@@ -504,12 +504,28 @@ def run_single_branch(
     )
     assert_no_evicted_leak(messages, evicted_skills or {}, evicted_hashes or {})
 
+    if not legal_moves:
+        return BranchResult(
+            branch_id=branch_id,
+            skill_hash=skill_hash,
+            move="",
+            plan="No legal moves.",
+            threat="",
+            refutation="",
+            confidence=0.0,
+            legal_on_first_try=False,
+            fallback_used=True,
+            tokens_in=0,
+            tokens_out=0,
+            latency_ms=0.0,
+        )
+
     legal_set = set(legal_moves)
     meta = {"branch_id": branch_id, "skill_hash": skill_hash}
 
     first = client.complete(messages, model=config.model, meta=meta)
     parsed = first["parsed"]
-    move = str(parsed.get("move", "")).strip()
+    move = str(parsed.get("move", "")).strip().lower()
     tokens_in = int(first["tokens_in"])
     tokens_out = int(first["tokens_out"])
     latency_ms = float(first["latency_ms"])
@@ -531,7 +547,7 @@ def run_single_branch(
         assert_no_evicted_leak(retry_messages, evicted_skills or {}, evicted_hashes or {})
         second = client.complete(retry_messages, model=config.model, meta=meta)
         parsed = second["parsed"]
-        move = str(parsed.get("move", "")).strip()
+        move = str(parsed.get("move", "")).strip().lower()
         tokens_in += int(second["tokens_in"])
         tokens_out += int(second["tokens_out"])
         latency_ms += float(second["latency_ms"])
@@ -540,11 +556,14 @@ def run_single_branch(
             move = legal_moves[0]
             fallback_used = True
 
-    try:
-        confidence = float(parsed.get("confidence", 0.5))
-    except (TypeError, ValueError):
-        confidence = 0.5
-    confidence = max(0.0, min(1.0, confidence))
+    if fallback_used:
+        confidence = 0.0
+    else:
+        try:
+            confidence = float(parsed.get("confidence", 0.5))
+        except (TypeError, ValueError):
+            confidence = 0.5
+        confidence = max(0.0, min(1.0, confidence))
 
     return BranchResult(
         branch_id=branch_id,
@@ -661,6 +680,8 @@ class DAGRunner:
             if "confidence_gap" in esc_cfg:
                 self.arbiter.confidence_gap_threshold = float(esc_cfg["confidence_gap"])
 
+        branch_contexts: dict[str, str] = {}
+
         def _invoke_branch(bid: str) -> BranchResult:
             # Exclude both transition-evicted skills and sibling active branches from this frame.
             isolated_out_ids = set(plan.evicted_on_transition) | {
@@ -681,6 +702,7 @@ class DAGRunner:
             else:
                 include_forcing = bid in ("tactics_forcing", "anti_gambit_tactics")
                 board_ctx = format_board_summary(fen, include_forcing=include_forcing)
+            branch_contexts[bid] = board_ctx
             return run_single_branch(
                 client=self.client,
                 config=self.config,
@@ -735,10 +757,11 @@ class DAGRunner:
         refuted_moves: set[str] = set()
         if stage_cfg and stage_cfg.get("use_combo_graph"):
             cg = build_combination_graph(fen, max_branches=int(stage_cfg.get("combo_max_branches", 5)))
+            # Only hard-filter moves that allow forced mate; material-only swings stay advisory so sound sacrifices are never blocked.
             refuted_moves = {
                 str(n["move"])
                 for n in cg.get("refuted_forcing", [])
-                if float(n.get("swing", 0.0)) <= -3.0
+                if bool(n.get("allows_mate", False))
             }
 
         decision = self.arbiter.decide(
@@ -809,6 +832,10 @@ class DAGRunner:
             "peak_tokens_in_branch": peak_tokens_in_branch,
             "cascade_early_exit": cascade_early_exit,
             "skipped_cascade_branches": skipped_cascade_branches,
+            "board_contexts": branch_contexts,
+            "model": self.config.model,
+            "temperature": self.config.temperature,
+            "stage_config": stage_cfg or {},
             "wall_clock_ms": wall_ms,
         }
         return record, handoff_out
@@ -988,23 +1015,29 @@ class DAGRunner:
         trace_path: str | Path | None = None,
         run_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        if mode not in ("dag", "flat"):
-            raise ValueError(f"Unsupported mode: {mode!r}")
+        supported_modes = ("dag", "dag_no_tools", "flat", "flat_with_tools", "no_skill", "random_skill")
+        if mode not in supported_modes:
+            raise ValueError(f"Unsupported mode: {mode!r} (expected one of {supported_modes})")
 
         self.router.reset()
         handoff: TypedHandoff | None = None
+        last_pos_id: str | None = None
         records: list[dict[str, Any]] = []
         run_id = run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
         writer = TraceWriter(trace_path) if trace_path is not None else None
         try:
             for pos in positions:
-                if pos.get("reset_router"):
+                pos_id = str(pos.get("id", f"ply_{int(pos['ply'])}"))
+                # Reset router on explicit reset_router=True OR when switching between distinct puzzles when reset_router is omitted.
+                if pos.get("reset_router") is True or (
+                    pos.get("reset_router") is None and last_pos_id is not None and pos_id != last_pos_id
+                ):
                     self.router.reset()
                     handoff = None
+                last_pos_id = pos_id
                 fen = str(pos["fen"])
                 ply = int(pos["ply"])
-                pos_id = str(pos.get("id", f"ply_{ply}"))
                 move_history = pos.get("move_history")
 
                 if mode == "dag":
@@ -1015,6 +1048,36 @@ class DAGRunner:
                         handoff_in=handoff,
                         position_id=pos_id,
                     )
+                elif mode == "dag_no_tools":
+                    saved_cfgs = self.stage_configs
+                    self.stage_configs = {"opening": {"include_forcing": False}, "middlegame": {"include_forcing": False}, "endgame": {"include_forcing": False}}
+                    try:
+                        rec, handoff = self.run_dag_step(
+                            fen=fen,
+                            ply=ply,
+                            move_history=move_history,
+                            handoff_in=handoff,
+                            position_id=pos_id,
+                        )
+                    finally:
+                        self.stage_configs = saved_cfgs
+                    rec["mode"] = "dag_no_tools"
+                elif mode == "flat_with_tools":
+                    book_hit = self.router.lookup_opening_book(fen) if hasattr(self.router, "lookup_opening_book") else None
+                    if book_hit is not None:
+                        rec, handoff = self.run_dag_step(fen=fen, ply=ply, move_history=move_history, handoff_in=handoff, position_id=pos_id)
+                        rec["mode"] = "flat_with_tools"
+                    else:
+                        rec, handoff = self.run_flat_step(fen=fen, ply=ply, handoff_in=handoff, position_id=pos_id)
+                        rec["mode"] = "flat_with_tools"
+                elif mode == "no_skill":
+                    rec = self.run_custom_skill_step(fen=fen, ply=ply, skill_id="no_skill", skill_text="Choose the best legal UCI move.", position_id=pos_id)
+                elif mode == "random_skill":
+                    import random
+
+                    rng = random.Random(f"{pos_id}:{ply}")
+                    rand_id = rng.choice(sorted(self.router.skill_texts.keys()))
+                    rec = self.run_custom_skill_step(fen=fen, ply=ply, skill_id=f"random:{rand_id}", skill_text=self.router.skill_texts[rand_id], position_id=pos_id)
                 else:
                     rec, handoff = self.run_flat_step(
                         fen=fen,

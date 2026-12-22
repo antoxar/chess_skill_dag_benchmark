@@ -95,8 +95,11 @@ def run_diff_eval(
 
     flat_metrics = compute_metrics(flat_trace, positions)
     dag_metrics = compute_metrics(dag_trace, positions)
-    first_div = find_first_divergence(flat_trace, dag_trace)
-    all_divs = find_all_divergences(flat_trace, dag_trace)
+    # Compare selected_move only across flat vs dag (active_branches/handoff always differ by design).
+    flat_moves_only = [{"ply": r.get("ply"), "position_id": r.get("position_id"), "selected_move": r.get("selected_move")} for r in flat_trace]
+    dag_moves_only = [{"ply": r.get("ply"), "position_id": r.get("position_id"), "selected_move": r.get("selected_move")} for r in dag_trace]
+    first_div = find_first_divergence(flat_moves_only, dag_moves_only)
+    all_divs = find_all_divergences(flat_moves_only, dag_moves_only)
 
     print(f"Mode: {'mock' if config.mock else f'live ({config.model})'}")
     print(f"Flat trace: {flat_trace_path}")

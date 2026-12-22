@@ -1,0 +1,121 @@
+[
+  {
+    "id": "lichess_0000D",
+    "rating": 1529,
+    "themes": [
+      "advantage",
+      "endgame",
+      "short"
+    ],
+    "fen": "5rk1/1p3ppp/pq1Q1b2/8/8/1P3N2/P4PPP/3R2K1 b - - 3 27",
+    "active_branches": [
+      "middlegame_attack",
+      "tactics_forcing"
+    ],
+    "winner_branch": "middlegame_attack",
+    "arbiter_reason": "consensus",
+    "branch_moves": {
+      "middlegame_attack": {
+        "move": "b6d6",
+        "conf": 0.95
+      },
+      "tactics_forcing": {
+        "move": "b6d6",
+        "conf": 0.95
+      }
+    },
+    "selected_move": "b6d6",
+    "ground_truth": "f8d8",
+    "ground_truth_san": "Rd8"
+  },
+  {
+    "id": "lichess_004M1",
+    "rating": 2065,
+    "themes": [
+      "advantage",
+      "master",
+      "middlegame",
+      "short"
+    ],
+    "fen": "8/pp3kp1/6p1/2p3P1/3n1NKP/6B1/PPqr2B1/4R3 w - - 6 41",
+    "active_branches": [
+      "single_queen_asymmetry",
+      "tactics_forcing"
+    ],
+    "winner_branch": "tactics_forcing",
+    "arbiter_reason": "consensus",
+    "branch_moves": {
+      "single_queen_asymmetry": {
+        "move": "g2d5",
+        "conf": 0.9
+      },
+      "tactics_forcing": {
+        "move": "g2d5",
+        "conf": 0.95
+      }
+    },
+    "selected_move": "g2d5",
+    "ground_truth": "g2e4",
+    "ground_truth_san": "Be4"
+  },
+  {
+    "id": "lichess_000qP",
+    "rating": 2167,
+    "themes": [
+      "crushing",
+      "endgame",
+      "exposedKing",
+      "long",
+      "skewer"
+    ],
+    "fen": "8/7R/8/5p2/4bk1P/8/2r5/5KR1 b - - 8 51",
+    "active_branches": [
+      "endgame_conversion",
+      "tactics_forcing"
+    ],
+    "winner_branch": "endgame_conversion",
+    "arbiter_reason": "consensus",
+    "branch_moves": {
+      "endgame_conversion": {
+        "move": "f4e3",
+        "conf": 0.95
+      },
+      "tactics_forcing": {
+        "move": "f4e3",
+        "conf": 0.9
+      }
+    },
+    "selected_move": "f4e3",
+    "ground_truth": "f4f3",
+    "ground_truth_san": "Kf3"
+  },
+  {
+    "id": "lichess_000jr",
+    "rating": 2152,
+    "themes": [
+      "crushing",
+      "endgame",
+      "long"
+    ],
+    "fen": "6k1/1p4pp/p5n1/5Q2/3BpP2/1P2PP1K/P1q4P/7r w - - 2 34",
+    "active_branches": [
+      "middlegame_attack",
+      "tactics_forcing"
+    ],
+    "winner_branch": "tactics_forcing",
+    "arbiter_reason": "consensus",
+    "branch_moves": {
+      "middlegame_attack": {
+        "move": "f5e6",
+        "conf": 0.85
+      },
+      "tactics_forcing": {
+        "move": "f5e6",
+        "conf": 0.95
+      }
+    },
+    "selected_move": "f5e6",
+    "ground_truth": "f5d5",
+    "ground_truth_san": "Qd5+"
+  }
+]

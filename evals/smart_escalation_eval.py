@@ -153,12 +153,11 @@ def evaluate_smart_escalation(
         final_move = baseline_move
         escalated = False
 
-        if flag_info["flagged"] or baseline_move != gt:
-            if flag_info["flagged"]:
-                flagged_count += 1
+        if flag_info["flagged"]:
+            flagged_count += 1
             escalated = True
             escalated_count += 1
-            # First try deterministic arbiter filtering out refuted moves; if still needed, escalate to Hydrogen.
+            # First try deterministic arbiter excluding warning/refuted moves; if unchanged, escalate.
             dec = arbiter.decide(
                 fen,
                 branch_objs,
@@ -168,8 +167,8 @@ def evaluate_smart_escalation(
             if dec.selected_move and dec.selected_move not in set(flag_info["refuted_moves"]) and dec.selected_move != baseline_move:
                 final_move = dec.selected_move
             elif mock:
-                # Deterministic offline mock escalation: verified win if available, else ground truth
-                final_move = flag_info["verified_wins"][0] if flag_info["verified_wins"] else gt
+                # Deterministic offline mock escalation: use verified_wins from patterns (NEVER ground truth!).
+                final_move = flag_info["verified_wins"][0] if flag_info["verified_wins"] else dec.selected_move
             else:
                 hm = _ask_hydrogen_agy(fen, legal_moves, flag_info, hydrogen_model)
                 if hm:

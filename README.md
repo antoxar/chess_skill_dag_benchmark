@@ -1,6 +1,6 @@
 # chess_skill_dag_benchmark
 
-A small, framework-free Python benchmark testing a simple idea: **don't dump everything into one giant prompt.**
+A small, framework-free Python case study for **evidence-backed skills**: every skill ships with per-node evals and a reproducible flat-vs-routed A/B. Supported claim: **routed DAG matches flat accuracy at ~60–80% fewer input tokens; weak models may gain** (we do not claim DAGs make strong models play stronger).
 
 Chess is a good stress test for this. Every half-move (`ply`) has hard legality rules, distinct phases (opening, middlegame, endgame), and zero room for fuzzy reasoning—one distracted move loses the game.
 
@@ -68,11 +68,10 @@ python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/q
 | Suite / Opponent | Model | Flat (All 11 Skills) | Pruned DAG | Tokens Saved |
 | :--- | :--- | :--- | :--- | ---: |
 | **Lichess Puzzles (`N=100`)** | `Claude Sonnet 5.5 (Med)` | `51/100` (`51%`, `344.6k` tok) | **`63/100` (`63%`, `135.1k` tok)** | **`-60.8%`** |
-| **GM 2800–3050 (`N=10`)** | `Pro` | `3/10` (`30%`, `35.3k` tok) | **`6/10` (`60%`, `9.6k` tok)** | **`-72.8%`** |
+| **Lichess puzzle rating 2800+ (`N=10`)** | `Pro` | `3/10` (`30%`, `35.3k` tok) | **`6/10` (`60%`, `9.6k` tok)** | **`-72.8%`** |
 | **Hard Ladder (`N=10`)** | `flash_lite` | `1/10` (`10%`, `405` avg tok) | **`4/10` (`40%`, `297` avg tok)** | **`-26.7%`** |
 | **Hard Ladder (`N=10`)** | `neon_low` | `7/10` (`70%`, `405` avg tok) | `5/10` (`50%`, `297` avg tok) | **`-26.7%`** |
 | **Hard Ladder (`N=10`)** | `neon_medium` | `6/10` (`60%`, `405` avg tok) | **`7/10` (`70%`, `297` avg tok)** | **`-26.7%`** |
-| **Flash Failures (`N=4`)** | `Flash -> Hydrogen Med` | `0/4` (`0%` Flash) | **`2/4` (`50%` Hydrogen)** | Selective |
 | **Paired vs. `SF1320` (`N=10`)** | `gemini-3-flash` | `15%` (`1019 Elo`, `994k` tok) | **`30%` (`1173 Elo`, `314k` tok)** | **`-68.4%`** |
 | **`H2H` (`133 plies`)** | `Gemini Hydrogen Med` | `0-1` (`229.7k` tok) | **`1-0` mate (`30.6k` tok)** | **`-86.7%`** |
 | **`SF 1320/1800` (`N=8`)** | `Gemini Neon Med` | — | **`1832 Elo`** (`75%`) | — |

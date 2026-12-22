@@ -142,7 +142,7 @@
   },
   {
     "id": "middlegame_in_check",
-    "ply": 18,
+    "ply": 21,
     "fen": "r1bq1rk1/ppp2Bpp/2n5/3p4/3P4/2N2N2/PPP2PPP/R1BQ1RK1 b - - 0 11",
     "reset_router": false,
     "in_opening_book": false,
