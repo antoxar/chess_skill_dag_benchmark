@@ -1,0 +1,470 @@
+{
+  "puzzles_path": "data/past_games_sequences.json",
+  "puzzle_set_sha256": "sha256:7cdfef5ab90faa38dc384c488c7ad88822f0fa7684e9afec5b42a615cc1323a6",
+  "seed": 42,
+  "n_sampled": 90,
+  "mock": false,
+  "stockfish_used": true,
+  "arms": [
+    "flat",
+    "dag"
+  ],
+  "models": {
+    "google/gemini-3-flash-preview": {
+      "group": "closed",
+      "serving_stack": "openrouter",
+      "quantization": "fp16",
+      "reasoning_effort": "none",
+      "arms": {
+        "flat": {
+          "accuracy": 0.4111,
+          "correct": 37,
+          "total": 90,
+          "wilson_95_ci": [
+            0.3151,
+            0.5144
+          ],
+          "sf_within_margin_correct": 64,
+          "total_tokens_in": 324243,
+          "total_tokens_out": 10816,
+          "total_tokens_all": 335059,
+          "avg_tokens_all_per_decision": 3722.88,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 37,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 8,
+            "wrong_but_reasonable": 45
+          },
+          "by_game_type": {
+            "endgame": {
+              "total": 7,
+              "correct": 2,
+              "accuracy": 0.2857,
+              "sf_within_margin_correct": 6,
+              "avg_cp_loss": 17.4,
+              "avg_tokens_in": 3512.0
+            },
+            "opening": {
+              "total": 8,
+              "correct": 5,
+              "accuracy": 0.625,
+              "sf_within_margin_correct": 7,
+              "avg_cp_loss": 12.9,
+              "avg_tokens_in": 3584.6
+            },
+            "positional_middlegame": {
+              "total": 22,
+              "correct": 3,
+              "accuracy": 0.1364,
+              "sf_within_margin_correct": 15,
+              "avg_cp_loss": 52.2,
+              "avg_tokens_in": 3596.0
+            },
+            "tactical_middlegame": {
+              "total": 53,
+              "correct": 27,
+              "accuracy": 0.5094,
+              "sf_within_margin_correct": 36,
+              "avg_cp_loss": 47.8,
+              "avg_tokens_in": 3620.2
+            }
+          },
+          "context_factor": {
+            "eviction_events": 0,
+            "handoff_used_count": 86,
+            "by_color": {
+              "white": {
+                "total": 45,
+                "correct": 20,
+                "accuracy": 0.4444
+              },
+              "black": {
+                "total": 45,
+                "correct": 17,
+                "accuracy": 0.3778
+              }
+            },
+            "avg_tokens_in_first_half": 3613.8,
+            "avg_tokens_in_second_half": 3591.6,
+            "peak_tokens_in_branch": 3700
+          }
+        },
+        "dag": {
+          "accuracy": 0.4444,
+          "correct": 40,
+          "total": 90,
+          "wilson_95_ci": [
+            0.3462,
+            0.5473
+          ],
+          "sf_within_margin_correct": 66,
+          "total_tokens_in": 127708,
+          "total_tokens_out": 19937,
+          "total_tokens_all": 147645,
+          "avg_tokens_all_per_decision": 1640.5,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 40,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 7,
+            "wrong_but_reasonable": 43
+          },
+          "by_game_type": {
+            "endgame": {
+              "total": 7,
+              "correct": 2,
+              "accuracy": 0.2857,
+              "sf_within_margin_correct": 6,
+              "avg_cp_loss": 17.4,
+              "avg_tokens_in": 1029.3
+            },
+            "opening": {
+              "total": 8,
+              "correct": 4,
+              "accuracy": 0.5,
+              "sf_within_margin_correct": 7,
+              "avg_cp_loss": 16.5,
+              "avg_tokens_in": 1419.5
+            },
+            "positional_middlegame": {
+              "total": 22,
+              "correct": 5,
+              "accuracy": 0.2273,
+              "sf_within_margin_correct": 16,
+              "avg_cp_loss": 42.7,
+              "avg_tokens_in": 1437.7
+            },
+            "tactical_middlegame": {
+              "total": 53,
+              "correct": 29,
+              "accuracy": 0.5472,
+              "sf_within_margin_correct": 37,
+              "avg_cp_loss": 45.4,
+              "avg_tokens_in": 1462.6
+            }
+          },
+          "context_factor": {
+            "eviction_events": 50,
+            "handoff_used_count": 86,
+            "by_color": {
+              "white": {
+                "total": 45,
+                "correct": 24,
+                "accuracy": 0.5333
+              },
+              "black": {
+                "total": 45,
+                "correct": 16,
+                "accuracy": 0.3556
+              }
+            },
+            "avg_tokens_in_first_half": 1429.8,
+            "avg_tokens_in_second_half": 1408.1,
+            "peak_tokens_in_branch": 836
+          }
+        }
+      },
+      "overall_by_game_type": {
+        "endgame": {
+          "total": 14,
+          "correct": 4,
+          "accuracy": 0.2857
+        },
+        "opening": {
+          "total": 16,
+          "correct": 9,
+          "accuracy": 0.5625
+        },
+        "positional_middlegame": {
+          "total": 44,
+          "correct": 8,
+          "accuracy": 0.1818
+        },
+        "tactical_middlegame": {
+          "total": 106,
+          "correct": 56,
+          "accuracy": 0.5283
+        }
+      },
+      "paired_mcnemar_flat_vs_dag": {
+        "n_paired": 90,
+        "both_correct": 35,
+        "a_only_correct": 2,
+        "b_only_correct": 5,
+        "both_wrong": 48,
+        "p_value": 0.453125
+      },
+      "paired_mcnemar_flat_vs_dag_no_tools": null,
+      "disagreements_flat_vs_dag": [
+        {
+          "id": "past_dag_vs_flat_0_39_ply10",
+          "ply": 10,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "r1bqkb1r/ppp1pppp/8/4n3/8/8/PPP2PPP/RNB1KBNR w KQkq - 0 6",
+          "gt": "b1a3",
+          "flat_move": "g1f3",
+          "dag_move": "f1b5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "single_queen_asymmetry",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_flat_vs_ab2_26_85_ply28",
+          "ply": 28,
+          "color": "white",
+          "game_type": "positional_middlegame",
+          "fen": "r2q1rk1/2pbbppp/p2p1n2/1p1Pn3/4P3/7P/PPB2PP1/RNBQR1K1 w - - 0 15",
+          "gt": "f2f4",
+          "flat_move": "b1d2",
+          "dag_move": "f2f4",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_flat_vs_ab2_26_85_ply37",
+          "ply": 37,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r2q1rk1/2pb1ppp/p4n2/2bPp3/4P3/2PB3P/P4PP1/R2QR1K1 b - - 2 19",
+          "gt": "d8b8",
+          "flat_move": "c7c6",
+          "dag_move": "d7b5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "middlegame_attack",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_flat_vs_ab2_26_85_ply47",
+          "ply": 47,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r2q1rk1/2pb1p2/5n1p/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 1 24",
+          "gt": "g5g4",
+          "flat_move": "g5g4",
+          "dag_move": "f6e4",
+          "flat_correct": true,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_flat_vs_ab2_26_85_ply51",
+          "ply": 51,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r2q1rk1/2pb1p2/5n1p/p1bPp1p1/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 5 26",
+          "gt": "g8h8",
+          "flat_move": "d7h3",
+          "dag_move": "g5g4",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_flat_vs_ab2_26_85_ply54",
+          "ply": 54,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "r2q1rk1/3b1p2/2P4p/p1b1p1p1/2B1n3/2P4P/P4PP1/R2QR1K1 w - - 0 28",
+          "gt": "e1e4",
+          "flat_move": "c6d7",
+          "dag_move": "e1e4",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "middlegame_attack",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_dag_vs_flat_0_39_ply24",
+          "ply": 24,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "2k2b1r/R1p1pppp/2p5/8/8/5N2/1PPrKPPP/1NB4R w - - 1 13",
+          "gt": "f3d2",
+          "flat_move": "b1d2",
+          "dag_move": "f3d2",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "queenless_play",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_dag_vs_ab3_18_46_ply32",
+          "ply": 32,
+          "color": "white",
+          "game_type": "positional_middlegame",
+          "fen": "r2q1rk1/1npbbpp1/p2p1n2/1p1P3p/4P3/1P3N1P/P1B2PP1/R1BQRNK1 w - - 2 17",
+          "gt": "c1b2",
+          "flat_move": "f1e3",
+          "dag_move": "c1g5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_flat_vs_ab2_26_85_ply39",
+          "ply": 39,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r2q1rk1/2pb1ppp/5n2/p1bPp3/2B1P3/2P4P/P4PP1/R2QR1K1 b - - 1 20",
+          "gt": "a8b8",
+          "flat_move": "d7b5",
+          "dag_move": "f6e4",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_dag_vs_ab3_18_46_ply24",
+          "ply": 24,
+          "color": "white",
+          "game_type": "positional_middlegame",
+          "fen": "r2q1rk1/2p1bppp/p2pbn2/1p6/2nPP3/5N1P/PPB2PP1/RNBQR1K1 w - - 1 13",
+          "gt": "b2b3",
+          "flat_move": "b1d2",
+          "dag_move": "d4d5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_dag_vs_flat_0_39_ply11",
+          "ply": 11,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r1bqkb1r/ppp1pppp/8/1B2n3/8/8/PPP2PPP/RNB1K1NR b KQkq - 1 6",
+          "gt": "c8d7",
+          "flat_move": "c7c6",
+          "dag_move": "c8d7",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "single_queen_asymmetry",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "single_queen_asymmetry",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_dag_vs_flat_0_39_ply17",
+          "ply": 17,
+          "color": "black",
+          "game_type": "positional_middlegame",
+          "fen": "r1b1kb1r/p1p1pppp/2p5/8/8/5N2/PPP2PPP/RNBK3R b kq - 0 9",
+          "gt": "c6c5",
+          "flat_move": "c8f5",
+          "dag_move": "c8g4",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "queenless_play",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_dag_vs_flat_0_39_ply3",
+          "ply": 3,
+          "color": "black",
+          "game_type": "opening",
+          "fen": "r1bqkbnr/pppppppp/2n5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+          "gt": "d7d5",
+          "flat_move": "d7d5",
+          "dag_move": "e7e5",
+          "flat_correct": true,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        },
+        {
+          "id": "past_dag_vs_flat_0_39_ply14",
+          "ply": 14,
+          "color": "white",
+          "game_type": "positional_middlegame",
+          "fen": "r1bqkb1r/p1p1pppp/2p5/8/8/8/PPP2PPP/RNB1K1NR w KQkq - 0 8",
+          "gt": "b1c3",
+          "flat_move": "g1f3",
+          "dag_move": "b1c3",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "single_queen_asymmetry",
+            "tactics_forcing"
+          ],
+          "handoff_used": true
+        }
+      ]
+    }
+  },
+  "open_vs_closed_interaction": {}
+}

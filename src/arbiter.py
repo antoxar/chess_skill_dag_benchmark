@@ -54,9 +54,14 @@ class Arbiter:
         self,
         tactics_priority_confidence: float = 0.8,
         confidence_gap_threshold: float = 0.25,
+        *,
+        require_forcing_for_priority: bool = False,
+        require_confidence_lead_for_priority: bool = False,
     ) -> None:
         self.tactics_priority_confidence = tactics_priority_confidence
         self.confidence_gap_threshold = confidence_gap_threshold
+        self.require_forcing_for_priority = require_forcing_for_priority
+        self.require_confidence_lead_for_priority = require_confidence_lead_for_priority
 
     def decide(
         self,
@@ -124,18 +129,38 @@ class Arbiter:
 
         # 3. Priority rule: in check or high-confidence forcing tactics branch.
         tactics = next((b for b in valid if b.branch_id == "tactics_forcing"), None)
-        if tactics is not None and (in_check or tactics.confidence >= self.tactics_priority_confidence):
-            return ArbiterDecision(
-                selected_move=tactics.move,
-                winner_branch=tactics.branch_id,
-                reason="priority_rule",
-                escalation_triggered=False,
-                fallback_used=tactics.fallback_used,
-                evicted_losing_branches=[
-                    b.branch_id for b in branch_results if b.branch_id != tactics.branch_id
-                ],
-                valid_candidates=valid_candidates,
+        if tactics is not None:
+            tactics_is_forcing = in_check
+            if not tactics_is_forcing and self.require_forcing_for_priority:
+                try:
+                    mv = chess.Move.from_uci(tactics.move)
+                    tactics_is_forcing = mv in board.legal_moves and (
+                        board.gives_check(mv) or board.is_capture(mv) or mv.promotion is not None
+                    )
+                except Exception:
+                    tactics_is_forcing = False
+            else:
+                tactics_is_forcing = True
+            other_max_conf = max(
+                (b.confidence for b in valid if b.branch_id != "tactics_forcing"),
+                default=0.0,
             )
+            conf_ok = tactics.confidence >= self.tactics_priority_confidence and (
+                not self.require_confidence_lead_for_priority
+                or tactics.confidence >= other_max_conf
+            )
+            if in_check or (tactics_is_forcing and conf_ok):
+                return ArbiterDecision(
+                    selected_move=tactics.move,
+                    winner_branch=tactics.branch_id,
+                    reason="priority_rule",
+                    escalation_triggered=False,
+                    fallback_used=tactics.fallback_used,
+                    evicted_losing_branches=[
+                        b.branch_id for b in branch_results if b.branch_id != tactics.branch_id
+                    ],
+                    valid_candidates=valid_candidates,
+                )
 
         # 4. Confidence gap: top1 leads top2 by >= threshold.
         sorted_valid = sorted(valid, key=lambda b: (-b.confidence, b.branch_id))

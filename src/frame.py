@@ -107,8 +107,9 @@ def build_isolated_frame(
     """Build chat messages containing only the fixed prefix, one skill, FEN, legal moves, and typed handoff."""
     handoff_block = "none"
     if handoff_in is not None:
+        perspective = "opponent_prev_turn" if " w " in fen and handoff_in.ply % 2 == 1 or " b " in fen and handoff_in.ply % 2 == 0 else "prev_turn"
         handoff_block = (
-            f"ply={handoff_in.ply} | phase={handoff_in.phase} | "
+            f"perspective={perspective} | ply={handoff_in.ply} | phase={handoff_in.phase} | "
             f"last_move={handoff_in.last_move or 'none'} | "
             f"summary={handoff_in.summary}"
         )

@@ -44,10 +44,14 @@ def sample_puzzles(puzzles_path: Path, *, n: int, seed: int) -> tuple[list[dict[
     raw_bytes = puzzles_path.read_bytes()
     dataset_sha = f"sha256:{hashlib.sha256(raw_bytes).hexdigest()}"
     all_puzzles = json.loads(raw_bytes.decode("utf-8"))
+    is_sequential = any("game_id" in p or p.get("reset_router") is not None for p in all_puzzles)
     rng = random.Random(seed)
     if n >= len(all_puzzles):
         sampled = list(all_puzzles)
-        rng.shuffle(sampled)
+        if not is_sequential:
+            rng.shuffle(sampled)
+    elif is_sequential:
+        sampled = list(all_puzzles[:n])
     else:
         sampled = rng.sample(all_puzzles, n)
     return sampled, dataset_sha
@@ -184,8 +188,12 @@ def run_open_vs_closed_eval(
     use_stockfish: bool = False,
     cp_margin: float = 30.0,
     use_opening_book: bool = True,
+    color_filter: str = "all",
 ) -> dict[str, Any]:
     puzzles, dataset_sha = sample_puzzles(puzzles_path, n=n, seed=seed)
+    if color_filter in ("white", "black"):
+        tok = " w " if color_filter == "white" else " b "
+        puzzles = [{**p, "reset_router": True} for p in puzzles if tok in str(p.get("fen", ""))]
     gt_by_id = {
         str(p.get("id", "")): str(p.get("ground_truth_best_uci", "")).strip().lower()
         for p in puzzles
@@ -283,6 +291,36 @@ def run_open_vs_closed_eval(
                 "correct": gt_correct,
                 "accuracy": round(gt_correct / max(1, gt_total), 4),
             }
+        disagreements_flat_vs_dag: list[dict[str, Any]] = []
+        if "flat" in arm_traces and "dag" in arm_traces:
+            dag_by_id = {str(r.get("position_id", "")): r for r in arm_traces["dag"]}
+            for fr in arm_traces["flat"]:
+                pid = str(fr.get("position_id", ""))
+                dr = dag_by_id.get(pid)
+                if dr is None:
+                    continue
+                fm = str(fr.get("selected_move", "")).strip().lower()
+                dm = str(dr.get("selected_move", "")).strip().lower()
+                gt = gt_by_id.get(pid, "")
+                if fm != dm:
+                    arb = dr.get("arbiter") or {}
+                    disagreements_flat_vs_dag.append({
+                        "id": pid,
+                        "ply": dr.get("ply"),
+                        "color": "white" if " w " in str(dr.get("fen", "")) else "black",
+                        "game_type": dr.get("game_type"),
+                        "fen": dr.get("fen"),
+                        "gt": gt,
+                        "flat_move": fm,
+                        "dag_move": dm,
+                        "flat_correct": fm == gt,
+                        "dag_correct": dm == gt,
+                        "dag_winner_branch": dr.get("winner_branch"),
+                        "dag_arbiter_reason": arb.get("reason"),
+                        "dag_active_branches": dr.get("active_branches"),
+                        "handoff_used": dr.get("handoff_in") is not None,
+                    })
+
         results_by_model[mspec.name] = {
             "group": mspec.group,
             "serving_stack": mspec.serving_stack,
@@ -292,6 +330,7 @@ def run_open_vs_closed_eval(
             "overall_by_game_type": overall_by_game_type,
             "paired_mcnemar_flat_vs_dag": paired_flat_vs_dag,
             "paired_mcnemar_flat_vs_dag_no_tools": paired_no_tools,
+            "disagreements_flat_vs_dag": disagreements_flat_vs_dag,
         }
 
     # Compute Open vs Closed interaction (only when both groups are present)
@@ -340,6 +379,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--models", default=None, help="Comma-separated list of live model IDs")
     parser.add_argument("--arms", default=None, help="Comma-separated list of arms (e.g. flat,dag)")
     parser.add_argument("--no-opening-book", action="store_true", help="Let the model play openings instead of 0-LLM book lookup")
+    parser.add_argument("--color", default="all", choices=["all", "white", "black"], help="Filter positions by side to move")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
 
@@ -368,6 +408,7 @@ def main(argv: list[str] | None = None) -> int:
         mock=bool(args.mock),
         use_stockfish=bool(args.stockfish),
         use_opening_book=not bool(args.no_opening_book),
+        color_filter=args.color,
     )
     rendered = json.dumps(report, indent=2)
     if args.out is not None:

@@ -125,6 +125,9 @@ class Router:
             )
 
         events: list[str] = []
+        if hasattr(self, "prev_ply") and self.prev_ply is not None and ply < self.prev_ply:
+            self.exited_opening = False
+        self.prev_ply = ply
         in_endgame = is_endgame_features(features)
         prev_in_endgame = self.prev_features is not None and is_endgame_features(self.prev_features)
 

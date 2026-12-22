@@ -14,7 +14,7 @@ triggers:
 - Block open diagonals aimed at your king with solid knight or bishop interpositions.
 - Calculate candidate refutations targeting an overextended enemy queen's retreat path.
 - Neutralize sharp flank pawn pushes by striking firmly right through the open center.
-- Double-check discovered attacks and queen forks along the a5-e1 and h4-e1 diagonals.
+- Double-check discovered attacks and queen forks along the a5-e1/h4-e1 (White) and a4-e8/h5-e8 (Black) king diagonals.
 - Prioritize king evacuation over hanging onto every extra pawn in wild lines.
 - Trade queens swiftly if doing so strips a gambiteer of attacking compensation.
 - Verify no back-rank smothered mate or trapped rook motif hides behind free captures.

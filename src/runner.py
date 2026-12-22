@@ -593,7 +593,12 @@ class DAGRunner:
         stage_configs: dict[str, Any] | None = None,
     ) -> None:
         self.router = router
-        self.arbiter = arbiter or Arbiter()
+        self.arbiter = arbiter or Arbiter(
+            tactics_priority_confidence=0.88,
+            confidence_gap_threshold=0.20,
+            require_forcing_for_priority=True,
+            require_confidence_lead_for_priority=True,
+        )
         self.config = config or LLMConfig.from_env()
         self.client = client or build_llm_client(self.config)
         self.stage_configs = stage_configs
@@ -1046,6 +1051,8 @@ class DAGRunner:
         self.router.reset()
         handoff: TypedHandoff | None = None
         last_pos_id: str | None = None
+        last_game_id: str | None = None
+        last_ply: int | None = None
         records: list[dict[str, Any]] = []
         run_id = run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
@@ -1053,15 +1060,23 @@ class DAGRunner:
         try:
             for pos in positions:
                 pos_id = str(pos.get("id", f"ply_{int(pos['ply'])}"))
-                # Reset router on explicit reset_router=True OR when switching between distinct puzzles when reset_router is omitted.
-                if pos.get("reset_router") is True or (
-                    pos.get("reset_router") is None and last_pos_id is not None and pos_id != last_pos_id
+                game_id = str(pos.get("game_id", "")) or None
+                ply = int(pos["ply"])
+                # Reset router on explicit reset_router=True, game_id change, non-monotonic ply, or distinct puzzle when omitted.
+                if (
+                    pos.get("reset_router") is True
+                    or (game_id is not None and last_game_id is not None and game_id != last_game_id)
+                    or (last_ply is not None and ply <= last_ply)
+                    or (pos.get("reset_router") is None and last_pos_id is not None and pos_id != last_pos_id)
                 ):
                     self.router.reset()
                     handoff = None
+                elif last_ply is not None and ply != last_ply + 1:
+                    handoff = None
                 last_pos_id = pos_id
+                last_game_id = game_id
+                last_ply = ply
                 fen = str(pos["fen"])
-                ply = int(pos["ply"])
                 move_history = pos.get("move_history")
 
                 if mode == "dag":
@@ -1105,7 +1120,7 @@ class DAGRunner:
                             fen,
                             tools_phase,
                             "tactics_forcing",
-                            {"include_forcing": True, "use_combo_graph": True, "use_motifs": True, "combo_max_branches": 5},
+                            {"include_forcing": True, "use_combo_graph": False, "use_motifs": True},
                         )
                         rec, handoff = self.run_flat_step(
                             fen=fen,

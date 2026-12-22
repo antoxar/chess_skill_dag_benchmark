@@ -14,7 +14,7 @@ triggers:
 - Castle early to tuck the king away and connect the rooks across the back rank.
 - Avoid pushing wing pawns unnecessarily before completing minor piece development.
 - Keep the queen on her starting area until minor pieces clear the center safely.
-- Connect the rooks by clearing the first rank before starting flank pawn storms.
+- Connect the rooks by clearing the back rank (1st for White, 8th for Black) before starting flank pawn storms.
 - Verify every developing move does not drop a loose central pawn or allow a fork.
 - Prefer harmonious development over grabbing a risky poisoned flank pawn.
 - Challenge uncastled enemy kings by opening central files only when ahead in tempo.

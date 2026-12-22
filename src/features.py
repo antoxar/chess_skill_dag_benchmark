@@ -83,11 +83,22 @@ def _infer_opening_family(board: chess.Board, move_history: list[str] | None) ->
     d5_b = chess.D5 in bp
     c5_b = chess.C5 in bp
     e6_b = chess.E6 in bp
-    c6_b = chess.C6 in bp
 
     if e4_w and e5_b:
         return "open"
-    if e4_w and (c5_b or e6_b or c6_b) and not e5_b:
+    bp = board.pieces(chess.PAWN, chess.BLACK)
+    bn = board.pieces(chess.KNIGHT, chess.BLACK)
+    semi_open_reply = (
+        chess.C5 in bp
+        or chess.E6 in bp
+        or chess.C6 in bp
+        or chess.D6 in bp
+        or chess.G6 in bp
+        or chess.D5 in bp
+        or chess.C6 in bn
+        or chess.F6 in bn
+    )
+    if e4_w and semi_open_reply and not e5_b:
         return "semi_open"
     if d4_w and (d5_b or (chess.G8 not in board.pieces(chess.KNIGHT, chess.BLACK) and chess.F6 in board.pieces(chess.KNIGHT, chess.BLACK))):
         return "closed"
