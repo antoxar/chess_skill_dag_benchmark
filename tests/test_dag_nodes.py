@@ -400,3 +400,51 @@ def test_statistical_helpers_and_open_vs_closed_harness() -> None:
     assert ovc["puzzle_set_sha256"].startswith("sha256:")
     assert ovc["n_sampled"] == 5
     assert "open_vs_closed_interaction" in ovc
+
+
+def test_game_type_classification_and_past_games_sequential_eval():
+    import json
+
+    from evals.open_vs_closed_eval import run_open_vs_closed_eval
+    from src.features import classify_game_phase, classify_game_type, extract_features
+
+    opening_f = extract_features("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", ply=1)
+    assert classify_game_phase(opening_f, ply=1) == "opening"
+    assert classify_game_type(opening_f, ply=1) == "opening"
+
+    tact_f = extract_features("r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", ply=14)
+    assert classify_game_phase(tact_f, ply=14) == "middlegame"
+    assert classify_game_type(tact_f, ply=14) == "tactical_middlegame"
+
+    pos_f = extract_features("2kr3r/pppq1ppp/2n1bn2/3p4/3P4/2NBPN2/PPQ2PPP/R3K2R w KQ - 0 14", ply=14)
+    assert classify_game_type(pos_f, ply=14) in ("positional_middlegame", "tactical_middlegame")
+
+    end_f = extract_features("4k3/8/8/8/8/8/4P3/4K2R w K - 0 40", ply=79)
+    assert classify_game_phase(end_f, ply=79) == "endgame"
+    assert classify_game_type(end_f, ply=79) == "endgame"
+
+    seq_path = REPO_ROOT / "data" / "past_games_sequences.json"
+    seq_items = json.loads(seq_path.read_text(encoding="utf-8"))
+    assert len(seq_items) == 85
+    seen_games: set[str] = set()
+    for item in seq_items:
+        gid = item["game_id"]
+        if gid not in seen_games:
+            assert item["reset_router"] is True
+            seen_games.add(gid)
+        else:
+            assert item["reset_router"] is False
+
+    seq_eval = run_open_vs_closed_eval(
+        puzzles_path=seq_path,
+        n=85,
+        arms=("flat", "dag"),
+        mock=True,
+    )
+    assert seq_eval["n_sampled"] == 85
+    for model_rep in seq_eval["models"].values():
+        assert "overall_by_game_type" in model_rep
+        assert set(model_rep["overall_by_game_type"].keys()) >= {"opening", "tactical_middlegame", "positional_middlegame", "endgame"}
+        dag_rep = model_rep["arms"]["dag"]
+        assert dag_rep["context_factor"]["handoff_used_count"] > 0
+        assert dag_rep["context_factor"]["eviction_events"] > 0

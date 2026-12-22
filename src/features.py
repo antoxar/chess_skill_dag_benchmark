@@ -203,3 +203,41 @@ def extract_features(
         non_pawn_king_count=non_pawn_king_count,
         has_forcing_moves=has_forcing_moves,
     )
+
+
+def is_endgame_features(features: BoardFeatures) -> bool:
+    """Return True when material count indicates an endgame position."""
+    return features.piece_count <= 10 or (
+        features.queens_count == 0 and features.non_pawn_king_count <= 4
+    )
+
+
+def classify_game_phase(
+    features: BoardFeatures,
+    ply: int,
+    *,
+    exited_opening: bool = False,
+) -> str:
+    """Classify position phase into 'opening', 'middlegame', or 'endgame'."""
+    if is_endgame_features(features):
+        return "endgame"
+    if not exited_opening and not (
+        ply > 12 or features.both_castled or features.queens_count < 2
+    ):
+        return "opening"
+    return "middlegame"
+
+
+def classify_game_type(
+    features: BoardFeatures,
+    ply: int,
+    *,
+    exited_opening: bool = False,
+) -> str:
+    """Classify position game type: opening | tactical_middlegame | positional_middlegame | endgame."""
+    phase = classify_game_phase(features, ply, exited_opening=exited_opening)
+    if phase != "middlegame":
+        return phase
+    if features.in_check or features.has_forcing_moves:
+        return "tactical_middlegame"
+    return "positional_middlegame"

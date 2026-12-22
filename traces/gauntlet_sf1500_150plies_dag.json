@@ -1,0 +1,22 @@
+{
+  "player": "dag",
+  "summary": [
+    {
+      "sf_elo": 1500,
+      "games": 10,
+      "wdl": "0-0-10",
+      "score_pct": 0.0,
+      "tokens_in": 179689,
+      "fallbacks": 0
+    }
+  ],
+  "rating": {
+    "player": "DAG_Player",
+    "elo": 439.6,
+    "ci95_low": 494.1,
+    "ci95_high": 494.1,
+    "games": 10,
+    "score_pct": 0.0,
+    "is_anchor": false
+  }
+}

@@ -71,6 +71,19 @@ python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/q
 
 Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.3%`) and `dag_no_tools` matches `flat_with_tools` (`76.7% == 76.7%`) at **`~62–63%` fewer input tokens** (`~57%` fewer total tokens). On weak 9B open weights (`qwen3.5-9b`), DAG saves `-62.6%` input tokens but does not rescue base chess accuracy (`20%` vs `30%`; `gap_closed_by_dag_pct = -30.0%`), triggering the rollback-to-flat rule.
 
+## Sequential Past-Game Trajectories & Context Factor (`N=85`, 3 Games)
+
+Single-move puzzles reset the router on every position. To measure multi-step play, `TypedHandoff` propagation, and phase eviction (`opening -> middlegame -> endgame`), `data/past_games_sequences.json` replays `85` sequential plies from 3 recorded games (`reset_router: true` only at game start, `reset_router: false` across all subsequent plies) with `classify_game_type` breakdown (`google/gemini-3-flash-preview`, Stockfish cp-margin scored, [`traces/sequential_past_games_live.json`](traces/sequential_past_games_live.json)):
+
+| Arm | Overall (`N=85`) | SF Margin | `opening` (`8`) | `tactical_middlegame` (`43`) | `positional_middlegame` (`22`) | `endgame` (`12`) | Context & Input Tokens |
+| :--- | :--- | ---: | :--- | :--- | :--- | :--- | :--- |
+| `flat` | `36/85` (`42.4%`) | `63/85` | `6/8` (`75.0%`) | `22/43` (`51.2%`) | `6/22` (`27.3%`) | `2/12` (`16.7%`) | `297.2k` in (`0` evictions, `3671` peak) |
+| `flat_with_tools` | `35/85` (`41.2%`) | `65/85` | `6/8` (`75.0%`) | `23/43` (`53.5%`) | `4/22` (`18.2%`) | `2/12` (`16.7%`) | `291.4k` in (`0` evictions, `3740` peak) |
+| `dag_no_tools` | `32/85` (`37.6%`) | `61/85` | `4/8` (`50.0%`) | `23/43` (`53.5%`, `473.2` cp) | `4/22` (`18.2%`) | `1/12` (`8.3%`) | `110.5k` in (`60` evictions, `818` peak) |
+| **`dag`** | **`36/85` (`42.4%`)** | **`63/85`** | `3/8` (`37.5%`) | **`24/43` (`55.8%`)** | **`6/22` (`27.3%`)** | **`3/12` (`25.0%`)** | **`110.0k` in (`-63.0%`, `61` evictions, `81` handoffs, `878` peak)** |
+
+**150-ply Live Stockfish `UCI_Elo=1500` Gauntlet (`10` games each, `google/gemini-3-flash-preview`):** `dag` (`0-0-10`, `179,689` input tokens, `0` fallbacks, [`traces/gauntlet_sf1500_150plies_dag.json`](traces/gauntlet_sf1500_150plies_dag.json)) vs `flat` (`0-0-10`, `549,802` input tokens, `1` fallback, [`traces/gauntlet_sf1500_150plies_flat.json`](traces/gauntlet_sf1500_150plies_flat.json)) — **`-67.3%` input tokens** over full 150-ply games.
+
 ## Verified Results on Disk (`Flat` vs. `DAG`)
 
 Every row below is backed by a committed JSON report in `traces/`:

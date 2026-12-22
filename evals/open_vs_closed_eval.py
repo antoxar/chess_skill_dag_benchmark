@@ -86,6 +86,69 @@ def _score_cp_with_stockfish(
         return None
 
 
+def _summarize_by_game_type_and_context(
+    trace: list[dict[str, Any]],
+    puzzles: list[dict[str, Any]],
+    gt_by_id: dict[str, str],
+    cp_losses: dict[str, float],
+    cp_margin: float,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Compute per-game-type accuracy/tokens and sequential context-factor metrics."""
+    gtype_by_id = {str(p.get("id", "")): str(p.get("game_type", "")) for p in puzzles}
+    buckets: dict[str, list[dict[str, Any]]] = {}
+    for rec in trace:
+        pid = str(rec.get("position_id", ""))
+        gt = str(rec.get("game_type") or gtype_by_id.get(pid) or "unknown")
+        buckets.setdefault(gt, []).append(rec)
+
+    by_game_type: dict[str, Any] = {}
+    for gt, recs in sorted(buckets.items()):
+        correct = sum(
+            1
+            for r in recs
+            if str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
+        )
+        n_gt = len(recs)
+        tokens_in = sum(int(r.get("tokens_in_total", 0)) for r in recs)
+        sf_ok = (
+            sum(1 for r in recs if cp_losses.get(str(r.get("position_id", "")), 9999.0) <= cp_margin)
+            if cp_losses
+            else None
+        )
+        avg_cp = (
+            round(
+                sum(cp_losses.get(str(r.get("position_id", "")), 0.0) for r in recs) / max(1, n_gt),
+                1,
+            )
+            if cp_losses
+            else None
+        )
+        by_game_type[gt] = {
+            "total": n_gt,
+            "correct": correct,
+            "accuracy": round(correct / max(1, n_gt), 4),
+            "sf_within_margin_correct": sf_ok,
+            "avg_cp_loss": avg_cp,
+            "avg_tokens_in": round(tokens_in / max(1, n_gt), 1),
+        }
+
+    mid = max(1, len(trace) // 2)
+    first_half = trace[:mid]
+    second_half = trace[mid:] or trace[:mid]
+    context_factor = {
+        "eviction_events": sum(len(r.get("evicted_on_transition") or []) for r in trace),
+        "handoff_used_count": sum(1 for r in trace if r.get("handoff_in") is not None),
+        "avg_tokens_in_first_half": round(
+            sum(int(r.get("tokens_in_total", 0)) for r in first_half) / max(1, len(first_half)), 1
+        ),
+        "avg_tokens_in_second_half": round(
+            sum(int(r.get("tokens_in_total", 0)) for r in second_half) / max(1, len(second_half)), 1
+        ),
+        "peak_tokens_in_branch": max((int(r.get("peak_tokens_in_branch", 0)) for r in trace), default=0),
+    }
+    return by_game_type, context_factor
+
+
 def run_open_vs_closed_eval(
     *,
     puzzles_path: Path,
@@ -155,6 +218,9 @@ def run_open_vs_closed_eval(
                 if sf_path
                 else None
             )
+            by_game_type, context_factor = _summarize_by_game_type_and_context(
+                trace, puzzles, gt_by_id, cp_losses, cp_margin
+            )
 
             arm_reports[arm] = {
                 "accuracy": m["puzzle_accuracy"],
@@ -168,6 +234,8 @@ def run_open_vs_closed_eval(
                 "avg_tokens_all_per_decision": round(total_tokens_all / max(1, total), 2),
                 "fallback_rate": m["fallback_rate"],
                 "failure_breakdown": classify_failure_types(trace, gt_by_id, cp_losses=cp_losses or None),
+                "by_game_type": by_game_type,
+                "context_factor": context_factor,
             }
 
         paired_flat_vs_dag = (
@@ -180,12 +248,22 @@ def run_open_vs_closed_eval(
             if "flat" in arm_traces and "dag_no_tools" in arm_traces
             else None
         )
+        overall_by_game_type: dict[str, dict[str, Any]] = {}
+        for gt in sorted({g for rep in arm_reports.values() for g in rep.get("by_game_type", {})}):
+            gt_total = sum(rep["by_game_type"][gt]["total"] for rep in arm_reports.values() if gt in rep.get("by_game_type", {}))
+            gt_correct = sum(rep["by_game_type"][gt]["correct"] for rep in arm_reports.values() if gt in rep.get("by_game_type", {}))
+            overall_by_game_type[gt] = {
+                "total": gt_total,
+                "correct": gt_correct,
+                "accuracy": round(gt_correct / max(1, gt_total), 4),
+            }
         results_by_model[mspec.name] = {
             "group": mspec.group,
             "serving_stack": mspec.serving_stack,
             "quantization": mspec.quantization,
             "reasoning_effort": mspec.reasoning_effort,
             "arms": arm_reports,
+            "overall_by_game_type": overall_by_game_type,
             "paired_mcnemar_flat_vs_dag": paired_flat_vs_dag,
             "paired_mcnemar_flat_vs_dag_no_tools": paired_no_tools,
         }

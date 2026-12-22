@@ -17,7 +17,7 @@ import chess
 from dotenv import load_dotenv
 
 from src.arbiter import Arbiter
-from src.features import extract_features, format_board_summary
+from src.features import classify_game_phase, classify_game_type, extract_features, format_board_summary
 from src.frame import (
     FIXED_PREFIX,
     BranchResult,
@@ -1100,7 +1100,7 @@ class DAGRunner:
                         rec, handoff = self.run_dag_step(fen=fen, ply=ply, move_history=move_history, handoff_in=handoff, position_id=pos_id)
                         rec["mode"] = "flat_with_tools"
                     else:
-                        tools_phase = "endgame" if feats.piece_count <= 10 or (feats.queens_count == 0 and feats.non_pawn_king_count <= 4) else ("opening" if ply <= 12 else "middlegame")
+                        tools_phase = classify_game_phase(feats, ply)
                         tools_ctx = format_stage_context(
                             fen,
                             tools_phase,
@@ -1145,6 +1145,9 @@ class DAGRunner:
                         position_id=pos_id,
                     )
                 rec["run_id"] = run_id
+                if "game_type" not in rec:
+                    rec_feats = extract_features(fen, ply=ply, move_history=move_history)
+                    rec["game_type"] = classify_game_type(rec_feats, ply)
                 records.append(rec)
                 if writer is not None:
                     writer.write(rec)

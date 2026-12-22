@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.features import BoardFeatures, extract_features
+from src.features import BoardFeatures, extract_features, is_endgame_features
 
 
 def compute_skill_hash(skill_text: str) -> str:
@@ -114,16 +114,8 @@ class Router:
             )
 
         events: list[str] = []
-        in_endgame = features.piece_count <= 10 or (
-            features.queens_count == 0 and features.non_pawn_king_count <= 4
-        )
-        prev_in_endgame = self.prev_features is not None and (
-            self.prev_features.piece_count <= 10
-            or (
-                self.prev_features.queens_count == 0
-                and self.prev_features.non_pawn_king_count <= 4
-            )
-        )
+        in_endgame = is_endgame_features(features)
+        prev_in_endgame = self.prev_features is not None and is_endgame_features(self.prev_features)
 
         if not self.exited_opening and (
             ply > 12 or features.both_castled or in_endgame or features.queens_count < 2
