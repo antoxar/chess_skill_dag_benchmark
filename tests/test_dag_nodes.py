@@ -12,7 +12,8 @@ from pathlib import Path
 import chess
 import pytest
 
-from evals.metrics import compute_metrics
+from evals.metrics import classify_failure_types, compute_metrics, paired_mcnemar, wilson_ci
+from evals.open_vs_closed_eval import run_open_vs_closed_eval
 from evals.smart_escalation_eval import evaluate_smart_escalation, flag_bad_decision
 from src.arbiter import Arbiter
 from src.features import extract_features
@@ -356,3 +357,42 @@ def test_node_bad_decision_detection_and_oracle_free_escalation() -> None:
     report = evaluate_smart_escalation(cases, mock=True)
     assert report["hydrogen_escalations"] == report["bad_decisions_flagged"]
     assert 0.0 <= report["smart_accuracy"] <= 1.0
+
+
+def test_statistical_helpers_and_open_vs_closed_harness() -> None:
+    lo, hi = wilson_ci(63, 100)
+    assert 0.50 < lo < 0.63 < hi < 0.75
+
+    gt = {"p1": "e2e4", "p2": "d2d4", "p3": "g1f3", "p4": "c2c4"}
+    ta = [
+        {"position_id": "p1", "selected_move": "e2e4", "legal_on_first_try": True, "fallback_used": False},
+        {"position_id": "p2", "selected_move": "a2a3", "legal_on_first_try": True, "fallback_used": False},
+        {"position_id": "p3", "selected_move": "g1f3", "legal_on_first_try": True, "fallback_used": False},
+        {"position_id": "p4", "selected_move": "a2a3", "legal_on_first_try": False, "fallback_used": True},
+    ]
+    tb = [
+        {"position_id": "p1", "selected_move": "e2e4", "legal_on_first_try": True, "fallback_used": False},
+        {"position_id": "p2", "selected_move": "d2d4", "legal_on_first_try": True, "fallback_used": False},
+        {"position_id": "p3", "selected_move": "g1f3", "legal_on_first_try": True, "fallback_used": False},
+        {"position_id": "p4", "selected_move": "c2c4", "legal_on_first_try": True, "fallback_used": False},
+    ]
+    mc = paired_mcnemar(ta, tb, gt)
+    assert mc["n_paired"] == 4
+    assert mc["b_only_correct"] == 2
+    assert mc["a_only_correct"] == 0
+    assert mc["p_value"] == 0.5
+
+    fb = classify_failure_types(ta, gt, cp_losses={"p2": 20.0})
+    assert fb["correct"] == 2
+    assert fb["illegal_or_format_failure"] == 1
+    assert fb["wrong_but_reasonable"] == 1
+
+    ovc = run_open_vs_closed_eval(
+        puzzles_path=REPO_ROOT / "data" / "lichess_100_puzzles.json",
+        n=5,
+        seed=42,
+        mock=True,
+    )
+    assert ovc["puzzle_set_sha256"].startswith("sha256:")
+    assert ovc["n_sampled"] == 5
+    assert "open_vs_closed_interaction" in ovc

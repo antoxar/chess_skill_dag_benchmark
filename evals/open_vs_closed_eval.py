@@ -1,0 +1,249 @@
+"""Reproducible Open-vs-Closed x Flat-vs-DAG evaluation harness.
+
+Implements the full experimental matrix:
+  - Arms: {flat, flat_with_tools, dag_no_tools, dag} (including no-tools track)
+  - Fixed seed sampling + pinned puzzle_set_sha256
+  - Serving metadata tracking (model, open/closed class, quantization, serving_stack, reasoning_effort)
+  - 95% Wilson CIs, paired McNemar p-values, 3-way failure breakdown, total tokens (in+out)
+  - Optional Stockfish centipawn-margin scoring when `stockfish` is available
+  - Interaction summary: how much of the open-vs-closed accuracy gap DAG closes
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from evals.metrics import classify_failure_types, compute_metrics, paired_mcnemar, wilson_ci
+from src.router import Router
+from src.runner import DAGRunner, LLMConfig, build_llm_client
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    name: str
+    group: str  # "open" | "closed"
+    serving_stack: str = "mock"
+    quantization: str = "none"
+    reasoning_effort: str = "medium"
+
+
+DEFAULT_MODELS: tuple[ModelSpec, ...] = (
+    ModelSpec("mock-open-qwen", "open", serving_stack="ollama", quantization="Q4_K_M", reasoning_effort="none"),
+    ModelSpec("mock-closed-sonnet", "closed", serving_stack="anthropic_api", quantization="fp16", reasoning_effort="medium"),
+)
+
+
+def sample_puzzles(puzzles_path: Path, *, n: int, seed: int) -> tuple[list[dict[str, Any]], str]:
+    raw_bytes = puzzles_path.read_bytes()
+    dataset_sha = f"sha256:{hashlib.sha256(raw_bytes).hexdigest()}"
+    all_puzzles = json.loads(raw_bytes.decode("utf-8"))
+    rng = random.Random(seed)
+    if n >= len(all_puzzles):
+        sampled = list(all_puzzles)
+        rng.shuffle(sampled)
+    else:
+        sampled = rng.sample(all_puzzles, n)
+    return sampled, dataset_sha
+
+
+def _score_cp_with_stockfish(
+    fen: str,
+    selected_move: str,
+    *,
+    engine_path: str,
+    nodes: int = 20000,
+) -> float | None:
+    try:
+        import chess
+        import chess.engine
+    except ImportError:
+        return None
+    if not selected_move:
+        return None
+    try:
+        board = chess.Board(fen)
+        mv = chess.Move.from_uci(selected_move)
+        if mv not in board.legal_moves:
+            return None
+        with chess.engine.SimpleEngine.popen_uci(engine_path) as eng:
+            best_info = eng.analyse(board, chess.engine.Limit(nodes=nodes))
+            best_cp = best_info["score"].pov(board.turn).score(mate_score=10000)
+            board.push(mv)
+            after_info = eng.analyse(board, chess.engine.Limit(nodes=nodes))
+            # Negate because board.turn flipped after pushing selected_move
+            after_cp = -after_info["score"].pov(board.turn).score(mate_score=10000)
+            if best_cp is None or after_cp is None:
+                return None
+            return float(max(0, best_cp - after_cp))
+    except Exception:
+        return None
+
+
+def run_open_vs_closed_eval(
+    *,
+    puzzles_path: Path,
+    n: int = 20,
+    seed: int = 42,
+    arms: tuple[str, ...] = ("flat", "flat_with_tools", "dag_no_tools", "dag"),
+    models: tuple[ModelSpec, ...] = DEFAULT_MODELS,
+    mock: bool = True,
+    use_stockfish: bool = False,
+    cp_margin: float = 30.0,
+) -> dict[str, Any]:
+    puzzles, dataset_sha = sample_puzzles(puzzles_path, n=n, seed=seed)
+    gt_by_id = {
+        str(p.get("id", "")): str(p.get("ground_truth_best_uci", "")).strip().lower()
+        for p in puzzles
+    }
+    sf_path = shutil.which("stockfish") if use_stockfish else None
+
+    results_by_model: dict[str, Any] = {}
+    for mspec in models:
+        cfg = LLMConfig.from_env(mock_override=True if mock else None)
+        cfg = LLMConfig(
+            mock=cfg.mock,
+            base_url=cfg.base_url,
+            api_key=cfg.api_key,
+            model=mspec.name,
+            escalation_model=cfg.escalation_model,
+            temperature=cfg.temperature,
+            max_tokens=cfg.max_tokens,
+            timeout_s=cfg.timeout_s,
+            reasoning_enabled=mspec.reasoning_effort != "none",
+        )
+        arm_reports: dict[str, Any] = {}
+        arm_traces: dict[str, list[dict[str, Any]]] = {}
+
+        for arm in arms:
+            router = Router(
+                Path(__file__).resolve().parent.parent / "skills",
+                Path(__file__).resolve().parent.parent / "data" / "opening_book.json",
+            )
+            runner = DAGRunner(router=router, client=build_llm_client(cfg), config=cfg)
+            trace = runner.run_positions(puzzles, mode=arm, run_id=f"{mspec.name}_{arm}")
+            arm_traces[arm] = trace
+
+            cp_losses: dict[str, float] = {}
+            if sf_path:
+                for rec in trace:
+                    loss = _score_cp_with_stockfish(
+                        str(rec["fen"]),
+                        str(rec.get("selected_move", "")),
+                        engine_path=sf_path,
+                    )
+                    if loss is not None:
+                        cp_losses[str(rec.get("position_id", ""))] = loss
+
+            m = compute_metrics(trace, puzzles)
+            correct = int(m.get("puzzle_correct") or 0)
+            total = int(m.get("puzzle_total") or len(puzzles))
+            ci_lo, ci_hi = wilson_ci(correct, total)
+            total_tokens_all = int(m["total_tokens_in"]) + int(m["total_tokens_out"])
+            sf_within_margin = (
+                sum(1 for pid in gt_by_id if cp_losses.get(pid, 9999.0) <= cp_margin)
+                if sf_path
+                else None
+            )
+
+            arm_reports[arm] = {
+                "accuracy": m["puzzle_accuracy"],
+                "correct": correct,
+                "total": total,
+                "wilson_95_ci": [ci_lo, ci_hi],
+                "sf_within_margin_correct": sf_within_margin,
+                "total_tokens_in": m["total_tokens_in"],
+                "total_tokens_out": m["total_tokens_out"],
+                "total_tokens_all": total_tokens_all,
+                "avg_tokens_all_per_decision": round(total_tokens_all / max(1, total), 2),
+                "fallback_rate": m["fallback_rate"],
+                "failure_breakdown": classify_failure_types(trace, gt_by_id, cp_losses=cp_losses or None),
+            }
+
+        paired_flat_vs_dag = (
+            paired_mcnemar(arm_traces["flat"], arm_traces["dag"], gt_by_id)
+            if "flat" in arm_traces and "dag" in arm_traces
+            else None
+        )
+        paired_no_tools = (
+            paired_mcnemar(arm_traces["flat"], arm_traces["dag_no_tools"], gt_by_id)
+            if "flat" in arm_traces and "dag_no_tools" in arm_traces
+            else None
+        )
+        results_by_model[mspec.name] = {
+            "group": mspec.group,
+            "serving_stack": mspec.serving_stack,
+            "quantization": mspec.quantization,
+            "reasoning_effort": mspec.reasoning_effort,
+            "arms": arm_reports,
+            "paired_mcnemar_flat_vs_dag": paired_flat_vs_dag,
+            "paired_mcnemar_flat_vs_dag_no_tools": paired_no_tools,
+        }
+
+    # Compute Open vs Closed interaction (only when both groups are present)
+    open_models = [v for v in results_by_model.values() if v["group"] == "open"]
+    closed_models = [v for v in results_by_model.values() if v["group"] == "closed"]
+    interaction: dict[str, Any] = {}
+    if open_models and closed_models and "flat" in arms and "dag" in arms:
+        open_flat = sum(m["arms"]["flat"]["accuracy"] or 0.0 for m in open_models) / len(open_models)
+        closed_flat = sum(m["arms"]["closed" if False else "flat"]["accuracy"] or 0.0 for m in closed_models) / len(closed_models)
+        open_dag = sum(m["arms"]["dag"]["accuracy"] or 0.0 for m in open_models) / len(open_models)
+        closed_dag = sum(m["arms"]["dag"]["accuracy"] or 0.0 for m in closed_models) / len(closed_models)
+        gap_flat = round(closed_flat - open_flat, 4)
+        gap_dag = round(closed_dag - open_dag, 4)
+        interaction = {
+            "open_flat_acc": round(open_flat, 4),
+            "closed_flat_acc": round(closed_flat, 4),
+            "open_dag_acc": round(open_dag, 4),
+            "closed_dag_acc": round(closed_dag, 4),
+            "gap_flat": gap_flat,
+            "gap_dag": gap_dag,
+            "gap_closed_by_dag_pct": round(((gap_flat - gap_dag) / gap_flat) * 100.0, 1) if gap_flat > 1e-9 else 0.0,
+        }
+
+    return {
+        "puzzles_path": str(puzzles_path),
+        "puzzle_set_sha256": dataset_sha,
+        "seed": seed,
+        "n_sampled": len(puzzles),
+        "mock": mock,
+        "stockfish_used": bool(sf_path),
+        "arms": list(arms),
+        "models": results_by_model,
+        "open_vs_closed_interaction": interaction,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Open-vs-Closed x Flat-vs-DAG evaluation harness.")
+    parser.add_argument("--puzzles", type=Path, default=Path("data/lichess_100_puzzles.json"))
+    parser.add_argument("--n", type=int, default=20)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--mock", action="store_true")
+    parser.add_argument("--stockfish", action="store_true")
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+
+    report = run_open_vs_closed_eval(
+        puzzles_path=args.puzzles,
+        n=args.n,
+        seed=args.seed,
+        mock=bool(args.mock),
+        use_stockfish=bool(args.stockfish),
+    )
+    rendered = json.dumps(report, indent=2)
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(rendered, encoding="utf-8")
+    print(rendered)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

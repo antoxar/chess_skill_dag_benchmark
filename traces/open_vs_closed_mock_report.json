@@ -1,0 +1,241 @@
+{
+  "puzzles_path": "data/lichess_100_puzzles.json",
+  "puzzle_set_sha256": "sha256:aeeb762ae84b93a043779065d0a9a71bf5403734e7886a4019a2f369919346bb",
+  "seed": 42,
+  "n_sampled": 20,
+  "mock": true,
+  "stockfish_used": false,
+  "arms": [
+    "flat",
+    "flat_with_tools",
+    "dag_no_tools",
+    "dag"
+  ],
+  "models": {
+    "mock-open-qwen": {
+      "group": "open",
+      "serving_stack": "ollama",
+      "quantization": "Q4_K_M",
+      "reasoning_effort": "none",
+      "arms": {
+        "flat": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 71258,
+          "total_tokens_out": 1259,
+          "total_tokens_all": 72517,
+          "avg_tokens_all_per_decision": 3625.85,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        },
+        "flat_with_tools": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 71258,
+          "total_tokens_out": 1259,
+          "total_tokens_all": 72517,
+          "avg_tokens_all_per_decision": 3625.85,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        },
+        "dag_no_tools": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 22714,
+          "total_tokens_out": 2720,
+          "total_tokens_all": 25434,
+          "avg_tokens_all_per_decision": 1271.7,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        },
+        "dag": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 23074,
+          "total_tokens_out": 2720,
+          "total_tokens_all": 25794,
+          "avg_tokens_all_per_decision": 1289.7,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        }
+      },
+      "paired_mcnemar_flat_vs_dag": {
+        "n_paired": 20,
+        "both_correct": 4,
+        "a_only_correct": 1,
+        "b_only_correct": 1,
+        "both_wrong": 14,
+        "p_value": 1.0
+      },
+      "paired_mcnemar_flat_vs_dag_no_tools": {
+        "n_paired": 20,
+        "both_correct": 4,
+        "a_only_correct": 1,
+        "b_only_correct": 1,
+        "both_wrong": 14,
+        "p_value": 1.0
+      }
+    },
+    "mock-closed-sonnet": {
+      "group": "closed",
+      "serving_stack": "anthropic_api",
+      "quantization": "fp16",
+      "reasoning_effort": "medium",
+      "arms": {
+        "flat": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 71258,
+          "total_tokens_out": 1259,
+          "total_tokens_all": 72517,
+          "avg_tokens_all_per_decision": 3625.85,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        },
+        "flat_with_tools": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 71258,
+          "total_tokens_out": 1259,
+          "total_tokens_all": 72517,
+          "avg_tokens_all_per_decision": 3625.85,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        },
+        "dag_no_tools": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 22714,
+          "total_tokens_out": 2720,
+          "total_tokens_all": 25434,
+          "avg_tokens_all_per_decision": 1271.7,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        },
+        "dag": {
+          "accuracy": 0.25,
+          "correct": 5,
+          "total": 20,
+          "wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "sf_within_margin_correct": null,
+          "total_tokens_in": 23074,
+          "total_tokens_out": 2720,
+          "total_tokens_all": 25794,
+          "avg_tokens_all_per_decision": 1289.7,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 5,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 15,
+            "wrong_but_reasonable": 0
+          }
+        }
+      },
+      "paired_mcnemar_flat_vs_dag": {
+        "n_paired": 20,
+        "both_correct": 4,
+        "a_only_correct": 1,
+        "b_only_correct": 1,
+        "both_wrong": 14,
+        "p_value": 1.0
+      },
+      "paired_mcnemar_flat_vs_dag_no_tools": {
+        "n_paired": 20,
+        "both_correct": 4,
+        "a_only_correct": 1,
+        "b_only_correct": 1,
+        "both_wrong": 14,
+        "p_value": 1.0
+      }
+    }
+  },
+  "open_vs_closed_interaction": {
+    "open_flat_acc": 0.25,
+    "closed_flat_acc": 0.25,
+    "open_dag_acc": 0.25,
+    "closed_dag_acc": 0.25,
+    "gap_flat": 0.0,
+    "gap_dag": 0.0,
+    "gap_closed_by_dag_pct": 0.0
+  }
+}

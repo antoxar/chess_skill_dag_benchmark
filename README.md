@@ -52,13 +52,17 @@ flowchart LR
 ## Setup & Commands
 
 ```bash
-uv venv && uv pip install -e . && cp .env.example .env
-pytest -q
-ruff check src evals tests
-python -m evals.diff_eval --positions data/positions.json --mock
-python -m evals.pipeline_eval --mode all --puzzles data/lichess_hard_puzzles.json --mock
+uv venv && uv pip install -e ".[dev]" && cp .env.example .env
+make eval
+python -m evals.open_vs_closed_eval --puzzles data/lichess_100_puzzles.json --n 100 --seed 42 --mock
 python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/queenless_play.SKILL.md --mock
 ```
+
+## Open-vs-Closed x Flat-vs-DAG Harness
+
+`evals/open_vs_closed_eval.py` runs the full reproducible matrix in one command (`flat`, `flat_with_tools`, `dag_no_tools`, `dag`) with pinned `puzzle_set_sha256`, `serving_stack`/`quantization`/`reasoning_effort` metadata, 95% Wilson CIs, paired McNemar p-values, 3-way failure breakdown (`illegal_or_format_failure`, `legal_blunder`, `wrong_but_reasonable`), total tokens (`in + out`), optional Stockfish cp-margin scoring, and the open-vs-closed interaction metric (`gap_closed_by_dag_pct`).
+
+*Note:* Open-model rows require running `open_vs_closed_eval` live against `N >= 100` uncontaminated puzzles across 3+ open and 3+ closed endpoints; no live open-model matrix is claimed yet from mock runs.
 
 ## Results (`Flat` Monolith vs. `DAG`)
 

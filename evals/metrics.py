@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 
@@ -164,3 +165,89 @@ def compute_metrics(
         "router_error_rate": router_error_rate,
         "skill_failure_rate": skill_failure_rate,
     }
+
+
+def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    """Return exact 95% Wilson score confidence interval ``(low, high)`` in [0.0, 1.0]."""
+    if total <= 0:
+        return (0.0, 0.0)
+    p = successes / total
+    denom = 1.0 + (z * z) / total
+    center = (p + (z * z) / (2.0 * total)) / denom
+    half = (z * math.sqrt((p * (1.0 - p) / total) + (z * z) / (4.0 * total * total))) / denom
+    return (round(max(0.0, center - half), 4), round(min(1.0, center + half), 4))
+
+
+def paired_mcnemar(
+    trace_a: list[dict[str, Any]],
+    trace_b: list[dict[str, Any]],
+    gt_by_id: dict[str, str],
+) -> dict[str, Any]:
+    """Compute paired McNemar test between two traces over matching ``position_id``s."""
+    map_a = {str(r.get("position_id", "")): str(r.get("selected_move", "")).strip().lower() for r in trace_a}
+    map_b = {str(r.get("position_id", "")): str(r.get("selected_move", "")).strip().lower() for r in trace_b}
+    shared = [pid for pid in gt_by_id if pid in map_a and pid in map_b]
+
+    both_ok = both_bad = a_only = b_only = 0
+    for pid in shared:
+        gt = str(gt_by_id[pid]).strip().lower()
+        ok_a = map_a[pid] == gt
+        ok_b = map_b[pid] == gt
+        if ok_a and ok_b:
+            both_ok += 1
+        elif ok_a and not ok_b:
+            a_only += 1
+        elif not ok_a and ok_b:
+            b_only += 1
+        else:
+            both_bad += 1
+
+    discordant = a_only + b_only
+    if discordant == 0:
+        p_val = 1.0
+    else:
+        # Exact two-sided binomial p-value for McNemar discordant pairs
+        k_min = min(a_only, b_only)
+        p_val = min(
+            1.0,
+            2.0 * sum(math.comb(discordant, k) for k in range(k_min + 1)) * (0.5**discordant),
+        )
+    return {
+        "n_paired": len(shared),
+        "both_correct": both_ok,
+        "a_only_correct": a_only,
+        "b_only_correct": b_only,
+        "both_wrong": both_bad,
+        "p_value": round(p_val, 6),
+    }
+
+
+def classify_failure_types(
+    trace: list[dict[str, Any]],
+    gt_by_id: dict[str, str],
+    *,
+    cp_losses: dict[str, float] | None = None,
+    blunder_cp_threshold: float = 150.0,
+) -> dict[str, int]:
+    """Split failures into format/illegal, legal blunder, and wrong-but-reasonable."""
+    counts = {
+        "correct": 0,
+        "illegal_or_format_failure": 0,
+        "legal_blunder": 0,
+        "wrong_but_reasonable": 0,
+    }
+    for rec in trace:
+        pid = str(rec.get("position_id", ""))
+        gt = str(gt_by_id.get(pid, "")).strip().lower()
+        mv = str(rec.get("selected_move", "")).strip().lower()
+        if rec.get("fallback_used") or not rec.get("legal_on_first_try", True):
+            counts["illegal_or_format_failure"] += 1
+        elif gt and mv == gt:
+            counts["correct"] += 1
+        else:
+            loss = (cp_losses or {}).get(pid)
+            if loss is not None and loss <= blunder_cp_threshold:
+                counts["wrong_but_reasonable"] += 1
+            else:
+                counts["legal_blunder"] += 1
+    return counts
