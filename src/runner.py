@@ -846,6 +846,7 @@ class DAGRunner:
         ply: int,
         handoff_in: TypedHandoff | None = None,
         position_id: str = "",
+        board_context_override: str | None = None,
     ) -> tuple[dict[str, Any], TypedHandoff]:
         step_start = time.perf_counter()
         features = extract_features(fen, ply=ply)
@@ -863,7 +864,7 @@ class DAGRunner:
             handoff_in=handoff_in,
             evicted_skills={},
             evicted_hashes={},
-            board_context=format_board_summary(fen, include_forcing=True),
+            board_context=board_context_override if board_context_override is not None else format_board_summary(fen, include_forcing=True),
         )
 
         phase = (
@@ -1050,7 +1051,12 @@ class DAGRunner:
                     )
                 elif mode == "dag_no_tools":
                     saved_cfgs = self.stage_configs
-                    self.stage_configs = {"opening": {"include_forcing": False}, "middlegame": {"include_forcing": False}, "endgame": {"include_forcing": False}}
+                    no_tools_cfg = {"include_forcing": False, "use_combo_graph": False, "use_motifs": False}
+                    self.stage_configs = {"opening": no_tools_cfg, "middlegame": no_tools_cfg, "endgame": no_tools_cfg}
+                    saved_book = dict(self.router.opening_book)
+                    saved_book4 = dict(self.router._opening_book_4field)
+                    self.router.opening_book.clear()
+                    self.router._opening_book_4field.clear()
                     try:
                         rec, handoff = self.run_dag_step(
                             fen=fen,
@@ -1061,14 +1067,30 @@ class DAGRunner:
                         )
                     finally:
                         self.stage_configs = saved_cfgs
+                        self.router.opening_book.update(saved_book)
+                        self.router._opening_book_4field.update(saved_book4)
                     rec["mode"] = "dag_no_tools"
                 elif mode == "flat_with_tools":
-                    book_hit = self.router._lookup_book_move(fen) if hasattr(self.router, "_lookup_book_move") else None
+                    feats = extract_features(fen, ply=ply, move_history=move_history)
+                    book_hit = self.router._lookup_book_move(fen, feats.legal_moves_uci) if hasattr(self.router, "_lookup_book_move") else None
                     if book_hit is not None:
                         rec, handoff = self.run_dag_step(fen=fen, ply=ply, move_history=move_history, handoff_in=handoff, position_id=pos_id)
                         rec["mode"] = "flat_with_tools"
                     else:
-                        rec, handoff = self.run_flat_step(fen=fen, ply=ply, handoff_in=handoff, position_id=pos_id)
+                        tools_phase = "endgame" if feats.piece_count <= 10 or (feats.queens_count == 0 and feats.non_pawn_king_count <= 4) else ("opening" if ply <= 12 else "middlegame")
+                        tools_ctx = format_stage_context(
+                            fen,
+                            tools_phase,
+                            "tactics_forcing",
+                            {"include_forcing": True, "use_combo_graph": True, "use_motifs": True, "combo_max_branches": 5},
+                        )
+                        rec, handoff = self.run_flat_step(
+                            fen=fen,
+                            ply=ply,
+                            handoff_in=handoff,
+                            position_id=pos_id,
+                            board_context_override=tools_ctx,
+                        )
                         rec["mode"] = "flat_with_tools"
                 elif mode == "no_skill":
                     rec, handoff = self.run_custom_skill_step(

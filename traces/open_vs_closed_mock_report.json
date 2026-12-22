@@ -48,10 +48,10 @@
             0.4687
           ],
           "sf_within_margin_correct": null,
-          "total_tokens_in": 71258,
+          "total_tokens_in": 71530,
           "total_tokens_out": 1259,
-          "total_tokens_all": 72517,
-          "avg_tokens_all_per_decision": 3625.85,
+          "total_tokens_all": 72789,
+          "avg_tokens_all_per_decision": 3639.45,
           "fallback_rate": 0.0,
           "failure_breakdown": {
             "correct": 5,
@@ -156,10 +156,10 @@
             0.4687
           ],
           "sf_within_margin_correct": null,
-          "total_tokens_in": 71258,
+          "total_tokens_in": 71530,
           "total_tokens_out": 1259,
-          "total_tokens_all": 72517,
-          "avg_tokens_all_per_decision": 3625.85,
+          "total_tokens_all": 72789,
+          "avg_tokens_all_per_decision": 3639.45,
           "fallback_rate": 0.0,
           "failure_breakdown": {
             "correct": 5,
