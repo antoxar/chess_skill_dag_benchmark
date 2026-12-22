@@ -1,0 +1,178 @@
+{
+  "puzzles_path": "data/past_games_sequences.json",
+  "puzzle_set_sha256": "sha256:bbeb69ec89491d791e273501161e3c33c1aca3768a471c231de026294b8143f5",
+  "seed": 42,
+  "n_sampled": 85,
+  "mock": false,
+  "stockfish_used": true,
+  "arms": [
+    "flat",
+    "dag"
+  ],
+  "models": {
+    "google/gemma-3-4b-it": {
+      "group": "closed",
+      "serving_stack": "openrouter",
+      "quantization": "fp16",
+      "reasoning_effort": "none",
+      "arms": {
+        "flat": {
+          "accuracy": 0.0824,
+          "correct": 7,
+          "total": 85,
+          "wilson_95_ci": [
+            0.0405,
+            0.1604
+          ],
+          "sf_within_margin_correct": 18,
+          "total_tokens_in": 324309,
+          "total_tokens_out": 11061,
+          "total_tokens_all": 335370,
+          "avg_tokens_all_per_decision": 3945.53,
+          "fallback_rate": 0.0353,
+          "failure_breakdown": {
+            "correct": 7,
+            "illegal_or_format_failure": 7,
+            "legal_blunder": 32,
+            "wrong_but_reasonable": 39
+          },
+          "by_game_type": {
+            "endgame": {
+              "total": 12,
+              "correct": 2,
+              "accuracy": 0.1667,
+              "sf_within_margin_correct": 3,
+              "avg_cp_loss": 66.5,
+              "avg_tokens_in": 3717.6
+            },
+            "opening": {
+              "total": 8,
+              "correct": 1,
+              "accuracy": 0.125,
+              "sf_within_margin_correct": 1,
+              "avg_cp_loss": 181.2,
+              "avg_tokens_in": 4453.0
+            },
+            "positional_middlegame": {
+              "total": 22,
+              "correct": 0,
+              "accuracy": 0.0,
+              "sf_within_margin_correct": 5,
+              "avg_cp_loss": 95.2,
+              "avg_tokens_in": 4211.2
+            },
+            "tactical_middlegame": {
+              "total": 43,
+              "correct": 4,
+              "accuracy": 0.093,
+              "sf_within_margin_correct": 9,
+              "avg_cp_loss": 929.3,
+              "avg_tokens_in": 3521.6
+            }
+          },
+          "context_factor": {
+            "eviction_events": 0,
+            "handoff_used_count": 81,
+            "avg_tokens_in_first_half": 3768.0,
+            "avg_tokens_in_second_half": 3861.7,
+            "peak_tokens_in_branch": 7410
+          }
+        },
+        "dag": {
+          "accuracy": 0.1176,
+          "correct": 10,
+          "total": 85,
+          "wilson_95_ci": [
+            0.0652,
+            0.2032
+          ],
+          "sf_within_margin_correct": 24,
+          "total_tokens_in": 166437,
+          "total_tokens_out": 27020,
+          "total_tokens_all": 193457,
+          "avg_tokens_all_per_decision": 2275.96,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 9,
+            "illegal_or_format_failure": 10,
+            "legal_blunder": 27,
+            "wrong_but_reasonable": 39
+          },
+          "by_game_type": {
+            "endgame": {
+              "total": 12,
+              "correct": 2,
+              "accuracy": 0.1667,
+              "sf_within_margin_correct": 3,
+              "avg_cp_loss": 65.1,
+              "avg_tokens_in": 1036.2
+            },
+            "opening": {
+              "total": 8,
+              "correct": 2,
+              "accuracy": 0.25,
+              "sf_within_margin_correct": 3,
+              "avg_cp_loss": 121.2,
+              "avg_tokens_in": 2136.6
+            },
+            "positional_middlegame": {
+              "total": 22,
+              "correct": 0,
+              "accuracy": 0.0,
+              "sf_within_margin_correct": 5,
+              "avg_cp_loss": 107.4,
+              "avg_tokens_in": 2122.0
+            },
+            "tactical_middlegame": {
+              "total": 43,
+              "correct": 6,
+              "accuracy": 0.1395,
+              "sf_within_margin_correct": 13,
+              "avg_cp_loss": 692.7,
+              "avg_tokens_in": 2098.3
+            }
+          },
+          "context_factor": {
+            "eviction_events": 60,
+            "handoff_used_count": 81,
+            "avg_tokens_in_first_half": 1838.1,
+            "avg_tokens_in_second_half": 2075.3,
+            "peak_tokens_in_branch": 2092
+          }
+        }
+      },
+      "overall_by_game_type": {
+        "endgame": {
+          "total": 24,
+          "correct": 4,
+          "accuracy": 0.1667
+        },
+        "opening": {
+          "total": 16,
+          "correct": 3,
+          "accuracy": 0.1875
+        },
+        "positional_middlegame": {
+          "total": 44,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "tactical_middlegame": {
+          "total": 86,
+          "correct": 10,
+          "accuracy": 0.1163
+        }
+      },
+      "paired_mcnemar_flat_vs_dag": {
+        "n_paired": 85,
+        "both_correct": 5,
+        "a_only_correct": 2,
+        "b_only_correct": 5,
+        "both_wrong": 73,
+        "p_value": 0.453125
+      },
+      "paired_mcnemar_flat_vs_dag_no_tools": null
+    }
+  },
+  "open_vs_closed_interaction": {}
+}

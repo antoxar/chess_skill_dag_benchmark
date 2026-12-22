@@ -159,6 +159,7 @@ def run_open_vs_closed_eval(
     mock: bool = True,
     use_stockfish: bool = False,
     cp_margin: float = 30.0,
+    use_opening_book: bool = True,
 ) -> dict[str, Any]:
     puzzles, dataset_sha = sample_puzzles(puzzles_path, n=n, seed=seed)
     gt_by_id = {
@@ -192,6 +193,7 @@ def run_open_vs_closed_eval(
             router = Router(
                 Path(__file__).resolve().parent.parent / "skills",
                 Path(__file__).resolve().parent.parent / "data" / "opening_book.json",
+                use_opening_book=use_opening_book,
             )
             runner = DAGRunner(router=router, client=build_llm_client(cfg), config=cfg)
             trace = runner.run_positions(puzzles, mode=arm, run_id=f"{mspec.name}_{arm}")
@@ -311,25 +313,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stockfish", action="store_true")
     parser.add_argument("--open-model", default=None, help="Live open-weights model ID")
     parser.add_argument("--closed-model", default=None, help="Live closed model ID")
+    parser.add_argument("--models", default=None, help="Comma-separated list of live model IDs")
+    parser.add_argument("--arms", default=None, help="Comma-separated list of arms (e.g. flat,dag)")
+    parser.add_argument("--no-opening-book", action="store_true", help="Let the model play openings instead of 0-LLM book lookup")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
 
     models = DEFAULT_MODELS
-    if not args.mock and (args.open_model or args.closed_model):
-        selected: list[ModelSpec] = []
+    if not args.mock and args.models:
+        selected = []
+        for mid in [x.strip() for x in args.models.split(",") if x.strip()]:
+            grp = "open" if ("qwen" in mid.lower() or "llama" in mid.lower() or "deepseek" in mid.lower()) else "closed"
+            selected.append(ModelSpec(mid, grp, serving_stack="openrouter", quantization="api" if grp == "open" else "fp16", reasoning_effort="none"))
+        models = tuple(selected)
+    elif not args.mock and (args.open_model or args.closed_model):
+        selected = []
         if args.open_model:
             selected.append(ModelSpec(args.open_model, "open", serving_stack="openrouter", quantization="api", reasoning_effort="none"))
         if args.closed_model:
             selected.append(ModelSpec(args.closed_model, "closed", serving_stack="openrouter", quantization="fp16", reasoning_effort="none"))
         models = tuple(selected)
 
+    arms = tuple(x.strip() for x in args.arms.split(",") if x.strip()) if args.arms else ("flat", "flat_with_tools", "dag_no_tools", "dag")
     report = run_open_vs_closed_eval(
         puzzles_path=args.puzzles,
         n=args.n,
         seed=args.seed,
+        arms=arms,
         models=models,
         mock=bool(args.mock),
         use_stockfish=bool(args.stockfish),
+        use_opening_book=not bool(args.no_opening_book),
     )
     rendered = json.dumps(report, indent=2)
     if args.out is not None:

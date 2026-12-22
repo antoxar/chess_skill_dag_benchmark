@@ -39,9 +39,16 @@ class RoutePlan:
 class Router:
     """Stateful deterministic router tracking transitions across consecutive plies."""
 
-    def __init__(self, skills_dir: Path | str, opening_book_path: Path | str) -> None:
+    def __init__(
+        self,
+        skills_dir: Path | str,
+        opening_book_path: Path | str,
+        *,
+        use_opening_book: bool = True,
+    ) -> None:
         self.skills_dir = Path(skills_dir)
         self.opening_book_path = Path(opening_book_path)
+        self.use_opening_book = use_opening_book
 
         self.skill_texts: dict[str, str] = {}
         self.skill_hashes: dict[str, str] = {}
@@ -95,7 +102,11 @@ class Router:
         """Compute RoutePlan and update transition state."""
         features = extract_features(fen, ply=ply, move_history=move_history)
 
-        book_move = self._lookup_book_move(fen, features.legal_moves_uci)
+        book_move = (
+            self._lookup_book_move(fen, features.legal_moves_uci)
+            if self.use_opening_book
+            else None
+        )
         if book_move is not None:
             evicted = list(self.prev_branches)
             evicted_hashes = {s: self.skill_hashes[s] for s in evicted if s in self.skill_hashes}

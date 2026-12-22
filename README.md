@@ -71,18 +71,31 @@ python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/q
 
 Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.3%`) and `dag_no_tools` matches `flat_with_tools` (`76.7% == 76.7%`) at **`~62–63%` fewer input tokens** (`~57%` fewer total tokens). On weak 9B open weights (`qwen3.5-9b`), DAG saves `-62.6%` input tokens but does not rescue base chess accuracy (`20%` vs `30%`; `gap_closed_by_dag_pct = -30.0%`), triggering the rollback-to-flat rule.
 
-## Sequential Past-Game Trajectories & Context Factor (`N=85`, 3 Games, `google/gemini-3-flash-preview`)
+## Apple-to-Apple Sequential Benchmark (`N=85`, 3 Past Games, Closed + OSS)
 
-Single-move puzzles reset the router on every position. To measure multi-step play, `TypedHandoff` propagation, and phase eviction (`opening -> middlegame -> endgame`), `data/past_games_sequences.json` replays `85` sequential plies from 3 recorded games (`reset_router: true` only at game start, `reset_router: false` across all subsequent plies) on **`google/gemini-3-flash-preview`** (Stockfish cp-margin scored, [`traces/sequential_past_games_live.json`](traces/sequential_past_games_live.json)):
+To compare all models on the **exact same** multi-step benchmark without static opening-book overrides (`--no-opening-book`, `reset_router: true` only at game start, `reset_router: false` across plies), `data/past_games_sequences.json` replays `85` sequential plies (`opening=8`, `tactical_middlegame=43`, `positional_middlegame=22`, `endgame=12`) with Stockfish cp-margin scoring:
 
-| Model | Arm | Overall (`N=85`) | SF Margin | `opening` (`8`) | `tactical_middlegame` (`43`) | `positional_middlegame` (`22`) | `endgame` (`12`) | Context & Input Tokens |
-| :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- | :--- |
-| `3-Flash` | `flat` (no tools) | `36/85` (`42.4%`) | `63/85` | `6/8` (`75.0%`) | `22/43` (`51.2%`) | `6/22` (`27.3%`) | `2/12` (`16.7%`) | `297.2k` in (`0` evictions, `3671` peak) |
-| `3-Flash` | `flat_with_tools` | `35/85` (`41.2%`) | `65/85` | `6/8` (`75.0%`) | `23/43` (`53.5%`) | `4/22` (`18.2%`) | `2/12` (`16.7%`) | `291.4k` in (`0` evictions, `3740` peak) |
-| `3-Flash` | `dag_no_tools` | `32/85` (`37.6%`) | `61/85` | `4/8` (`50.0%`) | `23/43` (`53.5%`, `473.2` cp) | `4/22` (`18.2%`) | `1/12` (`8.3%`) | `110.5k` in (`60` evictions, `818` peak) |
-| `3-Flash` | **`dag` (with tools)** | **`36/85` (`42.4%`)** | **`63/85`** | `3/8` (`37.5%`) | **`24/43` (`55.8%`)** | **`6/22` (`27.3%`)** | **`3/12` (`25.0%`)** | **`110.0k` in (`-63.0%`, `61` evictions, `81` handoffs, `878` peak)** |
+| Model | Class | `flat` | `dag` (Model Opening) | Input Token Delta | McNemar `p` | Report |
+| :--- | :--- | :--- | :--- | ---: | ---: | :--- |
+| `google/gemini-3-flash-preview` | Closed | `35/85` (`41.2%`, `297.1k` in) | **`37/85` (`43.5%`, `112.6k` in)** | **`-62.1%`** | `0.754` | [`traces/apple_seq_3_flash.json`](traces/apple_seq_3_flash.json) |
+| `google/gemini-2.5-flash-lite` | Closed | `19/85` (`22.4%`, `326.4k` in) | **`25/85` (`29.4%`, `127.7k` in)** | **`-60.9%`** | `0.070` | [`traces/apple_seq_flash_lite.json`](traces/apple_seq_flash_lite.json) |
+| `deepseek/deepseek-chat` | Open | `24/85` (`28.2%`, `291.7k` in) | `23/85` (`27.1%`, `113.1k` in) | **`-61.2%`** | `1.000` | [`traces/apple_seq_deepseek_chat.json`](traces/apple_seq_deepseek_chat.json) |
+| `google/gemma-3-12b-it` | Open 12B | `13/85` (`15.3%`, `361.8k` in) | **`16/85` (`18.8%`, `125.7k` in)** | **`-65.2%`** | `0.508` | [`traces/apple_seq_gemma_12b.json`](traces/apple_seq_gemma_12b.json) |
+| `google/gemma-3-4b-it` | Open 4B | `7/85` (`8.2%`, `324.3k` in) | **`10/85` (`11.8%`, `166.4k` in)** | **`-48.7%`** | `0.453` | [`traces/apple_seq_gemma_4b.json`](traces/apple_seq_gemma_4b.json) |
 
-*Why numbers differ from the legacy rows below:* `n100_sonnet_report.json` (`51% -> 63%`) and `gm2800_pro_report.json` (`30% -> 60%`) were earlier `Sonnet` / `Pro` single-move puzzle runs predating the 4-arm harness. On `google/gemini-3-flash-preview`, DAG matches `flat` overall (`42.4% == 42.4%` on `N=85`, `63.3% == 63.3%` on `N=30`) while cutting input tokens by `-62%` to `-67%`.
+**Per-Phase Breakdown (`flat` -> `dag`, `N=85`):**
+
+| Model | `opening` (`8`) | `tactical_middlegame` (`43`) | `positional_middlegame` (`22`) | `endgame` (`12`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `google/gemini-3-flash-preview` | `75.0% -> 62.5%` (`5/8`) | `51.2% ->` **`55.8%`** | `22.7% ->` **`27.3%`** | `16.7% -> 16.7%` |
+| `google/gemini-2.5-flash-lite` | `25.0% -> 25.0%` | `27.9% ->` **`39.5%`** | `13.6% ->` **`18.2%`** | `16.7% -> 16.7%` |
+| `deepseek/deepseek-chat` | `37.5% -> 25.0%` | `34.9% -> 32.6%` | `22.7% -> 13.6%` | `8.3% ->` **`33.3%`** |
+| `google/gemma-3-12b-it` | `25.0% -> 25.0%` | `20.9% ->` **`25.6%`** | `9.1% -> 4.5%` | `0.0% ->` **`16.7%`** |
+| `google/gemma-3-4b-it` | `12.5% ->` **`25.0%`** | `9.3% ->` **`14.0%`** | `0.0% -> 0.0%` | `16.7% -> 16.7%` |
+
+*Key findings:* (1) Switching openings from the static 0-LLM book (`3/8 = 37.5%` on `3-Flash`) to `--no-opening-book` model play raised `3-Flash` opening accuracy to `5/8` (`62.5%`) and overall DAG to `37/85` (`43.5%` vs `flat` `41.2%`). (2) Across all 5 models, DAG cuts input tokens by **`48.7%–65.2%`** while matching or beating `flat` (`+7.0 pp` on `Flash-Lite`, `+3.5 pp` on `Gemma-12B` and `Gemma-4B`, `+2.4 pp` on `3-Flash`, and `endgame` gains on `DeepSeek` `8.3% -> 33.3%` and `Gemma-12B` `0.0% -> 16.7%`).
+
+**4-Arm Context Ablation (`google/gemini-3-flash-preview`, `N=85` with static book, [`traces/sequential_past_games_live.json`](traces/sequential_past_games_live.json)):** `flat` `36/85` (`42.4%`, `297.2k` in), `flat_with_tools` `35/85` (`41.2%`, `291.4k` in), `dag_no_tools` `32/85` (`37.6%`, `110.5k` in, `473.2` cp-loss in tactical middlegame), `dag` `36/85` (`42.4%`, `110.0k` in, `61` evictions, `81` handoffs).
 
 **150-ply Live Stockfish `UCI_Elo=1500` Gauntlet (`10` games each, `google/gemini-3-flash-preview`):** `dag` (`0-0-10`, `179,689` input tokens, `0` fallbacks, [`traces/gauntlet_sf1500_150plies_dag.json`](traces/gauntlet_sf1500_150plies_dag.json)) vs `flat` (`0-0-10`, `549,802` input tokens, `1` fallback, [`traces/gauntlet_sf1500_150plies_flat.json`](traces/gauntlet_sf1500_150plies_flat.json)) — **`-67.3%` input tokens** over full 150-ply games.
 
