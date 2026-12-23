@@ -1,6 +1,6 @@
 # chess-skill-dag-benchmark
 
-A framework-free Python benchmark testing how prompt structure, deterministic pre-computation, and context eviction affect LLM decision accuracy and token cost.
+A framework-free Python benchmark testing how prompt structure, deterministic pre-computation, and context pruning affect LLM decision accuracy and token cost.
 
 **TL;DR:** `-40.0%` input tokens across 10 models (`-47.7%` excl. `2048`-tok Nemotron retries) · `100%` node coverage (`19/19` nodes, `7/7` edges) · `0` LLM tokens on feature extraction, routing, and arbitration.
 
@@ -13,7 +13,7 @@ Putting every instruction into a single monolithic prose prompt (`flat`) creates
 1. **Irrelevant instructions compete for attention and budget.** Packing all 11 phase and motif guides into every call forces the model to process endgame opposition rules during a sharp middlegame attack, and opening development rules in a rook endgame. Across 9 models (`N=360` paired decisions), prose-only `flat` scores `27.8%` exact accuracy (`100/360`) while consuming `1,336,828` input tokens.
 2. **Adding deterministic tactical context to a monolith (`flat_with_graph`) improves accuracy on large models, but still pays a ~3.6k-input-token-per-decision tax (~3.9k mean including tokenizer overhead) and drowns small models.** Appending tactical combo graphs and verified/refuted forcing sequences lifts aggregate accuracy to `41.9%` (`151/360`), yet input cost climbs to `1,404,276` tokens across 360 decisions (`144.5k / 40 = 3.61k` input tokens/ply on standard OpenAI/Llama tokenizers), format failures persist on strict-schema models (`6/40` on `claude-haiku-4.5`), and capacity-constrained models still collapse under the prompt size (`3/40`, `7.5%` on `gemma-3-4b-it`).
 
-**Feature-gated DAG routing + context eviction + deterministic arbitration (`dag`) outperforms both.** Deterministic Python code extracts board features (`0` LLM tokens), routes the position to `2–3` focused micro-skills (`<= 50` lines each), evicts stale phase skills behind a `<= 240`-character handoff with leak assertions, injects the tactical combo graph only into relevant branches, and resolves branch proposals through a deterministic arbiter with selective escalation. Across the same 9-model suite, `dag` reaches `44.2%` exact accuracy (`159/360`, `SF30=154`) while cutting input tokens by `-47.7%` vs `flat_with_graph` (`735,016` vs `1,404,276`) and `-45.0%` vs `flat`.
+**Feature-gated DAG routing + context pruning + deterministic arbitration (`dag`) outperforms both.** Deterministic Python code extracts board features (`0` LLM tokens), routes the position to `2–3` focused micro-skills (`<= 50` lines each), prunes stale phase skills behind a `<= 240`-character handoff with leak assertions, injects the tactical combo graph only into relevant branches, and resolves branch proposals through a deterministic arbiter with selective escalation. Across the same 9-model suite, `dag` reaches `44.2%` exact accuracy (`159/360`, `SF30=154`) while cutting input tokens by `-47.7%` vs `flat_with_graph` (`735,016` vs `1,404,276`) and `-45.0%` vs `flat`.
 
 ---
 
@@ -80,7 +80,7 @@ Excerpt from `traces/match_dag_vs_ab3_20261219T221357Z.jsonl` (`ply=18`):
 | `extract_features` | `0` | Extracts queens, opposite-colored bishops (`OCB`), `non_pawn_king_count`, `in_check`, and legal move set |
 | `router` | `0` | Selects `2–3` phase-appropriate micro-skills and pins `sha256` file hashes |
 | `patterns` | `0` | `E1-E3 / S1-S4` tactical detectors and combo graph emit `verified_wins` and `refuted_forcing` lines |
-| `frame_isolation` | `0` | Caps handoff state at `<= 240` chars; `assert_no_evicted_leak` verifies evicted skill text never enters prompt context |
+| `frame_isolation` | `0` | Caps handoff state at `<= 240` chars; `assert_no_evicted_leak` verifies pruned skill text never enters prompt context |
 | `micro_skill` (x11) | LLM | Valid YAML frontmatter, `<= 50` lines per skill, structured JSON output with legal UCI move |
 | `arbiter` | `0` | Resolves branch proposals via consensus, `refuted_moves` filtering, verified-move priority, confidence gap, or safe fallback |
 | `smart_escalation` | `0` (gate) | `flag_bad_decision` flags unresolved conflicts or blunders and triggers targeted escalation without leaking ground truth |
@@ -101,7 +101,7 @@ All 9 models in the primary ablation are evaluated under identical conditions vi
 - **Three controlled arms:**
   - `flat`: structured monolithic prose prompt containing all 11 chess skills, without the tactical combo graph.
   - `flat_with_graph`: the same monolithic prose prompt augmented with the deterministic tactical combo graph and historical/phase motifs.
-  - `dag`: deterministic feature-gated routing to `2–3` specialized branch skills (evicting inactive skills) + tactical combo graph + deterministic arbiter and escalation gate.
+  - `dag`: deterministic feature-gated routing to `2–3` specialized branch skills (pruning inactive skills) + tactical combo graph + deterministic arbiter and escalation gate.
 
 ---
 
@@ -109,7 +109,7 @@ All 9 models in the primary ablation are evaluated under identical conditions vi
 
 Every number below comes directly from the committed report files in `traces/reason_40_*_[34]arm.json` (`N=400` paired decisions per arm across 10 models). `SF30` denotes moves within `<= 30 cp` of Stockfish's top line where reported in the trace summary; `fail` denotes `illegal_or_format_failure` when non-zero.
 
-| Model | `flat` (Monolith) | `flat_with_graph` (Monolith + Graph) | `dag` (Routed + Evicted + Graph) | `dag` vs `flat_with_graph` Tokens | Committed Trace |
+| Model | `flat` (Monolith) | `flat_with_graph` (Monolith + Graph) | `dag` (Routed + Pruned + Graph) | `dag` vs `flat_with_graph` Tokens | Committed Trace |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `google/gemini-3-flash-preview` | `26/40` (`65.0%`, `SF30=24`, `152,938` in / `82,330` out) | `32/40` (`80.0%`, `SF30=29`, `160,496` in / `79,804` out) | `31/40` (`77.5%`, `SF30=29`, `84,318` in / `183,832` out) | **`-47.5%` in** | [`traces/reason_40_3_flash_3arm.json`](traces/reason_40_3_flash_3arm.json) |
 | `deepseek/deepseek-chat` | `10/40` (`25.0%`, `139,046` in / `4,711` out) | `17/40` (`42.5%`, `145,793` in / `4,765` out) | **`19/40` (`47.5%`, `76,007` in / `10,174` out)** | **`-47.9%` in** (`-42.8%` total) | [`traces/reason_40_deepseek_chat_3arm.json`](traces/reason_40_deepseek_chat_3arm.json) |
@@ -129,7 +129,7 @@ Every number below comes directly from the committed report files in `traces/rea
 
 ### Balanced 50/50 White/Black Sequential Benchmark (`N=90`, Non-Reasoning)
 
-To verify stateful multi-ply routing and frame eviction across full game transitions (`reset_router: true` only at game boundaries, `--no-opening-book`, `45` White plies + `45` Black plies across 3 recorded games in [`data/past_games_sequences.json`](data/past_games_sequences.json)), `google/gemini-3-flash-preview` (non-reasoning, [`traces/apple_wb90_3_flash_v5_dag_graph.json`](traces/apple_wb90_3_flash_v5_dag_graph.json)) records:
+To verify stateful multi-ply routing and frame pruning across full game transitions (`reset_router: true` only at game boundaries, `--no-opening-book`, `45` White plies + `45` Black plies across 3 recorded games in [`data/past_games_sequences.json`](data/past_games_sequences.json)), `google/gemini-3-flash-preview` (non-reasoning, [`traces/apple_wb90_3_flash_v5_dag_graph.json`](traces/apple_wb90_3_flash_v5_dag_graph.json)) records:
 
 - **`flat`:** `37/90` (`41.1%` exact, `SF30=64`, `332,611` input tokens)
 - **`dag`:** `40/90` (`44.4%` exact, `SF30=68`, `155,984` input tokens — **`-53.1%` input tokens**)
@@ -187,9 +187,9 @@ LLM_MAX_TOKENS=2048 .venv/bin/python -m evals.open_vs_closed_eval \
 
 ### Why `dag` outperforms `flat` and `flat_with_graph`
 
-1. **Consistent ~48% input-token reduction across all 9 models:** `dag` drops aggregate input consumption from `1,404,276` (`flat_with_graph`) and `1,336,828` (`flat`) down to `735,016` tokens (`-45.7%` to `-49.3%` on every tested model), because deterministic routing and frame isolation evict `8–9` irrelevant skills before prompt assembly.
-2. **Higher aggregate accuracy (`44.2%` vs `41.9%` vs `27.8%`):** `dag` beats `flat` by `+16.4` percentage points (`159/360` vs `100/360`) and edges out `flat_with_graph` (`159/360` vs `151/360`; `SF30`: `154` vs `147`), demonstrating that evicting off-phase prose removes real interference rather than discarding needed context. On `gemini-3-flash-preview`, `dag` matches `flat_with_graph` on Stockfish `<= 30 cp` accuracy (`SF30=29` vs `29`) at nearly half the input tokens.
-3. **Large accuracy lift on small, capacity-constrained models:** `gemma-3-4b-it` barely benefits from bolting a tactical graph onto a 3.9k-token monolith (`5.0%` on `flat` -> `7.5%` on `flat_with_graph`), because the long prompt overwhelms a 4B model's attention budget. Evicting unused skills in `dag` quadruples `flat` accuracy to `20.0%` (`8/40`) while cutting total tokens by `-40.1%`.
+1. **Consistent ~48% input-token reduction across all 9 models:** `dag` drops aggregate input consumption from `1,404,276` (`flat_with_graph`) and `1,336,828` (`flat`) down to `735,016` tokens (`-45.7%` to `-49.3%` on every tested model), because deterministic routing and frame isolation prune `8–9` irrelevant skills before prompt assembly.
+2. **Higher aggregate accuracy (`44.2%` vs `41.9%` vs `27.8%`):** `dag` beats `flat` by `+16.4` percentage points (`159/360` vs `100/360`) and edges out `flat_with_graph` (`159/360` vs `151/360`; `SF30`: `154` vs `147`), demonstrating that pruning off-phase prose removes real interference rather than discarding needed context. On `gemini-3-flash-preview`, `dag` matches `flat_with_graph` on Stockfish `<= 30 cp` accuracy (`SF30=29` vs `29`) at nearly half the input tokens.
+3. **Large accuracy lift on small, capacity-constrained models:** `gemma-3-4b-it` barely benefits from bolting a tactical graph onto a 3.9k-token monolith (`5.0%` on `flat` -> `7.5%` on `flat_with_graph`), because the long prompt overwhelms a 4B model's attention budget. Pruning unused skills in `dag` quadruples `flat` accuracy to `20.0%` (`8/40`) while cutting total tokens by `-40.1%`.
 4. **Fewer schema and format failures:** Shorter, single-purpose branch prompts improve structured-output compliance on models prone to JSON drift under long prompts (`claude-haiku-4.5` drops from `7` format failures on `flat` and `6` on `flat_with_graph` down to `2` on `dag`).
 5. **Deterministic arbitration and escalation without ground-truth leakage:** Python pattern detectors (`verified_wins`, `refuted_forcing`), consensus checks, and `flag_bad_decision` filter refuted tactical lines and catch branch disagreements using zero-token board logic before falling back or escalating.
 
