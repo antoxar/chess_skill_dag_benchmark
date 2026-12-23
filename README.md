@@ -2,6 +2,8 @@
 
 A framework-free Python benchmark testing how prompt structure, deterministic pre-computation, and context eviction affect LLM decision accuracy and token cost.
 
+**TL;DR:** `-40.0%` input tokens across 10 models (`-47.7%` excl. `2048`-tok Nemotron retries) · `100%` node coverage (`19/19` nodes, `7/7` edges) · `0` LLM tokens on feature extraction, routing, and arbitration.
+
 Chess is a clean stress test for skill routing: every ply has strict legality rules, distinct game phases (opening, tactical middlegame, positional middlegame, endgame), and an objective centipawn oracle via Stockfish. One distracted rule or noisy instruction produces a measurable blunder.
 
 ## Core Thesis
@@ -32,6 +34,45 @@ flowchart LR
 ```
 
 Every decision writes an immutable trace (`traces/*.jsonl`) recording the input `FEN`, routed branch IDs, `sha256` hashes of the active `SKILL.md` files, branch proposals, and the arbiter decision reason. `tests/test_dag_nodes.py` enforces unit contracts across all `19/19` graph nodes (`8` deterministic pipeline nodes + `11` `*.SKILL.md` files) and `7/7` core edges:
+
+<details>
+<summary>Artifact example: a 21-line micro-skill (<code>skills/tactics_forcing.SKILL.md</code>) and a recorded JSONL trace + handoff</summary>
+
+```markdown
+---
+name: tactics_forcing
+description: Forcing-move safety net scanning checks, captures, pins, and double attacks.
+triggers:
+  - always_active_safety_net
+  - in_check == true
+---
+
+## Forcing Tactics Checklist
+- When in check, enumerate every legal evasion: king move, safe capture, or interposition.
+- Evaluate checks and captures strictly by the opponent's best reply: reject spite/empty checks...
+- Shortlist top 2 forcing candidates, simulate opponent's sharpest reply to each, and rerank before final choice.
+```
+
+Excerpt from `traces/match_dag_vs_ab3_20261219T221357Z.jsonl` (`ply=18`):
+
+```json
+{
+  "ply": 18,
+  "mode": "dag",
+  "active_branches": ["middlegame_attack", "tactics_forcing"],
+  "evicted_on_transition": [],
+  "selected_move": "b3c2",
+  "arbiter_reason": "consensus",
+  "handoff_out": {
+    "ply": 18,
+    "phase": "middlegame",
+    "last_move": "b3c2",
+    "summary": "b3c2 via consensus: Preserve the key attacking light-squared bishop from exchange..."
+  }
+}
+```
+
+</details>
 
 | Node | LLM Tokens | Verified Contract (`tests/test_dag_nodes.py`) |
 | :--- | ---: | :--- |
@@ -160,3 +201,5 @@ LLM_MAX_TOKENS=2048 .venv/bin/python -m evals.open_vs_closed_eval \
 ## License
 
 [Apache 2.0](LICENSE)
+
+*Personal research project; views and benchmarks are my own and not affiliated with any employer.*
