@@ -459,6 +459,7 @@ class OpenAICompatibleClient:
                 "role": "user",
                 "content": (
                     f"FEN: {fen}\n"
+                    f"{format_board_summary(fen, include_forcing=True)}\n"
                     f"legal_moves: {' '.join(legal_moves)}\n"
                     f"compact_handoffs: {json.dumps(compact_handoffs, ensure_ascii=False)}"
                 ),
@@ -705,8 +706,7 @@ class DAGRunner:
             if stage_cfg is not None:
                 board_ctx = format_stage_context(fen, plan.phase, bid, stage_cfg)
             else:
-                include_forcing = bid in ("tactics_forcing", "anti_gambit_tactics")
-                board_ctx = format_board_summary(fen, include_forcing=include_forcing)
+                board_ctx = format_board_summary(fen, include_forcing=True)
             branch_contexts[bid] = board_ctx
             return run_single_branch(
                 client=self.client,

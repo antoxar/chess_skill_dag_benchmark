@@ -1,0 +1,240 @@
+{
+  "puzzles_path": "data/lichess_100_puzzles.json",
+  "puzzle_set_sha256": "sha256:aeeb762ae84b93a043779065d0a9a71bf5403734e7886a4019a2f369919346bb",
+  "seed": 42,
+  "n_sampled": 21,
+  "mock": false,
+  "stockfish_used": true,
+  "arms": [
+    "flat",
+    "dag"
+  ],
+  "models": {
+    "google/gemini-3-flash-preview": {
+      "group": "closed",
+      "serving_stack": "openrouter",
+      "quantization": "fp16",
+      "reasoning_effort": "none",
+      "arms": {
+        "flat": {
+          "accuracy": 0.8095,
+          "correct": 17,
+          "total": 21,
+          "wilson_95_ci": [
+            0.6,
+            0.9233
+          ],
+          "sf_within_margin_correct": 15,
+          "total_tokens_in": 76335,
+          "total_tokens_out": 2795,
+          "total_tokens_all": 79130,
+          "avg_tokens_all_per_decision": 3768.1,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 17,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 4,
+            "wrong_but_reasonable": 0
+          },
+          "by_game_type": {
+            "endgame": {
+              "total": 3,
+              "correct": 2,
+              "accuracy": 0.6667,
+              "sf_within_margin_correct": 2,
+              "avg_cp_loss": 202.0,
+              "avg_tokens_in": 3524.3
+            },
+            "tactical_middlegame": {
+              "total": 18,
+              "correct": 15,
+              "accuracy": 0.8333,
+              "sf_within_margin_correct": 13,
+              "avg_cp_loss": 132.3,
+              "avg_tokens_in": 3653.4
+            }
+          },
+          "context_factor": {
+            "eviction_events": 0,
+            "handoff_used_count": 0,
+            "by_color": {
+              "white": {
+                "total": 0,
+                "correct": 0,
+                "accuracy": 0.0
+              },
+              "black": {
+                "total": 21,
+                "correct": 17,
+                "accuracy": 0.8095
+              }
+            },
+            "avg_tokens_in_first_half": 3631.5,
+            "avg_tokens_in_second_half": 3638.2,
+            "peak_tokens_in_branch": 3704
+          }
+        },
+        "dag": {
+          "accuracy": 0.6667,
+          "correct": 14,
+          "total": 21,
+          "wilson_95_ci": [
+            0.4537,
+            0.8281
+          ],
+          "sf_within_margin_correct": 12,
+          "total_tokens_in": 32494,
+          "total_tokens_out": 5874,
+          "total_tokens_all": 38368,
+          "avg_tokens_all_per_decision": 1827.05,
+          "fallback_rate": 0.0,
+          "failure_breakdown": {
+            "correct": 14,
+            "illegal_or_format_failure": 0,
+            "legal_blunder": 7,
+            "wrong_but_reasonable": 0
+          },
+          "by_game_type": {
+            "endgame": {
+              "total": 3,
+              "correct": 2,
+              "accuracy": 0.6667,
+              "sf_within_margin_correct": 2,
+              "avg_cp_loss": 202.0,
+              "avg_tokens_in": 1583.3
+            },
+            "tactical_middlegame": {
+              "total": 18,
+              "correct": 12,
+              "accuracy": 0.6667,
+              "sf_within_margin_correct": 10,
+              "avg_cp_loss": 295.2,
+              "avg_tokens_in": 1541.3
+            }
+          },
+          "context_factor": {
+            "eviction_events": 0,
+            "handoff_used_count": 0,
+            "by_color": {
+              "white": {
+                "total": 0,
+                "correct": 0,
+                "accuracy": 0.0
+              },
+              "black": {
+                "total": 21,
+                "correct": 14,
+                "accuracy": 0.6667
+              }
+            },
+            "avg_tokens_in_first_half": 1592.5,
+            "avg_tokens_in_second_half": 1506.3,
+            "peak_tokens_in_branch": 1158
+          }
+        }
+      },
+      "overall_by_game_type": {
+        "endgame": {
+          "total": 6,
+          "correct": 4,
+          "accuracy": 0.6667
+        },
+        "tactical_middlegame": {
+          "total": 36,
+          "correct": 27,
+          "accuracy": 0.75
+        }
+      },
+      "paired_mcnemar_flat_vs_dag": {
+        "n_paired": 21,
+        "both_correct": 14,
+        "a_only_correct": 3,
+        "b_only_correct": 0,
+        "both_wrong": 4,
+        "p_value": 0.25
+      },
+      "paired_mcnemar_flat_vs_dag_no_tools": null,
+      "disagreements_flat_vs_dag": [
+        {
+          "id": "lichess_000mr",
+          "ply": 81,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "5r1k/5rp1/p7/1b2B2p/1P1P1Pq1/2R3Q1/P3p1P1/2R3K1 b - - 1 41",
+          "gt": "f7f4",
+          "flat_move": "f7f4",
+          "dag_move": "g4g3",
+          "flat_correct": true,
+          "dag_correct": false,
+          "dag_winner_branch": "middlegame_attack",
+          "dag_arbiter_reason": "escalation",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "opposite_bishops",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_000qP",
+          "ply": 101,
+          "color": "black",
+          "game_type": "endgame",
+          "fen": "8/7R/8/5p2/4bk1P/8/2r5/5KR1 b - - 8 51",
+          "gt": "f4f3",
+          "flat_move": "e4d3",
+          "dag_move": "f4e3",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "endgame_conversion",
+          "dag_arbiter_reason": "escalation",
+          "dag_active_branches": [
+            "endgame_conversion",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_00Al5",
+          "ply": 37,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "2r3k1/p2B1pbp/1p2pnp1/n2p4/3P4/1Pr1P2P/P1QB1PP1/2R2RK1 b - - 0 19",
+          "gt": "c3c2",
+          "flat_move": "c3c2",
+          "dag_move": "f6d7",
+          "flat_correct": true,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "single_queen_asymmetry",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_000aY",
+          "ply": 29,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r4rk1/pp2Bppp/2n1b3/q1pp4/8/P1Q2NP1/1PP1PP1P/2KR3R b - - 1 15",
+          "gt": "a5c3",
+          "flat_move": "a5c3",
+          "dag_move": "c6e7",
+          "flat_correct": true,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "opposite_bishops",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        }
+      ]
+    }
+  },
+  "open_vs_closed_interaction": {}
+}

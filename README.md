@@ -77,8 +77,8 @@ Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.
 
 | Model | Class | `flat` | `dag` (Model Opening) | Input Token Delta | White / Black (`dag`) | Report |
 | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
+| `google/gemini-3-flash-preview` (`v4`, escalation+forcing fix) | Closed | `40/90` (`44.4%`, `sf=66`, `332.7k` in) | `39/90` (`43.3%`, **`sf=68`**, `152.4k` in) | **`-54.2%`** | `51.1%` / `35.6%` | [`traces/apple_wb90_3_flash_v4_fixed.json`](traces/apple_wb90_3_flash_v4_fixed.json) |
 | `google/gemini-3-flash-preview` (`v3`, chronological + Carbon fixes) | Closed | `39/90` (`43.3%`, `332.8k` in) | `37/90` (`41.1%`, `146.1k` in) | **`-56.1%`** | `46.7%` / `35.6%` | [`traces/apple_wb90_3_flash_v3_carbon_fixes.json`](traces/apple_wb90_3_flash_v3_carbon_fixes.json) |
-| `google/gemini-3-flash-preview` (`v2`, `your_pieces`) | Closed | `37/90` (`41.1%`, `324.2k` in) | **`39/90` (`43.3%`, `127.5k` in)** | **`-60.7%`** | `48.9%` / `37.8%` | [`traces/apple_wb90_3_flash_v2.json`](traces/apple_wb90_3_flash_v2.json) |
 | `meta-llama/llama-3.3-70b-instruct` | Open 70B | `13/90` (`14.4%`, `320.5k` in) | **`18/90` (`20.0%`, `130.4k` in)** | **`-59.3%`** | `28.9%` / `11.1%` | [`traces/apple_wb90_llama_70b.json`](traces/apple_wb90_llama_70b.json) |
 | `mistralai/mistral-small-3.2-24b-instruct` | Open 24B | `12/90` (`13.3%`, `334.0k` in) | **`16/90` (`17.8%`, `127.3k` in)** | **`-61.9%`** | `28.9%` / `6.7%` | [`traces/apple_wb90_mistral_24b.json`](traces/apple_wb90_mistral_24b.json) |
 | `qwen/qwen3-32b` | Open 32B | `12/90` (`13.3%`, `309.2k` in) | **`14/90` (`15.6%`, `125.4k` in)** | **`-59.4%`** | `22.2%` / `8.9%` | [`traces/apple_wb90_qwen3_32b.json`](traces/apple_wb90_qwen3_32b.json) |
@@ -92,7 +92,7 @@ Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.
 | `mistralai/mistral-small-3.2-24b-instruct` | `12.5% ->` **`25.0%`** | `17.0% ->` **`18.9%`** | `4.5% ->` **`13.6%`** | `14.3% -> 14.3%` |
 | `qwen/qwen3-32b` | `25.0% -> 12.5%` | `15.1% ->` **`20.8%`** | `4.5% -> 4.5%` | `14.3% -> 14.3%` |
 
-*Separate White vs Black single-move puzzles (`lichess_100_puzzles.json`, `3-Flash`, `flat_with_tools` without combo graph):* White `N=20`: `flat` `14/20` (`70.0%`), `flat_with_tools` `13/20` (`65.0%`), `dag` `14/20` (`70.0%`, `-61.5%` in, [`exp_puzzles_white_3arm.json`](traces/exp_puzzles_white_3arm.json)). Black `N=21`: `flat` `17/21` (`81.0%`), `flat_with_tools` `15/21` (`71.4%`), `dag` `15/21` (`71.4%`, `-59.4%` in, [`exp_puzzles_black_3arm.json`](traces/exp_puzzles_black_3arm.json)).
+*Separate White vs Black single-move puzzles (`lichess_100_puzzles.json`, `3-Flash`, after `escalate` + `include_forcing` fix):* White `N=19`: `flat` `8/19` (`42.1%`, `sf=8`) vs `dag` **`10/19` (`52.6%`, `sf=10`, `-54.4%` in, [`exp_puzzles_white_v2.json`](traces/exp_puzzles_white_v2.json))**. Black `N=21`: `flat` `17/21` (`81.0%`) vs `dag` `14/21` (`66.7%`, `-57.4%` in, [`exp_puzzles_black_v2.json`](traces/exp_puzzles_black_v2.json)).
 
 *Additional CLI subagent check (`Gemini Hydrogen (Medium)`, 16-pos `8W + 8B` slice):* `16/16` legal, `9/16` (`56.2%`) exact, **`12/16` (`75.0%`)** within 30 cp (`avg_cp_loss=12.4`; White `5/8` `17.9` cp, Black **`7/8` `7.0` cp**).
 
