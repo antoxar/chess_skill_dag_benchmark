@@ -393,7 +393,7 @@ def test_reeval_wrong_and_fallback_counting() -> None:
         "b": {"move": "d2d4"},          # recovered!
         "c": {"move": "a2a3"},          # still wrong, but legal
     }
-    s = summarize_reeval(puzzles, pass1, pass2, pass1_tokens_in=900, pass2_tokens_in=400, tier="neon_low")
+    s = summarize_reeval(puzzles, pass1, pass2, pass1_tokens_in=900, pass2_tokens_in=400, tier="flash")
     assert s["pass1_correct"] == 1
     assert s["pass1_fallback_count"] == 1
     assert s["reeval_attempted"] == 2
@@ -433,7 +433,7 @@ def test_patterns_combo_graph_motifs_and_three_eval_modes() -> None:
     motifs_eg = lookup_historical_motifs("endgame", eg_patterns=eg)
     assert any(m["id"] in ("king_opposition_key_squares", "passed_pawn_race") for m in motifs_eg)
 
-    # Carbon review regressions: light queenless positions route as endgame with NO open_files motif
+    # Regressions: light queenless positions route as endgame with NO open_files motif
     router = Router(SKILLS_DIR, BOOK_PATH)
     hard_puzzles = json.loads((REPO_ROOT / "data" / "lichess_hard_puzzles.json").read_text(encoding="utf-8"))
     by_pid = {p["puzzle_id"]: p for p in hard_puzzles}
@@ -449,7 +449,7 @@ def test_patterns_combo_graph_motifs_and_three_eval_modes() -> None:
         plan = router.plan(by_pid[quiet_pid]["fen"], by_pid[quiet_pid]["ply"])
         assert "tactics_forcing" not in plan.active_branches
 
-    # Carbon review regressions: full-reply SEE/quiescence catches Qf5# on 004M1 & Qxd2/Nxd2 on 004sg
+    # Regressions: full-reply SEE/quiescence catches Qf5# on 004M1 & Qxd2/Nxd2 on 004sg
     g_m1 = build_combination_graph(by_pid["004M1"]["fen"])
     refuted_m1 = {n["move"]: n for n in g_m1["refuted_forcing"]}
     assert "g2b7" in refuted_m1 and refuted_m1["g2b7"]["swing"] <= -50.0  # Bxb7 allows Qf5#

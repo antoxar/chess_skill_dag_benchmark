@@ -44,7 +44,7 @@ def sample_puzzles(puzzles_path: Path, *, n: int, seed: int) -> tuple[list[dict[
     raw_bytes = puzzles_path.read_bytes()
     dataset_sha = f"sha256:{hashlib.sha256(raw_bytes).hexdigest()}"
     all_puzzles = json.loads(raw_bytes.decode("utf-8"))
-    is_sequential = any("game_id" in p or p.get("reset_router") is not None for p in all_puzzles)
+    is_sequential = any("game_id" in p or p.get("reset_router") is False for p in all_puzzles)
     rng = random.Random(seed)
     if n >= len(all_puzzles):
         sampled = list(all_puzzles)
@@ -208,7 +208,7 @@ def run_open_vs_closed_eval(
 
     results_by_model: dict[str, Any] = {}
     for mspec in models:
-        cfg = LLMConfig.from_env(mock_override=True if mock else None)
+        cfg = LLMConfig.from_env(mock_override=bool(mock))
         cfg = LLMConfig(
             mock=cfg.mock,
             base_url=cfg.base_url,
@@ -280,6 +280,11 @@ def run_open_vs_closed_eval(
             if "flat" in arm_traces and "dag" in arm_traces
             else None
         )
+        paired_flat_with_graph_vs_dag = (
+            paired_mcnemar(arm_traces["flat_with_graph"], arm_traces["dag"], gt_by_id)
+            if "flat_with_graph" in arm_traces and "dag" in arm_traces
+            else None
+        )
         paired_no_tools = (
             paired_mcnemar(arm_traces["flat"], arm_traces["dag_no_tools"], gt_by_id)
             if "flat" in arm_traces and "dag_no_tools" in arm_traces
@@ -332,6 +337,7 @@ def run_open_vs_closed_eval(
             "arms": arm_reports,
             "overall_by_game_type": overall_by_game_type,
             "paired_mcnemar_flat_vs_dag": paired_flat_vs_dag,
+            "paired_mcnemar_flat_with_graph_vs_dag": paired_flat_with_graph_vs_dag,
             "paired_mcnemar_flat_vs_dag_no_tools": paired_no_tools,
             "disagreements_flat_vs_dag": disagreements_flat_vs_dag,
         }
@@ -389,18 +395,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     models = DEFAULT_MODELS
+    effort_label = "enabled" if args.reasoning else "none"
     if not args.mock and args.models:
         selected = []
         for mid in [x.strip() for x in args.models.split(",") if x.strip()]:
-            grp = "open" if any(k in mid.lower() for k in ("qwen", "llama", "deepseek", "mistral", "gemma")) else "closed"
-            selected.append(ModelSpec(mid, grp, serving_stack="openrouter", quantization="api" if grp == "open" else "fp16", reasoning_effort="none"))
+            grp = "open" if any(k in mid.lower() for k in ("qwen", "llama", "deepseek", "mistral", "gemma", "nemotron")) else "closed"
+            selected.append(ModelSpec(mid, grp, serving_stack="openrouter", quantization="api" if grp == "open" else "unknown", reasoning_effort=effort_label))
         models = tuple(selected)
     elif not args.mock and (args.open_model or args.closed_model):
         selected = []
         if args.open_model:
-            selected.append(ModelSpec(args.open_model, "open", serving_stack="openrouter", quantization="api", reasoning_effort="none"))
+            selected.append(ModelSpec(args.open_model, "open", serving_stack="openrouter", quantization="api", reasoning_effort=effort_label))
         if args.closed_model:
-            selected.append(ModelSpec(args.closed_model, "closed", serving_stack="openrouter", quantization="fp16", reasoning_effort="none"))
+            selected.append(ModelSpec(args.closed_model, "closed", serving_stack="openrouter", quantization="unknown", reasoning_effort=effort_label))
         models = tuple(selected)
 
     arms = tuple(x.strip() for x in args.arms.split(",") if x.strip()) if args.arms else ("flat", "flat_with_tools", "dag_no_tools", "dag")

@@ -356,10 +356,18 @@ def test_node_bad_decision_detection_and_oracle_free_escalation() -> None:
 
     report = evaluate_smart_escalation(cases, mock=True)
     assert report["total_cases"] == len(cases)
-    assert report["bad_decisions_flagged"] == 0
-    assert report["hydrogen_escalations"] == report["bad_decisions_flagged"]
+    assert report["escalations"] == report["bad_decisions_flagged"]
     assert report["baseline_accuracy"] == 0.0
     assert report["smart_accuracy"] == 0.0
+
+    # Also verify positive escalation branch when a refuted blunder is flagged
+    blunder_case = dict(case_004m1)
+    blunder_case["selected_move"] = "g2b7"
+    blunder_flag = flag_bad_decision(blunder_case["fen"], blunder_case["selected_move"])
+    assert blunder_flag["flagged"] is True
+    blunder_report = evaluate_smart_escalation([blunder_case], mock=True)
+    assert blunder_report["bad_decisions_flagged"] == 1
+    assert blunder_report["escalations"] == 1
 
 
 def test_statistical_helpers_and_open_vs_closed_harness() -> None:

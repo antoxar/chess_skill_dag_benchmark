@@ -78,7 +78,11 @@ def compute_metrics(
             int(rec.get("ply", -1))
         )
         if pos and pos.get("ground_truth_best_uci"):
-            is_ok = 1 if rec.get("selected_move") == pos["ground_truth_best_uci"] else 0
+            is_ok = (
+                1
+                if (not rec.get("fallback_used") and rec.get("selected_move") == pos["ground_truth_best_uci"])
+                else 0
+            )
             gt_total += 1
             gt_correct += is_ok
             if pos.get("bucket"):

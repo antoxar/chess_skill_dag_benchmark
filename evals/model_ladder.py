@@ -14,8 +14,8 @@ from evals.metrics import compute_metrics
 REF_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "flash_lite": (0.10, 0.40),
     "flash": (0.30, 2.50),
-    "neon_low": (0.50, 3.00),
-    "neon_medium": (1.25, 10.00),
+    "mini": (0.40, 1.60),
+    "pro": (1.25, 10.00),
 }
 
 
@@ -77,7 +77,7 @@ def evaluate_ladder(
     puzzles = json.loads(Path(puzzles_path).read_text(encoding="utf-8"))
     report_rows: list[dict[str, Any]] = []
 
-    for tier in ["flash_lite", "flash", "neon_low", "neon_medium"]:
+    for tier in ["flash_lite", "flash", "mini", "pro"]:
         tier_data = results.get(tier)
         if not tier_data:
             continue

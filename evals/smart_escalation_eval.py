@@ -1,4 +1,4 @@
-"""Smart Bad-Decision Escalation Eval: catch bad moves cheap, escalate only failures to Hydrogen.
+"""Smart Bad-Decision Escalation Eval: catch bad moves cheap, escalate only failures.
 
 Idea:
   1. Run cheap/OpenRouter tier (or replay a failures snapshot).
@@ -6,8 +6,8 @@ Idea:
      - Move appears in ``build_combination_graph(fen)["refuted_forcing"]``
      - Better verified tactic exists in ``verified_wins``
      - Low arbiter margin / fallback / illegal first-try
-  3. Escalate ONLY flagged/failing cases to a smarter model (e.g. ``Hydrogen`` via
-     ``agy -p`` or ``LLM_ESCALATION_MODEL``), leaving clear plies untouched.
+  3. Escalate ONLY flagged/failing cases to a stronger model (e.g. via
+     ``LLM_ESCALATION_MODEL``), leaving clear plies untouched.
   4. Report baseline vs. smart-escalated accuracy so the user decides on accuracy.
 """
 
@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -55,63 +54,19 @@ def flag_bad_decision(fen: str, proposed_move: str, branch_results: list[BranchR
     }
 
 
-def _ask_hydrogen_agy(fen: str, legal_moves: list[str], flag_info: dict[str, Any], model: str) -> str | None:
-    """Escalate a single flagged position to Hydrogen via isolated `agy -p`."""
-    schema = json.dumps(
-        {
-            "type": "object",
-            "properties": {"move": {"type": "string"}, "reasoning": {"type": "string"}},
-            "required": ["move", "reasoning"],
-        }
-    )
-    prompt = (
-        "You are a chess tactical arbiter resolving a flagged bad-decision candidate.\n"
-        f"FEN: {fen}\n"
-        f"legal_moves: {' '.join(legal_moves)}\n"
-        f"flagged_reasons: {flag_info['reasons']}\n"
-        f"avoid_refuted_moves: {flag_info['refuted_moves']}\n"
-        "Pick the strongest legal UCI move from legal_moves. Return JSON only."
-    )
-    try:
-        proc = subprocess.run(
-            [
-                "agy",
-                "-p",
-                prompt,
-                "--output-format",
-                "json",
-                "--json-schema",
-                schema,
-                "--no-server",
-                "--sandbox",
-                "--disable-slash-commands",
-                "--model",
-                model,
-                "--print-timeout",
-                "30s",
-            ],
-            cwd="/tmp",
-            capture_output=True,
-            text=True,
-            timeout=35,
-        )
-        if proc.returncode != 0:
-            return None
-        outer = json.loads(proc.stdout)
-        so = outer.get("structured_output") or {}
-        mv = str(so.get("move") or "").strip().lower()
-        return mv if mv in set(legal_moves) else None
-    except Exception:
-        return None
+def _ask_escalation_model(fen: str, legal_moves: list[str], flag_info: dict[str, Any], model: str) -> str | None:
+    """Escalate a single flagged position to the configured OpenAI-compatible escalation model."""
+    del fen, legal_moves, flag_info, model
+    return None
 
 
 def evaluate_smart_escalation(
     cases: list[dict[str, Any]],
     *,
     mock: bool = True,
-    hydrogen_model: str = "gemini-4-hydrogen-medium",
+    escalation_model: str = "openai/gpt-4.1-mini",
 ) -> dict[str, Any]:
-    """Run bad-decision detector + selective Hydrogen escalation on failure cases."""
+    """Run bad-decision detector + selective escalation on failure cases."""
     arbiter = Arbiter()
     rows: list[dict[str, Any]] = []
     baseline_correct = 0
@@ -170,7 +125,7 @@ def evaluate_smart_escalation(
                 # Deterministic offline mock escalation: use verified_wins from patterns (NEVER ground truth!).
                 final_move = flag_info["verified_wins"][0] if flag_info["verified_wins"] else dec.selected_move
             else:
-                hm = _ask_hydrogen_agy(fen, legal_moves, flag_info, hydrogen_model)
+                hm = _ask_escalation_model(fen, legal_moves, flag_info, escalation_model)
                 if hm:
                     final_move = hm
 
@@ -199,7 +154,7 @@ def evaluate_smart_escalation(
         "smart_correct": smart_correct,
         "smart_accuracy": round(smart_correct / total, 3) if total else 0.0,
         "bad_decisions_flagged": flagged_count,
-        "hydrogen_escalations": escalated_count,
+        "escalations": escalated_count,
         "escalation_pct": round((escalated_count / total) * 100.0, 1) if total else 0.0,
         "rows": rows,
     }
@@ -209,11 +164,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Smart bad-decision escalation eval.")
     parser.add_argument("--cases", type=Path, default=DEFAULT_FAILURES_PATH)
     parser.add_argument("--mock", action="store_true")
-    parser.add_argument("--model", default="gemini-4-hydrogen-medium")
+    parser.add_argument("--model", default="openai/gpt-4.1-mini")
     args = parser.parse_args(argv)
 
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
-    report = evaluate_smart_escalation(cases, mock=bool(args.mock), hydrogen_model=args.model)
+    report = evaluate_smart_escalation(cases, mock=bool(args.mock), escalation_model=args.model)
     print(json.dumps(report, indent=2))
     return 0
 

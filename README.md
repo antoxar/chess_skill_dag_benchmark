@@ -14,8 +14,8 @@ flowchart LR
     PT --> FR["frame_isolation + leak check (0 tok)"]
     FR --> SK["Active *.SKILL.md (<=50 lines)"]
     SK --> ARB["arbiter (0 tok)"]
-    ARB --> SE["smart_escalation gate (0 tok)"]
-    SE --> TR["JSONL trace + replay + metrics"]
+    ARB --> TR["JSONL trace + replay + metrics"]
+    TR -.->|"offline eval"| SE["smart_escalation_eval.py"]
 ```
 
 ---
@@ -31,7 +31,7 @@ Packing all chess phase rules into one monolithic prompt forces models to pay at
 <summary>Baseline mechanics: how <code>flat</code> and <code>flat_with_graph</code> work and where they fail</summary>
 
 1. **`flat` (Prose Monolith):** Concatenates all 11 phase and motif skills into every request without the tactical combo graph. Models must filter opening, middlegame, and endgame rules themselves on every ply, scoring `27.8%` (`100/360`) across the 9 non-retry models (`25.5%` across all 10) while consuming `1,336,828` (`1,708,587` across 10) input tokens.
-2. **`flat_with_graph` (Monolith + Tactical Graph):** Appends deterministic `patterns` output (tactical combo graph, `verified_wins`, `refuted_forcing`, and historical motifs) to the 11-skill monolith. This lifts 9-model accuracy to `41.9%` (`151/360`), but imposes a `~3.6k` input-token/ply tax (`144.5k / 40 = 3.61k` on standard OpenAI/Llama tokenizers; `1,404,276` across 360 decisions), leaves strict-schema drift on `claude-haiku-4.5` (`6/40` format failures vs `2/40` on `dag`), and still overwhelms small models (`gemma-3-4b-it`: `7.5%` vs `20.0%` on `dag`).
+2. **`flat_with_graph` (Monolith + Tactical Graph):** Appends deterministic `patterns` output (tactical combo graph, `verified_wins`, `refuted_forcing`, and historical motifs) to the 11-skill monolith. This lifts 9-model accuracy to `41.9%` (`151/360`), but imposes a `3.90k` input-token/ply average across the 9 models (`3.61k` on OpenAI/Llama tokenizers; `1,404,276` across 360 decisions), leaves strict-schema drift on `claude-haiku-4.5` (`6/40` pre-`5107d30` format failures vs `2/40` on `dag`), and still overwhelms small models (`gemma-3-4b-it`: `7.5%` vs `20.0%` on `dag`).
 
 </details>
 
@@ -62,7 +62,7 @@ Excerpt from [`traces/match_dag_vs_ab3_20261219T221357Z.jsonl`](traces/match_dag
   "active_branches": ["middlegame_attack", "tactics_forcing"],
   "evicted_on_transition": [],
   "selected_move": "b3c2",
-  "arbiter_reason": "consensus",
+  "arbiter": { "reason": "consensus" },
   "handoff_out": {
     "ply": 18,
     "phase": "middlegame",
@@ -89,9 +89,9 @@ Reproducibility and regression detection are enforced across three layers:
    - Evaluates all 10 models via **OpenRouter** (`https://openrouter.ai/api/v1`) on [`data/lichess_100_puzzles.json`](data/lichess_100_puzzles.json) (`puzzle_set_sha256`: `sha256:aeeb762ae84b93a043779065d0a9a71bf5403734e7886a4019a2f369919346bb`), `seed=42`, `N=40`, `--no-opening-book`, `--reasoning` (`LLM_MAX_TOKENS=2048`), `temperature=0.0`.
    - Computes exact move match, deterministic Stockfish centipawn verification (`SF30`: move within `<= 30 cp` of Stockfish best play), Wilson 95% confidence intervals, paired McNemar tests, and a 3-way failure taxonomy (`illegal_or_format_failure`, `legal_blunder`, `wrong_but_reasonable`).
 
-3. **Trace-Driven Backtesting & Single-Ply Replay ([`src/replay.py`](src/replay.py)):**
-   - Every run writes immutable `traces/*.jsonl` records (frozen `FEN`, `legal_moves`, active `SKILL.md` `sha256` hashes, branch outputs, arbiter reason, and `execution_path` on `flat_with_graph`).
-   - Committed JSON reports (`traces/reason_40_*_[34]arm.json`) serve as regression baselines; `src/replay.py` replays a single frozen ply against a modified `SKILL.md` and computes `find_first_divergence` without re-running full matches (walkthrough in [`docs/DEBUGGING_A_LOST_GAME.md`](docs/DEBUGGING_A_LOST_GAME.md)).
+3. **Trace-Driven Backtesting & Single-Ply Replay ([`src/replay.py`](src/replay.py), [`src/trace.py`](src/trace.py)):**
+   - `diff_eval.py` and `DAGRunner(..., trace_path=...)` write immutable `traces/*.jsonl` records (frozen `FEN`, `legal_moves`, active `SKILL.md` `sha256` hashes, branch outputs, and arbiter reason; `execution_path` on `flat_with_graph` was added after the 10-model benchmark runs).
+   - `evals/open_vs_closed_eval.py` writes summary JSON reports (`traces/reason_40_*_[34]arm.json`) as regression baselines; `src/replay.py` replays a single frozen ply against a modified `SKILL.md` and `find_first_divergence` (`src/trace.py`) pinpoints behavioral diffs without re-running full matches (walkthrough in [`docs/DEBUGGING_A_LOST_GAME.md`](docs/DEBUGGING_A_LOST_GAME.md)).
 
 <details>
 <summary>Per-node contract matrix (<code>19/19</code> nodes verified in <code>tests/test_dag_nodes.py</code>)</summary>
@@ -105,8 +105,8 @@ Reproducibility and regression detection are enforced across three layers:
 | `frame_isolation` | `0` | Caps handoff state at `<= 240` chars; `assert_no_evicted_leak` verifies pruned skill text never enters prompt context |
 | `micro_skill` (x11) | LLM | Valid YAML frontmatter, `<= 50` lines per skill, structured JSON output with legal UCI move |
 | `arbiter` | `0` | Resolves branch proposals via consensus, `refuted_moves` filtering, verified-move priority, confidence gap, or fallback |
-| `smart_escalation` | `0` (gate) | `flag_bad_decision` flags unresolved conflicts or blunders and triggers targeted escalation without leaking ground truth |
-| `replay_trace` | `0` | Replays a frozen ply from a recorded trace with an edited `SKILL.md` and computes `find_first_divergence` |
+| `smart_escalation` | `0` (gate) | Offline eval (`evals/smart_escalation_eval.py`): `flag_bad_decision` flags blunders without leaking ground truth |
+| `replay_trace` | `0` | Replays a frozen ply from a recorded trace with an edited `SKILL.md`; `src/trace.py` computes `find_first_divergence` |
 
 </details>
 
@@ -118,7 +118,7 @@ Every count below comes directly from the committed JSON reports in `traces/reas
 
 | Model | `flat` (Monolith) | `flat_with_graph` (Monolith + Graph) | `dag` (Routed + Pruned + Graph) | `dag` vs `flat_with_graph` Tokens | Committed Trace |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `google/gemini-3-flash-preview` | `26/40` (`65.0%`, `SF30=24`, `152,938` in / `82,330` out) | `32/40` (`80.0%`, `SF30=29`, `160,496` in / `79,804` out) | `31/40` (`77.5%`, `SF30=29`, `84,318` in / `183,832` out) | **`-47.5%` in** (`+11.6%` tot) | [`traces/reason_40_3_flash_3arm.json`](traces/reason_40_3_flash_3arm.json) |
+| `google/gemini-3-flash-preview` | `26/40` (`65.0%`, `SF30=24`, `152,938` in / `82,330` out, `1` fail) | `32/40` (`80.0%`, `SF30=29`, `160,496` in / `79,804` out) | `31/40` (`77.5%`, `SF30=29`, `84,318` in / `183,832` out) | **`-47.5%` in** (`+11.6%` tot) | [`traces/reason_40_3_flash_3arm.json`](traces/reason_40_3_flash_3arm.json) |
 | `deepseek/deepseek-chat` | `10/40` (`25.0%`, `139,046` in / `4,711` out) | `17/40` (`42.5%`, `145,793` in / `4,765` out) | **`19/40` (`47.5%`, `76,007` in / `10,174` out)** | **`-47.9%` in** (`-42.8%` tot) | [`traces/reason_40_deepseek_chat_3arm.json`](traces/reason_40_deepseek_chat_3arm.json) |
 | `openai/gpt-4.1-mini` | `10/40` (`25.0%`, `137,895` in / `4,295` out) | `19/40` (`47.5%`, `144,527` in / `4,555` out) | **`19/40` (`47.5%`, `74,007` in / `9,601` out)** | **`-48.8%` in** (`-43.9%` tot) | [`traces/reason_40_gpt41_mini_4arm.json`](traces/reason_40_gpt41_mini_4arm.json) |
 | `anthropic/claude-haiku-4.5` | `13/40` (`32.5%`, `201,386` in / `68,883` out, `7` fail) | `17/40` (`42.5%`, `205,067` in / `63,972` out, `6` fail) | **`18/40` (`45.0%`, `SF30=17`, `104,019` in / `119,446` out, `2` fail)** | **`-49.3%` in** (`-16.9%` tot) | [`traces/reason_40_haiku_45_4arm.json`](traces/reason_40_haiku_45_4arm.json) |
@@ -154,7 +154,8 @@ make eval
 .venv/bin/ruff check src evals tests
 
 # Reproduce a 3-arm live benchmark run via OpenRouter (requires OPENROUTER_API_KEY and stockfish)
-LLM_MAX_TOKENS=2048 .venv/bin/python -m evals.open_vs_closed_eval \
+LLM_MOCK=0 LLM_BASE_URL=https://openrouter.ai/api/v1 LLM_MAX_TOKENS=2048 \
+.venv/bin/python -m evals.open_vs_closed_eval \
   --puzzles data/lichess_100_puzzles.json \
   --n 40 --seed 42 \
   --arms flat,flat_with_graph,dag \
@@ -174,9 +175,11 @@ LLM_MAX_TOKENS=2048 .venv/bin/python -m evals.open_vs_closed_eval \
 
 ## Conclusions & Honest Trade-Offs
 
-- **Consistent input-token savings and higher accuracy:** Across the 9 non-retry models, `dag` cuts input tokens by `-45.7%` to `-49.3%` (`-47.7%` aggregate) while beating both `flat` (`+16.4 pp`) and `flat_with_graph` (`+2.3 pp`). Including `nvidia/nemotron-3.5-lightning` (`36–39/40` `2048`-tok reasoning truncations), `dag` still leads at `41.0%` vs `38.8%` vs `25.5%` (`-40.0%` in, `-13.2%` total).
-- **Small-model lift & schema reliability:** `gemma-3-4b-it` jumps `4x` over `flat` (`5.0%` -> `20.0%`) and `2.67x` over `flat_with_graph` (`7.5%` -> `20.0%`), while `claude-haiku-4.5` format failures drop from `7`/`6` down to `2`.
-- **Parallel `--reasoning` inflates output tokens on thinking models:** Non-thinking models cut *total* tokens (`in + out`) by `-40.1%` to `-44.1%`, whereas forcing `--reasoning` on every parallel branch of thinking models (`gemini-3-flash-preview`, `gemini-2.5-flash-lite`, `claude-haiku-4.5`) multiplies output tokens (`+11.6%` total on `3-Flash`). Production deployments on thinking models should keep branch calls non-reasoning and reserve reasoning for escalation (`--escalation-reasoning`).
+- **Consistent input-token savings and higher accuracy:** Across the 9 non-retry models, `dag` cuts input tokens by `-45.7%` to `-49.3%` (`-47.7%` aggregate) while beating both `flat` (`+16.4 pp`) and `flat_with_graph` (`+2.2 pp`, `159/360` vs `151/360`). Including `nvidia/nemotron-3.5-lightning` (`36–39/40` `2048`-tok reasoning truncations), `dag` still leads at `41.0%` vs `38.8%` vs `25.5%` (`-40.0%` in, `-13.2%` total).
+- **Attribution — deterministic tactical graph vs. DAG routing:** On the evaluated 40 puzzles (`all_puzzles[:40]`), the deterministic Python quiescence/minimax search in `build_combination_graph` alone finds `12/40` (`30.0%`) exact answers with `0` LLM calls; injecting that graph accounts for `+14.1 pp` (`flat` `27.8%` -> `flat_with_graph` `41.9%`), while DAG routing + pruning adds `+2.2 pp` (`+8/360`, largely from `gemma-3-4b-it` `7.5%` -> `20.0%`) while halving input tokens (`-47.7%`).
+- **Small-model lift & schema reliability:** `gemma-3-4b-it` jumps `4x` over `flat` (`5.0%` -> `20.0%`) and `2.67x` over `flat_with_graph` (`7.5%` -> `20.0%`), while `claude-haiku-4.5` format failures drop from `7`/`6` down to `2` (under pre-`5107d30` retry accounting; `3`/`4` vs `2` under current `HEAD`).
+- **Statistical scope & single-ply boundaries:** At `N=40`, `3/10` models reach `p < 0.05` for `flat` vs `dag` (`gpt-4.1-mini`, `deepseek-chat`, `gemma-3-4b-it`), and `flat_with_graph` vs `dag` paired McNemar was added after the 10-model JSONs were recorded. Because `lichess_100_puzzles.json` sets `reset_router: true`, the 10-model `N=40` runs test stateless single-ply routing (`0` handoffs/transitions; stateful pruning is exercised in `apple_wb90`).
+- **Parallel `--reasoning` inflates output tokens on thinking models:** Non-thinking models cut *total* tokens (`in + out`) by `-40.1%` to `-44.1%`, whereas forcing `--reasoning` on every parallel branch of thinking models (`gemini-3-flash-preview`, `gemini-2.5-flash-lite`, `claude-haiku-4.5`) multiplies output tokens (`2.16x` aggregate across 9 models; `+11.6%` total on `3-Flash`). Production deployments on thinking models should keep branch calls non-reasoning and reserve reasoning for escalation (`--escalation-reasoning`).
 - **Remote API latency vs. local KV-cache efficiency:** Over remote HTTP APIs without prefix caching, fanning out `2–3` branch calls adds round-trip latency relative to `flat`. On local or self-hosted serving engines, short phase-routed prompts shrink prefill compute and per-request KV-cache memory.
 
 ## License
