@@ -103,6 +103,7 @@ class LLMConfig:
     escalation_model: str = "gpt-4o-mini"
     temperature: float = 0.0
     reasoning_enabled: bool | None = None
+    escalation_reasoning_enabled: bool | None = None
     max_tokens: int | None = None
     timeout_s: float = 45.0
 
@@ -168,6 +169,7 @@ class LLMClientProtocol(Protocol):
         messages: list[dict[str, str]],
         model: str | None = None,
         meta: dict[str, Any] | None = None,
+        reasoning_enabled: bool | None = None,
     ) -> dict[str, Any]: ...
 
     def escalate(
@@ -277,6 +279,7 @@ class MockLLMClient:
         messages: list[dict[str, str]],
         model: str | None = None,
         meta: dict[str, Any] | None = None,
+        reasoning_enabled: bool | None = None,
     ) -> dict[str, Any]:
         del model
         start = time.perf_counter()
@@ -390,6 +393,7 @@ class OpenAICompatibleClient:
         messages: list[dict[str, str]],
         model: str | None = None,
         meta: dict[str, Any] | None = None,
+        reasoning_enabled: bool | None = None,
     ) -> dict[str, Any]:
         from openai import RateLimitError
 
@@ -407,8 +411,9 @@ class OpenAICompatibleClient:
         }
         if self.config.max_tokens is not None:
             req_kwargs["max_tokens"] = self.config.max_tokens
-        if self.config.reasoning_enabled is not None:
-            req_kwargs["extra_body"] = {"reasoning": {"enabled": self.config.reasoning_enabled}}
+        r_flag = self.config.reasoning_enabled if reasoning_enabled is None else reasoning_enabled
+        if r_flag is not None:
+            req_kwargs["extra_body"] = {"reasoning": {"enabled": r_flag}}
 
         for attempt in range(len(backoffs) + 1):
             try:
@@ -465,7 +470,11 @@ class OpenAICompatibleClient:
                 ),
             },
         ]
-        result = self.complete(messages, model=model or self.config.escalation_model)
+        result = self.complete(
+            messages,
+            model=model or self.config.escalation_model,
+            reasoning_enabled=self.config.escalation_reasoning_enabled,
+        )
         parsed = result["parsed"]
         return {
             "move": str(parsed.get("move", "")).strip(),
@@ -1046,7 +1055,7 @@ class DAGRunner:
         trace_path: str | Path | None = None,
         run_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        supported_modes = ("dag", "dag_no_tools", "flat", "flat_with_tools", "no_skill", "random_skill")
+        supported_modes = ("dag", "dag_no_tools", "flat", "flat_with_tools", "flat_with_graph", "no_skill", "random_skill")
         if mode not in supported_modes:
             raise ValueError(f"Unsupported mode: {mode!r} (expected one of {supported_modes})")
 
@@ -1110,19 +1119,20 @@ class DAGRunner:
                         self.router.opening_book.update(saved_book)
                         self.router._opening_book_4field.update(saved_book4)
                     rec["mode"] = "dag_no_tools"
-                elif mode == "flat_with_tools":
+                elif mode in ("flat_with_tools", "flat_with_graph"):
                     feats = extract_features(fen, ply=ply, move_history=move_history)
                     book_hit = self.router._lookup_book_move(fen, feats.legal_moves_uci) if hasattr(self.router, "_lookup_book_move") else None
                     if book_hit is not None:
                         rec, handoff = self.run_dag_step(fen=fen, ply=ply, move_history=move_history, handoff_in=handoff, position_id=pos_id)
-                        rec["mode"] = "flat_with_tools"
+                        rec["mode"] = mode
                     else:
                         tools_phase = classify_game_phase(feats, ply)
+                        use_graph = mode == "flat_with_graph"
                         tools_ctx = format_stage_context(
                             fen,
                             tools_phase,
                             "tactics_forcing",
-                            {"include_forcing": True, "use_combo_graph": False, "use_motifs": True},
+                            {"include_forcing": True, "use_combo_graph": use_graph, "use_motifs": True, "combo_max_branches": 5},
                         )
                         rec, handoff = self.run_flat_step(
                             fen=fen,
@@ -1131,7 +1141,7 @@ class DAGRunner:
                             position_id=pos_id,
                             board_context_override=tools_ctx,
                         )
-                        rec["mode"] = "flat_with_tools"
+                        rec["mode"] = mode
                 elif mode == "no_skill":
                     rec, handoff = self.run_custom_skill_step(
                         fen=fen,
