@@ -55,8 +55,10 @@ flowchart LR
 uv venv && uv pip install -e ".[dev]" && cp .env.example .env
 make eval
 python -m evals.open_vs_closed_eval --puzzles data/lichess_100_puzzles.json --n 100 --seed 42 --mock
-python -m src.replay --trace traces/dag_<run_id>.jsonl --ply 14 --skill skills/queenless_play.SKILL.md --mock
+python -m src.replay --trace traces/match_dag_vs_ab3_20261219T221357Z.jsonl --ply 46 --skill skills/tactics_forcing.SKILL.md --mock
 ```
+
+See [`docs/DEBUGGING_A_LOST_GAME.md`](docs/DEBUGGING_A_LOST_GAME.md) for a step-by-step walkthrough of locating a bad move in a recorded game trace, inspecting the frozen DAG node, and replaying that single ply.
 
 ## Open-vs-Closed x Flat-vs-DAG Harness
 
