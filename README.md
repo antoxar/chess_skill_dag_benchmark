@@ -96,6 +96,18 @@ Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.
 
 *`flat` vs `flat_with_graph` vs `dag + --escalation-reasoning` (`lichess_100_puzzles.json`, `N=40`, `3-Flash`, Stockfish, [`exp_flat_graph_vs_dag_reasoning.json`](traces/exp_flat_graph_vs_dag_reasoning.json)):* `flat` (prose, no graph) `25/40` (`62.5%`, `sf=23`, `145.1k` in) vs `flat_with_graph` `27/40` (`67.5%`, `sf=25`, `150.6k` in) vs **`dag + escalation-reasoning`** **`27/40` (`67.5%`, `sf=25`, `65.9k` in, `-56.3%` vs `flat_with_graph`, `5` DAG-only wins vs `3` flat-only)**.
 
+## Reasoning-Enabled Evaluation Across 5 Historical Models (`N=40`, Carbon Fixes)
+
+With Carbon's 3 surgical fixes (`use_historical_motifs`/`use_middlegame_patterns`/`use_endgame_patterns` enabled, 1-ply quiet check in `_quiesce_material`, and `verified_moves`-gated `priority_rule`) and `--reasoning` enabled (`LLM_MAX_TOKENS=2048`, `lichess_100_puzzles.json`, `N=40`, `seed=42`, Stockfish cp-margin):
+
+| Model | Class | `flat` (`--reasoning`) | `dag` (`--reasoning`) | Accuracy Delta | Input Token Delta | McNemar `p` | Report |
+| :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
+| `google/gemini-3-flash-preview` | Closed | `29/40` (`72.5%`, `153.0k` in) | **`30/40` (`75.0%`, `88.7k` in)** | **`+2.5 pp`** | **`-42.0%`** | `1.000` | [`traces/reason_40_3_flash.json`](traces/reason_40_3_flash.json) |
+| `deepseek/deepseek-chat` | Open | `11/40` (`27.5%`, `139.0k` in) | **`20/40` (`50.0%`, `75.4k` in)** | **`+22.5 pp`** | **`-45.8%`** | **`0.004`** | [`traces/reason_40_deepseek_chat.json`](traces/reason_40_deepseek_chat.json) |
+| `google/gemini-2.5-flash-lite` | Closed | `10/40` (`25.0%`, `145.2k` in) | **`17/40` (`42.5%`, `85.0k` in)** | **`+17.5 pp`** | **`-41.4%`** | `0.092` | [`traces/reason_40_flash_lite.json`](traces/reason_40_flash_lite.json) |
+| `meta-llama/llama-3.3-70b-instruct` | Open 70B | `8/40` (`20.0%`, `138.8k` in) | **`14/40` (`35.0%`, `79.3k` in)** | **`+15.0 pp`** | **`-42.9%`** | `0.180` | [`traces/reason_40_llama_70b.json`](traces/reason_40_llama_70b.json) |
+| `google/gemma-3-12b-it` | Open 12B | `7/40` (`17.5%`, `145.5k` in) | **`13/40` (`32.5%`, `84.1k` in)** | **`+15.0 pp`** | **`-42.2%`** | `0.109` | [`traces/reason_40_gemma_12b.json`](traces/reason_40_gemma_12b.json) |
+
 *Additional CLI subagent check (`Gemini Hydrogen (Medium)`, 16-pos `8W + 8B` slice):* `16/16` legal, `9/16` (`56.2%`) exact, **`12/16` (`75.0%`)** within 30 cp (`avg_cp_loss=12.4`; White `5/8` `17.9` cp, Black **`7/8` `7.0` cp**).
 
 *Additional models on the earlier `N=85` (`65W / 20B`, `--no-opening-book`) split:* `google/gemini-2.5-flash-lite` (`19/85 -> 25/85`, `-60.9%` in, [`apple_seq_flash_lite.json`](traces/apple_seq_flash_lite.json)), `deepseek/deepseek-chat` (`24/85 -> 23/85`, `-61.2%` in, `endgame` `8.3% -> 33.3%`, [`apple_seq_deepseek_chat.json`](traces/apple_seq_deepseek_chat.json)), `google/gemma-3-12b-it` (`13/85 -> 16/85`, `-65.2%` in, [`apple_seq_gemma_12b.json`](traces/apple_seq_gemma_12b.json)), `google/gemma-3-4b-it` (`7/85 -> 10/85`, `-48.7%` in, [`apple_seq_gemma_4b.json`](traces/apple_seq_gemma_4b.json)).

@@ -243,6 +243,7 @@ def _quiesce_material(
     depth: int,
     alpha: float,
     beta: float,
+    check_plies: int = 1,
 ) -> float:
     """Capture/promotion-only quiescence search with mate detection and alpha-beta pruning."""
     if board.is_checkmate():
@@ -270,7 +271,13 @@ def _quiesce_material(
         moves = sorted(board.legal_moves, key=lambda m: (-_mvv_lva_score(board, m), m.uci()))
     else:
         moves = sorted(
-            (m for m in board.legal_moves if board.is_capture(m) or m.promotion is not None),
+            (
+                m
+                for m in board.legal_moves
+                if board.is_capture(m)
+                or m.promotion is not None
+                or (maximizing and check_plies > 0 and board.gives_check(m))
+            ),
             key=lambda m: (-_mvv_lva_score(board, m), m.uci()),
         )
 
@@ -280,8 +287,10 @@ def _quiesce_material(
     if maximizing:
         best = stand_pat if not board.is_check() else -_MATE_SCORE
         for m in moves:
+            is_quiet_check = not board.is_check() and not board.is_capture(m) and m.promotion is None and board.gives_check(m)
+            next_cp = check_plies - 1 if is_quiet_check else check_plies
             board.push(m)
-            val = _quiesce_material(board, root_side, root_mat, depth - 1, alpha, beta)
+            val = _quiesce_material(board, root_side, root_mat, depth - 1, alpha, beta, check_plies=next_cp)
             board.pop()
             if val > best:
                 best = val
@@ -294,7 +303,7 @@ def _quiesce_material(
     best = stand_pat if not board.is_check() else _MATE_SCORE
     for m in moves:
         board.push(m)
-        val = _quiesce_material(board, root_side, root_mat, depth - 1, alpha, beta)
+        val = _quiesce_material(board, root_side, root_mat, depth - 1, alpha, beta, check_plies=check_plies)
         board.pop()
         if val < best:
             best = val

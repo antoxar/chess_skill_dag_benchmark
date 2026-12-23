@@ -464,7 +464,7 @@ class OpenAICompatibleClient:
                 "role": "user",
                 "content": (
                     f"FEN: {fen}\n"
-                    f"{format_board_summary(fen, include_forcing=True)}\n"
+                    f"{format_stage_context(fen, classify_game_phase(extract_features(fen), ply=20), 'tactics_forcing', {'include_forcing': True, 'use_combo_graph': True, 'use_historical_motifs': True, 'use_middlegame_patterns': True, 'use_endgame_patterns': True, 'combo_max_branches': 5})}\n"
                     f"legal_moves: {' '.join(legal_moves)}\n"
                     f"compact_handoffs: {json.dumps(compact_handoffs, ensure_ascii=False)}"
                 ),
@@ -608,6 +608,7 @@ class DAGRunner:
             confidence_gap_threshold=0.20,
             require_forcing_for_priority=True,
             require_confidence_lead_for_priority=True,
+            require_verified_for_priority=True,
         )
         self.config = config or LLMConfig.from_env()
         self.client = client or build_llm_client(self.config)
@@ -715,7 +716,14 @@ class DAGRunner:
             if stage_cfg is not None:
                 board_ctx = format_stage_context(fen, plan.phase, bid, stage_cfg)
             else:
-                default_dag_cfg = {"include_forcing": True, "use_combo_graph": True, "use_motifs": True, "combo_max_branches": 5}
+                default_dag_cfg = {
+                    "include_forcing": True,
+                    "use_combo_graph": True,
+                    "use_historical_motifs": True,
+                    "use_middlegame_patterns": True,
+                    "use_endgame_patterns": True,
+                    "combo_max_branches": 5,
+                }
                 board_ctx = format_stage_context(fen, plan.phase, bid, default_dag_cfg)
             branch_contexts[bid] = board_ctx
             return run_single_branch(
@@ -770,6 +778,7 @@ class DAGRunner:
             else None
         )
         refuted_moves: set[str] = set()
+        verified_moves: set[str] = set()
         if stage_cfg is None or stage_cfg.get("use_combo_graph"):
             max_b = int(stage_cfg.get("combo_max_branches", 5)) if stage_cfg else 5
             cg = build_combination_graph(fen, max_branches=max_b)
@@ -779,6 +788,7 @@ class DAGRunner:
                 for n in cg.get("refuted_forcing", [])
                 if "allows_mate" in (n.get("tags") or ())
             }
+            verified_moves = {str(n["move"]) for n in cg.get("verified_wins", [])}
 
         decision = self.arbiter.decide(
             fen=fen,
@@ -786,6 +796,7 @@ class DAGRunner:
             in_check=plan.features.in_check,
             escalation_fn=esc_fn,
             refuted_moves=refuted_moves,
+            verified_moves=verified_moves,
         )
 
         # Aggregate tokens and latency.
@@ -1132,7 +1143,14 @@ class DAGRunner:
                             fen,
                             tools_phase,
                             "tactics_forcing",
-                            {"include_forcing": True, "use_combo_graph": use_graph, "use_motifs": True, "combo_max_branches": 5},
+                            {
+                                "include_forcing": True,
+                                "use_combo_graph": use_graph,
+                                "use_historical_motifs": True,
+                                "use_middlegame_patterns": use_graph,
+                                "use_endgame_patterns": use_graph,
+                                "combo_max_branches": 5,
+                            },
                         )
                         rec, handoff = self.run_flat_step(
                             fen=fen,

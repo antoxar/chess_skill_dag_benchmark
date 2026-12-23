@@ -190,6 +190,7 @@ def run_open_vs_closed_eval(
     use_opening_book: bool = True,
     color_filter: str = "all",
     escalation_reasoning: bool = False,
+    reasoning_all: bool = False,
 ) -> dict[str, Any]:
     puzzles, dataset_sha = sample_puzzles(puzzles_path, n=n, seed=seed)
     if color_filter in ("white", "black"):
@@ -217,8 +218,8 @@ def run_open_vs_closed_eval(
             temperature=cfg.temperature,
             max_tokens=cfg.max_tokens,
             timeout_s=cfg.timeout_s,
-            reasoning_enabled=False if mspec.reasoning_effort == "none" else None,
-            escalation_reasoning_enabled=True if escalation_reasoning else None,
+            reasoning_enabled=True if reasoning_all else (False if mspec.reasoning_effort == "none" else None),
+            escalation_reasoning_enabled=True if (escalation_reasoning or reasoning_all) else None,
         )
         arm_reports: dict[str, Any] = {}
         arm_traces: dict[str, list[dict[str, Any]]] = {}
@@ -383,6 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-opening-book", action="store_true", help="Let the model play openings instead of 0-LLM book lookup")
     parser.add_argument("--color", default="all", choices=["all", "white", "black"], help="Filter positions by side to move")
     parser.add_argument("--escalation-reasoning", action="store_true", help="Enable reasoning only on DAG escalation arbiter calls")
+    parser.add_argument("--reasoning", action="store_true", help="Enable reasoning on all calls (both flat and DAG)")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
 
@@ -413,6 +415,7 @@ def main(argv: list[str] | None = None) -> int:
         use_opening_book=not bool(args.no_opening_book),
         color_filter=args.color,
         escalation_reasoning=bool(args.escalation_reasoning),
+        reasoning_all=bool(args.reasoning),
     )
     rendered = json.dumps(report, indent=2)
     if args.out is not None:

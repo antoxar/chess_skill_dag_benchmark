@@ -57,11 +57,13 @@ class Arbiter:
         *,
         require_forcing_for_priority: bool = False,
         require_confidence_lead_for_priority: bool = False,
+        require_verified_for_priority: bool = False,
     ) -> None:
         self.tactics_priority_confidence = tactics_priority_confidence
         self.confidence_gap_threshold = confidence_gap_threshold
         self.require_forcing_for_priority = require_forcing_for_priority
         self.require_confidence_lead_for_priority = require_confidence_lead_for_priority
+        self.require_verified_for_priority = require_verified_for_priority
 
     def decide(
         self,
@@ -70,6 +72,7 @@ class Arbiter:
         in_check: bool = False,
         escalation_fn: EscalationFn | None = None,
         refuted_moves: set[str] | None = None,
+        verified_moves: set[str] | None = None,
     ) -> ArbiterDecision:
         board = chess.Board(fen)
         legal_moves = sorted(move.uci() for move in board.legal_moves)
@@ -149,7 +152,13 @@ class Arbiter:
                 not self.require_confidence_lead_for_priority
                 or tactics.confidence >= other_max_conf
             )
-            if in_check or (tactics_is_forcing and conf_ok):
+            verified_ok = (
+                not self.require_verified_for_priority
+                or escalation_fn is None
+                or not verified_moves
+                or tactics.move in verified_moves
+            )
+            if verified_ok and (in_check or (tactics_is_forcing and conf_ok)):
                 return ArbiterDecision(
                     selected_move=tactics.move,
                     winner_branch=tactics.branch_id,
