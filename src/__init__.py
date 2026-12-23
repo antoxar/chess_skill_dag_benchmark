@@ -1,1 +1,1 @@
-"""Core package for dag-skill-eviction."""
+"""Core package for chess-skill-dag-benchmark."""

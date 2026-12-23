@@ -1,4 +1,4 @@
-"""Per-node DAG evaluation and contract tests for every node in dag-skill-eviction.
+"""Per-node DAG evaluation and contract tests for every node in chess-skill-dag-benchmark.
 
 Each DAG stage and each of the 11 *.SKILL.md micro-skill nodes has dedicated
 deterministic tests verifying inputs, outputs, invariants, and isolation.

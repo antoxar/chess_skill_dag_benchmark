@@ -1,4 +1,4 @@
-"""Deterministic contract tests for dag-skill-eviction (no network calls)."""
+"""Deterministic contract tests for chess-skill-dag-benchmark (no network calls)."""
 
 from __future__ import annotations
 

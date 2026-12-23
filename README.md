@@ -90,7 +90,7 @@ Excerpt from `traces/match_dag_vs_ab3_20261219T221357Z.jsonl` (`ply=18`):
 
 ## Methodology & Measurements
 
-All 9 models in the primary ablation are evaluated under identical conditions via `evals/open_vs_closed_eval.py`:
+All 10 models in the primary ablation are evaluated via **OpenRouter** (`https://openrouter.ai/api/v1`) under identical conditions via `evals/open_vs_closed_eval.py` (alongside Google **Gemini** models evaluated both via OpenRouter and via Antigravity CLI subagents):
 
 - **Pinned dataset:** [`data/lichess_100_puzzles.json`](data/lichess_100_puzzles.json) (`puzzle_set_sha256`: `sha256:aeeb762ae84b93a043779065d0a9a71bf5403734e7886a4019a2f369919346bb`).
 - **Sampling & decoding:** `seed=42`, `N=40` puzzles per arm, `--no-opening-book` (every ply is answered by the model, zero static book shortcuts), `--reasoning` enabled (`LLM_MAX_TOKENS=2048`), `temperature=0.0`.

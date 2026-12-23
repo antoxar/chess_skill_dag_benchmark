@@ -1,1 +1,1 @@
-"""Evaluation metrics and differential runner for dag-skill-eviction."""
+"""Evaluation metrics and differential runner for chess-skill-dag-benchmark."""

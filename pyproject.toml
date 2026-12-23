@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chess-skill-dag-benchmark"
 version = "0.1.0"
-description = "Feature-gated DAG context optimization with skill eviction, parallel fan-out, arbiter decision tree, node-isolated replay, and trace diff."
+description = "Feature-gated DAG context optimization with skill pruning, parallel fan-out, arbiter decision tree, node-isolated replay, and trace diff."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

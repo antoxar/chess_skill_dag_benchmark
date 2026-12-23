@@ -47,7 +47,7 @@ def _fetch_page(offset: int, length: int = 100, retries: int = 3) -> list[dict[s
     url = f"{HF_PUZZLES_BASE}&offset={offset}&length={length}"
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "dag-skill-eviction/0.1"})
+            req = urllib.request.Request(url, headers={"User-Agent": "chess-skill-dag-benchmark/0.1"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 return list(json.load(resp).get("rows", []))
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:

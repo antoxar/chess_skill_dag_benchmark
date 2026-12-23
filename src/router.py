@@ -1,4 +1,4 @@
-"""Deterministic feature-gated DAG router with skill eviction."""
+"""Deterministic feature-gated DAG router with skill pruning."""
 
 from __future__ import annotations
 
