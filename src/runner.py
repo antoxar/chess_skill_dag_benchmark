@@ -706,7 +706,8 @@ class DAGRunner:
             if stage_cfg is not None:
                 board_ctx = format_stage_context(fen, plan.phase, bid, stage_cfg)
             else:
-                board_ctx = format_board_summary(fen, include_forcing=True)
+                default_dag_cfg = {"include_forcing": True, "use_combo_graph": True, "use_motifs": True, "combo_max_branches": 5}
+                board_ctx = format_stage_context(fen, plan.phase, bid, default_dag_cfg)
             branch_contexts[bid] = board_ctx
             return run_single_branch(
                 client=self.client,
@@ -760,8 +761,9 @@ class DAGRunner:
             else None
         )
         refuted_moves: set[str] = set()
-        if stage_cfg and stage_cfg.get("use_combo_graph"):
-            cg = build_combination_graph(fen, max_branches=int(stage_cfg.get("combo_max_branches", 5)))
+        if stage_cfg is None or stage_cfg.get("use_combo_graph"):
+            max_b = int(stage_cfg.get("combo_max_branches", 5)) if stage_cfg else 5
+            cg = build_combination_graph(fen, max_branches=max_b)
             # Only hard-filter moves that allow forced mate; material-only swings stay advisory so sound sacrifices are never blocked.
             refuted_moves = {
                 str(n["move"])
