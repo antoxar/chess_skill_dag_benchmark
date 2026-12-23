@@ -108,6 +108,16 @@ With Carbon's 3 surgical fixes (`use_historical_motifs`/`use_middlegame_patterns
 | `meta-llama/llama-3.3-70b-instruct` | Open 70B | `8/40` (`20.0%`, `138.8k` in) | **`14/40` (`35.0%`, `79.3k` in)** | **`+15.0 pp`** | **`-42.9%`** | `0.180` | [`traces/reason_40_llama_70b.json`](traces/reason_40_llama_70b.json) |
 | `google/gemma-3-12b-it` | Open 12B | `7/40` (`17.5%`, `145.5k` in) | **`13/40` (`32.5%`, `84.1k` in)** | **`+15.0 pp`** | **`-42.2%`** | `0.109` | [`traces/reason_40_gemma_12b.json`](traces/reason_40_gemma_12b.json) |
 
+**4-Arm Ablation Across OpenAI & Anthropic (`flat` vs `flat_with_tools` [no graph] vs `flat_with_graph` vs `dag`, `N=40`, `--reasoning`):**
+
+| Model | `flat` (no graph) | `flat_with_tools` (no graph) | `flat_with_graph` | `dag` | `dag` vs `flat_with_graph` | Report |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `openai/gpt-4.1-mini` | `10/40` (`25.0%`, `137.9k` in) | `10/40` (`25.0%`, `137.9k` in) | `19/40` (`47.5%`, `144.5k` in) | **`19/40` (`47.5%`, `74.0k` in)** | Parity (`-48.8%` in) | [`traces/reason_40_gpt41_mini_4arm.json`](traces/reason_40_gpt41_mini_4arm.json) |
+| `anthropic/claude-haiku-4.5` | `13/40` (`32.5%`, `201.4k` in, `7` fail) | `10/40` (`25.0%`, `212.1k` in, `9` fail) | `17/40` (`42.5%`, `205.1k` in, `6` fail) | **`18/40` (`45.0%`, `104.0k` in, `2` fail)** | **`+2.5 pp`** (`-49.3%` in) | [`traces/reason_40_haiku_45_4arm.json`](traces/reason_40_haiku_45_4arm.json) |
+| `openai/gpt-4o-mini` | `12/40` (`30.0%`, `137.9k` in) | `12/40` (`30.0%`, `137.9k` in) | `15/40` (`37.5%`, `144.5k` in) | **`17/40` (`42.5%`, `74.2k` in)** | **`+5.0 pp`** (`-48.6%` in) | [`traces/reason_40_gpt4o_mini_4arm.json`](traces/reason_40_gpt4o_mini_4arm.json) |
+
+*CLI subagent comparison (`16` pos `8W + 8B` slice):* `Gemini Neon (Medium)` `16/16` legal, `9/16` (`56.2%`) exact, **`13/16` (`81.2%`)** within 30 cp (`avg_cp_loss=11.9`; White `6/8` `16.9` cp, Black `7/8` `7.0` cp).
+
 *Additional CLI subagent check (`Gemini Hydrogen (Medium)`, 16-pos `8W + 8B` slice):* `16/16` legal, `9/16` (`56.2%`) exact, **`12/16` (`75.0%`)** within 30 cp (`avg_cp_loss=12.4`; White `5/8` `17.9` cp, Black **`7/8` `7.0` cp**).
 
 *Additional models on the earlier `N=85` (`65W / 20B`, `--no-opening-book`) split:* `google/gemini-2.5-flash-lite` (`19/85 -> 25/85`, `-60.9%` in, [`apple_seq_flash_lite.json`](traces/apple_seq_flash_lite.json)), `deepseek/deepseek-chat` (`24/85 -> 23/85`, `-61.2%` in, `endgame` `8.3% -> 33.3%`, [`apple_seq_deepseek_chat.json`](traces/apple_seq_deepseek_chat.json)), `google/gemma-3-12b-it` (`13/85 -> 16/85`, `-65.2%` in, [`apple_seq_gemma_12b.json`](traces/apple_seq_gemma_12b.json)), `google/gemma-3-4b-it` (`7/85 -> 10/85`, `-48.7%` in, [`apple_seq_gemma_4b.json`](traces/apple_seq_gemma_4b.json)).
