@@ -595,6 +595,13 @@ def run_single_branch(
             confidence = 0.5
         confidence = max(0.0, min(1.0, confidence))
 
+    raw_path = parsed.get("execution_path")
+    execution_path = (
+        [str(x).strip() for x in raw_path if str(x).strip()]
+        if isinstance(raw_path, list)
+        else []
+    )
+
     return BranchResult(
         branch_id=branch_id,
         skill_hash=skill_hash,
@@ -608,6 +615,7 @@ def run_single_branch(
         tokens_in=tokens_in,
         tokens_out=tokens_out,
         latency_ms=round(latency_ms, 3),
+        execution_path=execution_path,
     )
 
 
@@ -1172,6 +1180,12 @@ class DAGRunner:
                                 "combo_max_branches": 5,
                             },
                         )
+                        if use_graph:
+                            tools_ctx += (
+                                '\nBacktracking requirement: include "execution_path": '
+                                '["<section_or_motif_used>", ...] in your JSON output listing the '
+                                'playbook sections and combo motifs you followed.'
+                            )
                         rec, handoff = self.run_flat_step(
                             fen=fen,
                             ply=ply,
@@ -1180,6 +1194,9 @@ class DAGRunner:
                             board_context_override=tools_ctx,
                         )
                         rec["mode"] = mode
+                        if use_graph:
+                            brs = rec.get("branch_results") or []
+                            rec["execution_path"] = list(brs[0].get("execution_path", [])) if brs else []
                 elif mode == "no_skill":
                     rec, handoff = self.run_custom_skill_step(
                         fen=fen,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 SUMMARY_MAX_CHARS = 240
@@ -74,6 +74,7 @@ class BranchResult:
     tokens_in: int
     tokens_out: int
     latency_ms: float
+    execution_path: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -93,6 +94,7 @@ class BranchResult:
             tokens_in=int(data.get("tokens_in", 0)),
             tokens_out=int(data.get("tokens_out", 0)),
             latency_ms=float(data.get("latency_ms", 0.0)),
+            execution_path=[str(x) for x in (data.get("execution_path") or [])],
         )
 
 

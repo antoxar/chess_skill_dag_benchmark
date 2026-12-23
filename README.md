@@ -64,9 +64,9 @@ All 9 models in the primary ablation are evaluated under identical conditions vi
 
 ---
 
-## 9-Model 3-Arm Benchmark (`N=40` per model, `--reasoning`, `--no-opening-book`)
+## 10-Model 3-Arm Benchmark (`N=40` per model, `--reasoning`, `--no-opening-book`)
 
-Every number below comes directly from the committed report files in `traces/reason_40_*_[34]arm.json` (`N=360` paired decisions per arm across 9 models). `SF30` denotes moves within `<= 30 cp` of Stockfish's top line where reported in the trace summary; `fail` denotes `illegal_or_format_failure` when non-zero.
+Every number below comes directly from the committed report files in `traces/reason_40_*_[34]arm.json` (`N=400` paired decisions per arm across 10 models). `SF30` denotes moves within `<= 30 cp` of Stockfish's top line where reported in the trace summary; `fail` denotes `illegal_or_format_failure` when non-zero.
 
 | Model | `flat` (Monolith) | `flat_with_graph` (Monolith + Graph) | `dag` (Routed + Evicted + Graph) | `dag` vs `flat_with_graph` Tokens | Committed Trace |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -79,7 +79,8 @@ Every number below comes directly from the committed report files in `traces/rea
 | `meta-llama/llama-3.3-70b-instruct` | `8/40` (`20.0%`, `138,951` in / `2,641` out) | `15/40` (`37.5%`, `145,585` in / `2,673` out) | **`15/40` (`37.5%`, `SF30=14`, `77,382` in / `5,596` out, `1` fail)** | **`-46.8%` in** (`-44.0%` total) | [`traces/reason_40_llama_70b_3arm.json`](traces/reason_40_llama_70b_3arm.json) |
 | `openai/gpt-4.1-nano` | `9/40` (`22.5%`, `137,895` in / `4,441` out) | `16/40` (`40.0%`, `144,527` in / `4,908` out) | `15/40` (`37.5%`, `74,632` in / `10,846` out) | **`-48.4%` in** (`-42.8%` total) | [`traces/reason_40_gpt41_nano_3arm.json`](traces/reason_40_gpt41_nano_3arm.json) |
 | `google/gemma-3-4b-it` | `2/40` (`5.0%`, `145,627` in / `4,943` out) | `3/40` (`7.5%`, `157,093` in / `5,174` out) | **`8/40` (`20.0%`, `85,367` in / `11,902` out, `1` fail)** | **`-45.7%` in** (`-40.1%` total) | [`traces/reason_40_gemma_4b_3arm.json`](traces/reason_40_gemma_4b_3arm.json) |
-| **9-Model Aggregate (`N=360`/arm)** | **`100/360` (`27.8%`)**, `SF30=97`, `1,336,828` in / `213,584` out (`1,550,412` tot), `8` fail | **`151/360` (`41.9%`)**, `SF30=147`, `1,404,276` in / `208,174` out (`1,612,450` tot), `7` fail | **`159/360` (`44.2%`)**, `SF30=154`, `735,016` in / `450,137` out (`1,185,153` tot), `5` fail | **`-47.7%` in** (`-45.0%` vs `flat`), **`-26.5%` total** | All 9 committed JSON reports above |
+| `nvidia/nemotron-3.5-lightning` | `2/40` (`5.0%`, `371,759` in / `163,489` out, `39` fail) | `4/40` (`10.0%`, `385,975` in / `162,056` out, `37` fail) | **`5/40` (`12.5%`, `339,786` in / `350,828` out, `36` fail)** | **`-12.0%` in** (`2048`-tok reasoning retries) | [`traces/reason_40_nemotron_lightning_3arm.json`](traces/reason_40_nemotron_lightning_3arm.json) |
+| **10-Model Aggregate (`N=400`/arm)** | **`102/400` (`25.5%`)**, `SF30=99`, `1,708,587` in / `377,073` out (`2,085,660` tot), `47` fail | **`155/400` (`38.8%`)**, `SF30=151`, `1,790,251` in / `370,230` out (`2,160,481` tot), `44` fail | **`164/400` (`41.0%`)**, `SF30=159`, `1,074,802` in / `800,965` out (`1,875,767` tot), `41` fail | **`-40.0%` in** (`-47.7%` excl. Nemotron), **`-13.2%` total** | All 10 committed JSON reports above |
 
 ---
 
@@ -92,12 +93,16 @@ To verify stateful multi-ply routing and frame eviction across full game transit
 - **`flat`:** `37/90` (`41.1%` exact, `SF30=64`, `332,611` input tokens)
 - **`dag`:** `40/90` (`44.4%` exact, `SF30=68`, `155,984` input tokens — **`-53.1%` input tokens**)
 
-### Antigravity CLI Subagent Blind Slice (`N=16`, `8W + 8B`)
+### Antigravity CLI Subagents (`N=40`, `seed=42`, Full DAG Context vs `N=16` Bare Baseline)
 
-Evaluated independently through Antigravity CLI subagent invocations (isolated context per position, not OpenRouter HTTP) on a balanced `16`-position (`8` White, `8` Black) blind slice:
+Evaluated independently through Antigravity CLI subagent invocations (not OpenRouter HTTP, no Stockfish/engine access):
 
-- **`Gemini Neon (Medium)`:** `16/16` legal moves, `9/16` (`56.2%`) exact match, `13/16` (`81.2%`) within `<= 30 cp` of Stockfish, `11.9` average centipawn loss.
-- **`Gemini Hydrogen (Medium)`:** `16/16` legal moves, `9/16` (`56.2%`) exact match, `12/16` (`75.0%`) within `<= 30 cp` of Stockfish, `12.4` average centipawn loss.
+- **Full DAG Context (`N=40`, `seed=42` — same puzzle set as the 10-model table above, with `branches`, `dag_stage_context` tactical graph, and `skills/*.SKILL.md`):**
+  - **`Gemini Neon (Medium)`:** `40/40` legal moves, **`38/40` (`95.0%`)** exact match, **`35/40` (`87.5%`)** within `<= 30 cp` of Stockfish.
+  - **`Gemini Hydrogen (Medium)`:** `40/40` legal moves, **`33/40` (`82.5%`)** exact match, **`30/40` (`75.0%`)** within `<= 30 cp` of Stockfish.
+- **Bare No-DAG Baseline (`N=16`, `8W + 8B` raw FENs without DAG routing or tactical graph):**
+  - **`Gemini Neon (Medium)`:** `16/16` legal, `9/16` (`56.2%`) exact, `13/16` (`81.2%`) within `<= 30 cp` (`11.9` avg cp loss).
+  - **`Gemini Hydrogen (Medium)`:** `16/16` legal, `9/16` (`56.2%`) exact, `12/16` (`75.0%`) within `<= 30 cp` (`12.4` avg cp loss).
 
 ### Lost-Game Debugging & Single-Ply Replay
 
