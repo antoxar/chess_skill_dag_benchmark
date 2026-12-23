@@ -392,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.mock and args.models:
         selected = []
         for mid in [x.strip() for x in args.models.split(",") if x.strip()]:
-            grp = "open" if ("qwen" in mid.lower() or "llama" in mid.lower() or "deepseek" in mid.lower()) else "closed"
+            grp = "open" if any(k in mid.lower() for k in ("qwen", "llama", "deepseek", "mistral", "gemma")) else "closed"
             selected.append(ModelSpec(mid, grp, serving_stack="openrouter", quantization="api" if grp == "open" else "fp16", reasoning_effort="none"))
         models = tuple(selected)
     elif not args.mock and (args.open_model or args.closed_model):

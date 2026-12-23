@@ -83,18 +83,18 @@ Key takeaway: on capable models (`3-Flash`), `dag` matches `flat` (`63.3% == 63.
 | `google/gemini-3-flash-preview` (`v4`, escalation+forcing fix) | Closed | `40/90` (`44.4%`, `sf=66`, `332.7k` in) | `39/90` (`43.3%`, **`sf=68`**, `152.4k` in) | **`-54.2%`** | `51.1%` / `35.6%` | [`traces/apple_wb90_3_flash_v4_fixed.json`](traces/apple_wb90_3_flash_v4_fixed.json) |
 | `meta-llama/llama-3.3-70b-instruct` | Open 70B | `13/90` (`14.4%`, `320.5k` in) | **`18/90` (`20.0%`, `130.4k` in)** | **`-59.3%`** | `28.9%` / `11.1%` | [`traces/apple_wb90_llama_70b.json`](traces/apple_wb90_llama_70b.json) |
 | `mistralai/mistral-small-3.2-24b-instruct` | Open 24B | `12/90` (`13.3%`, `334.0k` in) | **`16/90` (`17.8%`, `127.3k` in)** | **`-61.9%`** | `28.9%` / `6.7%` | [`traces/apple_wb90_mistral_24b.json`](traces/apple_wb90_mistral_24b.json) |
-| `qwen/qwen3-32b` | Open 32B | `12/90` (`13.3%`, `309.2k` in) | **`14/90` (`15.6%`, `125.4k` in)** | **`-59.4%`** | `22.2%` / `8.9%` | [`traces/apple_wb90_qwen3_32b.json`](traces/apple_wb90_qwen3_32b.json) |
+| `qwen/qwen3-32b` | Open 32B | `12/90` (`13.3%`, `309.7k` in) | **`14/90` (`15.6%`, `125.4k` in)** | **`-59.5%`** | `22.2%` / `8.9%` | [`traces/apple_wb90_qwen3_32b.json`](traces/apple_wb90_qwen3_32b.json) |
 
 **Per-Phase Breakdown (`flat` -> `dag`, `N=90` Balanced):**
 
 | Model | `opening` (`8`) | `tactical_middlegame` (`53`) | `positional_middlegame` (`22`) | `endgame` (`7`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `google/gemini-3-flash-preview` | `50.0% ->` **`62.5%`** | `52.8% -> 52.8%` | `22.7% -> 22.7%` | `28.6% -> 28.6%` |
+| `google/gemini-3-flash-preview` (`v5`) | `75.0% -> 37.5%` | `49.1% ->` **`58.5%`** | `13.6% ->` **`18.2%`** | `28.6% -> 28.6%` |
 | `meta-llama/llama-3.3-70b-instruct` | `37.5% -> 37.5%` | `11.3% ->` **`18.9%`** | `13.6% ->` **`18.2%`** | `14.3% -> 14.3%` |
 | `mistralai/mistral-small-3.2-24b-instruct` | `12.5% ->` **`25.0%`** | `17.0% ->` **`18.9%`** | `4.5% ->` **`13.6%`** | `14.3% -> 14.3%` |
 | `qwen/qwen3-32b` | `25.0% -> 12.5%` | `15.1% ->` **`20.8%`** | `4.5% -> 4.5%` | `14.3% -> 14.3%` |
 
-*Separate White vs Black single-move puzzles (`lichess_100_puzzles.json`, `3-Flash`, `v3` DAG graph+motifs, `1024` max_tok):* White `N=19`: `flat` `8/19` (`42.1%`, `sf=8`) vs `dag` **`9/19` (`47.4%`, `sf=9`, `-55.5%` in, [`exp_puzzles_white_v3.json`](traces/exp_puzzles_white_v3.json))**. Black `N=21`: `flat` `17/21` (`81.0%`) vs `dag` `15/21` (`71.4%`, `avg_cp_loss` `171.6`, `-57.4%` in, [`exp_puzzles_black_v3.json`](traces/exp_puzzles_black_v3.json)).
+*Separate White vs Black single-move puzzles (`lichess_100_puzzles.json`, `3-Flash`, `v3` DAG graph+motifs, `1024` max_tok):* White `N=19`: `flat` `8/19` (`42.1%`, `sf=8`) vs `dag` **`9/19` (`47.4%`, `sf=9`, `-55.5%` in, [`exp_puzzles_white_v3.json`](traces/exp_puzzles_white_v3.json))**. Black `N=21`: `flat` `17/21` (`81.0%`) vs `dag` `15/21` (`71.4%`, `avg_cp_loss` `175.9` overall / `171.6` tactical, `-54.6%` in, [`exp_puzzles_black_v3.json`](traces/exp_puzzles_black_v3.json)).
 
 *`flat` vs `flat_with_graph` vs `dag + --escalation-reasoning` (`lichess_100_puzzles.json`, `N=40`, `3-Flash`, Stockfish, [`exp_flat_graph_vs_dag_reasoning.json`](traces/exp_flat_graph_vs_dag_reasoning.json)):* `flat` (prose, no graph) `25/40` (`62.5%`, `sf=23`, `145.1k` in) vs `flat_with_graph` `27/40` (`67.5%`, `sf=25`, `150.6k` in) vs **`dag + escalation-reasoning`** **`27/40` (`67.5%`, `sf=25`, `65.9k` in, `-56.3%` vs `flat_with_graph`, `5` DAG-only wins vs `3` flat-only)**.
 
@@ -104,11 +104,13 @@ With Carbon's 3 surgical fixes (`use_historical_motifs`/`use_middlegame_patterns
 
 | Model | Class | `flat` (`--reasoning`) | `dag` (`--reasoning`) | Accuracy Delta | Input Token Delta | McNemar `p` | Report |
 | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| `google/gemini-3-flash-preview` | Closed | `29/40` (`72.5%`, `153.0k` in) | **`30/40` (`75.0%`, `88.7k` in)** | **`+2.5 pp`** | **`-42.0%`** | `1.000` | [`traces/reason_40_3_flash.json`](traces/reason_40_3_flash.json) |
-| `deepseek/deepseek-chat` | Open | `11/40` (`27.5%`, `139.0k` in) | **`20/40` (`50.0%`, `75.4k` in)** | **`+22.5 pp`** | **`-45.8%`** | **`0.004`** | [`traces/reason_40_deepseek_chat.json`](traces/reason_40_deepseek_chat.json) |
-| `google/gemini-2.5-flash-lite` | Closed | `10/40` (`25.0%`, `145.2k` in) | **`17/40` (`42.5%`, `85.0k` in)** | **`+17.5 pp`** | **`-41.4%`** | `0.092` | [`traces/reason_40_flash_lite.json`](traces/reason_40_flash_lite.json) |
+| `google/gemini-3-flash-preview` | Closed | `29/40` (`72.5%`, `153.0k` in / `82.3k` out) | **`30/40` (`75.0%`, `88.7k` in / `191.8k` out)** | **`+2.5 pp`** | **`-42.0%`** (`+19.2%` total) | `1.000` | [`traces/reason_40_3_flash.json`](traces/reason_40_3_flash.json) |
+| `deepseek/deepseek-chat` | Open | `11/40` (`27.5%`, `139.0k` in / `4.3k` out) | **`20/40` (`50.0%`, `75.4k` in / `9.7k` out)** | **`+22.5 pp`** | **`-45.8%`** (`-40.6%` total) | **`0.004`** | [`traces/reason_40_deepseek_chat.json`](traces/reason_40_deepseek_chat.json) |
+| `google/gemini-2.5-flash-lite` | Closed | `10/40` (`25.0%`, `145.2k` in / `37.5k` out) | **`17/40` (`42.5%`, `85.0k` in / `90.0k` out)** | **`+17.5 pp`** | **`-41.4%`** (`-4.2%` total) | `0.092` | [`traces/reason_40_flash_lite.json`](traces/reason_40_flash_lite.json) |
 | `meta-llama/llama-3.3-70b-instruct` | Open 70B | `8/40` (`20.0%`, `138.8k` in) | **`14/40` (`35.0%`, `79.3k` in)** | **`+15.0 pp`** | **`-42.9%`** | `0.180` | [`traces/reason_40_llama_70b.json`](traces/reason_40_llama_70b.json) |
 | `google/gemma-3-12b-it` | Open 12B | `7/40` (`17.5%`, `145.5k` in) | **`13/40` (`32.5%`, `84.1k` in)** | **`+15.0 pp`** | **`-42.2%`** | `0.109` | [`traces/reason_40_gemma_12b.json`](traces/reason_40_gemma_12b.json) |
+
+*Note on `--reasoning` output-token cost:* When `--reasoning` is enabled on all branches, `dag` fans out 2–3 reasoning calls per ply and uses `+73%` to `+140%` more output/reasoning tokens (`191.8k` vs `82.3k` on `3-Flash`, `+19.2%` total tokens), which increases API dollar cost on verbose reasoning models unless selective `--escalation-reasoning` is used.
 
 **4-Arm Ablation Across OpenAI & Anthropic (`flat` vs `flat_with_tools` [no graph] vs `flat_with_graph` vs `dag`, `N=40`, `--reasoning`):**
 

@@ -99,7 +99,7 @@ def fit_elo_with_ci(
     n_games = len(games)
     for _ in range(bootstrap_n):
         boot = [games[rng.randrange(n_games)] for _ in range(n_games)]
-        est = _fit_mle(players, boot, anchors, iters=200, lr=40.0)
+        est = _fit_mle(players, boot, anchors, iters=400, lr=40.0)
         for p in players:
             samples[p].append(est[p])
 

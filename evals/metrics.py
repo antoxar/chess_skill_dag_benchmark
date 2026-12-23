@@ -240,10 +240,12 @@ def classify_failure_types(
         pid = str(rec.get("position_id", ""))
         gt = str(gt_by_id.get(pid, "")).strip().lower()
         mv = str(rec.get("selected_move", "")).strip().lower()
-        if rec.get("fallback_used") or not rec.get("legal_on_first_try", True):
+        if rec.get("fallback_used"):
             counts["illegal_or_format_failure"] += 1
         elif gt and mv == gt:
             counts["correct"] += 1
+        elif not rec.get("legal_on_first_try", True):
+            counts["illegal_or_format_failure"] += 1
         else:
             loss = (cp_losses or {}).get(pid)
             if loss is not None and loss <= blunder_cp_threshold:

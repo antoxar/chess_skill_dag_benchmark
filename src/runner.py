@@ -177,6 +177,8 @@ class LLMClientProtocol(Protocol):
         fen: str,
         compact_handoffs: list[dict[str, Any]],
         model: str | None = None,
+        ply: int = 20,
+        stage_cfg: dict[str, Any] | None = None,
     ) -> dict[str, Any]: ...
 
 
@@ -339,8 +341,10 @@ class MockLLMClient:
         fen: str,
         compact_handoffs: list[dict[str, Any]],
         model: str | None = None,
+        ply: int = 20,
+        stage_cfg: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        del model
+        del model, ply, stage_cfg
         start = time.perf_counter()
         self.call_count += 1
         board = chess.Board(fen)
@@ -448,9 +452,25 @@ class OpenAICompatibleClient:
         fen: str,
         compact_handoffs: list[dict[str, Any]],
         model: str | None = None,
+        ply: int = 20,
+        stage_cfg: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         board = chess.Board(fen)
         legal_moves = sorted(m.uci() for m in board.legal_moves)
+        cfg = stage_cfg if stage_cfg is not None else {
+            "include_forcing": True,
+            "use_combo_graph": True,
+            "use_historical_motifs": True,
+            "use_middlegame_patterns": True,
+            "use_endgame_patterns": True,
+            "combo_max_branches": 5,
+        }
+        esc_ctx = format_stage_context(
+            fen,
+            classify_game_phase(extract_features(fen, ply=ply), ply=ply),
+            "tactics_forcing",
+            cfg,
+        )
         messages = [
             {
                 "role": "system",
@@ -464,7 +484,7 @@ class OpenAICompatibleClient:
                 "role": "user",
                 "content": (
                     f"FEN: {fen}\n"
-                    f"{format_stage_context(fen, classify_game_phase(extract_features(fen), ply=20), 'tactics_forcing', {'include_forcing': True, 'use_combo_graph': True, 'use_historical_motifs': True, 'use_middlegame_patterns': True, 'use_endgame_patterns': True, 'combo_max_branches': 5})}\n"
+                    f"{esc_ctx}\n"
                     f"legal_moves: {' '.join(legal_moves)}\n"
                     f"compact_handoffs: {json.dumps(compact_handoffs, ensure_ascii=False)}"
                 ),
@@ -773,7 +793,7 @@ class DAGRunner:
                 branch_results = [fut.result() for fut in futures]
 
         esc_fn = (
-            (lambda f, ch: self.client.escalate(f, ch, model=self.config.escalation_model))
+            (lambda f, ch: self.client.escalate(f, ch, model=self.config.escalation_model, ply=ply, stage_cfg=stage_cfg))
             if escalation_enabled
             else None
         )
