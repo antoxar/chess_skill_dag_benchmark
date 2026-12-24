@@ -1,26 +1,34 @@
 # chess-skill-dag-benchmark
 
-Most agentic skill setups fail for a simple reason: we dump every rule we can think of into one giant prompt and hope the model sorts out what matters on the current step. On chess, that means forcing a model to read endgame king-opposition checklists while it is still on move 10, or opening-development rules in a rook endgame.
+Controlled benchmark comparing three ways to run LLM skills on chess:
+- **`flat`:** All 11 domain skills in one monolithic prompt.
+- **`flat_with_graph`:** The same monolith plus deterministic tactical search (`build_combination_graph`).
+- **`dag`:** Deterministic routing (`0` LLM tokens) that prunes `8–9` irrelevant skills per step, runs `2–3` isolated micro-skills (`<= 50` lines each), and resolves moves via a deterministic arbiter.
 
-This repo tests a cleaner alternative: **let Python handle state and routing (`0` LLM tokens), isolate 2–3 short skills (`<= 50` lines each), verify every node, and resolve disagreements through a deterministic arbiter.**
+Evaluated across **9 models on OpenRouter** (`N=40` puzzles/model, `seed=42`, `--no-opening-book`, `--reasoning`, `max_tokens=4096`, Stockfish `<= 30 cp` check) plus a **90-ply sequential game test**.
 
-> Setup & CLI commands live in [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
+> Setup, CLI commands, and trace replay: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
 ---
 
-## How a Move Is Made (Start Context -> End Output)
+## Architecture (Start Context -> Isolated Branches -> End Output)
 
 ```mermaid
-flowchart LR
-    IN["Start Context: FEN + prev handoff (<=240 chars)"] --> OB{"Opening book? (0 tok)"}
-    OB -->|"Hit"| BK["Book move (0 LLM calls)"]
-    OB -->|"Miss"| FE["Python Prep (0 tok): features + tactical graph + router (prunes 8–9 of 11 skills)"]
-    FE --> SK["Isolated Branches: 2–3 calls x 1 micro-skill (<=50 lines) + leak check"]
-    SK --> ARB["Arbiter (0 tok): filter refuted moves, consensus or escalation"]
-    ARB --> OUT["End Output: UCI move + sanitized handoff (<=240 chars) + JSONL trace"]
+flowchart TD
+    IN["Start State: FEN + prev handoff (<=240 chars, no chat history)"]
+    IN --> PY["Deterministic Python Prep (0 LLM tokens):<br/>features.py + tactical graph + router.py"]
+
+    PY -->|"Pruned (8-9 of 11 skills)"| PRUNED["Excluded from prompt (0 tokens, 0 distraction)"]
+    PY -->|"Active branch 1"| B1["LLM Call 1 (Isolated Frame):<br/>Skill A (<=50 lines) + Board/Tactics + Handoff"]
+    PY -->|"Active branch 2"| B2["LLM Call 2 (Isolated Frame):<br/>Skill B (<=50 lines) + Board/Tactics + Handoff"]
+
+    B1 -->|"move_1, plan, conf"| ARB["Deterministic Arbiter (0 LLM tokens):<br/>filter refuted moves -> consensus or single-pass escalation"]
+    B2 -->|"move_2, plan, conf"| ARB
+
+    ARB --> OUT["End Output:<br/>UCI move + sanitized handoff (<=240 chars) + JSONL trace"]
 ```
 
-At the start of a ply, the system only holds the board `FEN` and a `<= 240`-character handoff from the previous move—never a growing chat log. Python extracts board features and tactical motifs, prunes the `8–9` irrelevant skills, and sends each active branch a focused `<= 50`-line checklist. At the end, the arbiter filters refuted moves, picks the winner, and writes an immutable JSONL trace plus a fresh `<= 240`-char handoff for the next move.
+Each ply starts statelessly from the board `FEN` and a `<= 240`-character handoff—never an accumulating conversation log. Python extracts board features and tactical lines, drops the `8–9` irrelevant skills before any token is spent, and dispatches each active branch in an isolated context frame. The arbiter strips refuted moves, picks the winning move, and writes an immutable JSONL trace alongside a fresh `<= 240`-char handoff for the next ply.
 
 ---
 
@@ -95,15 +103,28 @@ Splitting a prompt only helps if you can trust each piece and change one skill w
 
 ---
 
-## Summary & Recommendations
+## Why This Method Works in Practice
 
-**Bottom line:** Across 8 standard models (`N=320`/arm), `dag` delivers the highest accuracy (**`48.8%`** vs `44.4%` `flat_with_graph` vs `27.5%` `flat`) while cutting **`-49.3%` input tokens** and **`-34.3%` total tokens**. Even including `nemotron-3.5-lightning` (`N=360`/arm), `dag` leads at **`47.2%`** (`-35.2%` input, `-6.8%` total).
+Across the 8 standard models (`N=320`/arm), `dag` achieves the highest accuracy (**`48.8%`** vs `44.4%` `flat_with_graph` vs `27.5%` `flat`) at **`-49.3%` fewer input tokens** and **`-34.3%` fewer total tokens** (and **`47.2%`**, `-35.2%` input, `-6.8%` total across all 9 models including `nemotron-3.5-lightning`).
 
-**What to do in practice:**
-1. **Compute options cheap, reason once on conflict:** Do not enable `--reasoning` on every parallel branch—run fast non-thinking models (`openai/gpt-4.1-mini`, `deepseek/deepseek-chat`, or `meta-llama/llama-3.3-70b-instruct`) on branches and trigger reasoning **once** only when the arbiter flags a conflict (`--escalation-reasoning`).
-2. **Short-circuit deterministic wins:** Skip LLM calls completely whenever Python tactical search (`build_combination_graph`) already found a forced win (`14/40` puzzles here, just like `opening_book`), reserving model calls for the remaining `26/40` positions where `dag` adds `+4.4 pp` over `flat_with_graph` at `-49.3%` input tokens.
-3. **Mandatory for small or schema-strict models:** When deploying smaller models (`gemma-3-4b-it`: `10.0% -> 42.5%`) or models prone to JSON drift (`claude-haiku-4.5`: `0` format failures in `dag`), isolate one micro-skill per call instead of stuffing a monolith.
-4. **Next benchmark:** Run a calibrated Stockfish `UCI_LimitStrength` Elo gauntlet ([`evals/elo_ratings.py`](evals/elo_ratings.py)) with reasoning-enabled escalation to measure Elo gains alongside puzzle accuracy.
+The same mechanics transfer directly to any multi-step agentic workflow:
+
+1. **Models degrade when drowning in irrelevant instructions:** Frontier models can mostly ignore unused sections of a large system prompt; smaller and cheaper models cannot. Isolating one `<= 50`-line micro-skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat`** (`10.0% -> 42.5%`) and eliminates JSON format drift on `claude-haiku-4.5` (`0` failures).
+2. **Deterministic code beats prose for state, routing, and verification:** State classification, tactical search (`build_combination_graph` finds `14/40` forced wins before any LLM call), and move refutation filtering cost `0` LLM tokens and never hallucinate. Prompts should only handle judgment calls that code cannot compute.
+3. **Bounded handoffs prevent context rot:** Passing a `<= 240`-char sanitized summary between steps instead of an ever-growing chat history keeps input size flat across 90+ plies and guarantees pruned instructions never leak across phases.
+4. **Reason once on conflict, not on every branch:** Enabling `--reasoning` on every parallel branch multiplies thinking tokens (`+3.0%` total on `flash-lite`, `+44.4%` on `nemotron`). Running fast non-thinking models (`gpt-4.1-mini`, `deepseek-chat`, `llama-3.3-70b-instruct`) on branches and triggering reasoning **once** at the arbiter on disagreement (`--escalation-reasoning`) keeps latency and cost down while preserving accuracy on hard cases.
+
+### Why Use a Wrapper Like This
+
+Prompt engineering in a monolith fails silently: editing one paragraph can break an unrelated phase, and you have no way to isolate which instruction caused a regression. Wrapping your skills in a typed DAG turns prompt iteration into standard software engineering:
+- Every node has a unit-tested contract (`19/19` nodes, `7/7` edges).
+- Every skill file is `sha256`-pinned in immutable JSONL traces.
+- Any failing step can be replayed offline in isolation (`src/replay.py`) and backtested on `N >= 30` cases before merging.
+
+### Build the Same Setup for Your Own Domain
+
+To split your own oversized `SKILL.md` or system prompt into a verified micro-skill DAG with node contracts and replay evals, use the companion skill:
+- **[`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder)** — reusable skill and evaluation template (`evals/node_eval_template.py`) for designing, gating, and testing DAG-routed skill graphs.
 
 ## License
 
