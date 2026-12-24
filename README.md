@@ -68,7 +68,19 @@ flowchart TD
 | **8-Model Total** (excl. Nemotron, `N=320`/arm) | `88/320` (`27.5%`, `SF30=85`) | `142/320` (`44.4%`, `SF30=132`) | **`156/320` (`48.8%`, `SF30=143`)** | **`-49.3%` in** (`-34.3%` tot) | First 8 committed traces |
 | **9-Model Total** (all `HEAD` runs, `N=360`/arm) | `93/360` (`25.8%`, `SF30=89`) | `156/360` (`43.3%`, `SF30=145`) | **`170/360` (`47.2%`, `SF30=157`)** | **`-35.2%` in** (`-6.8%` tot) | All 9 committed traces |
 
-On a **90-ply sequential benchmark** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning), `dag` scores `40/90` (`44.4%`, `SF30=68`) vs `flat` `37/90` (`41.1%`, `SF30=64`) using **`-53.1%` fewer input tokens** ([trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
+On a **90-ply sequential game test** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning), `dag` scores `40/90` (`44.4%`, `SF30=68`) vs `flat` `37/90` (`41.1%`, `SF30=64`) using **`-53.1%` fewer input tokens** (`-48.3%` total tokens, winning `8` vs `5` on disagreements; [trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
+
+<details>
+<summary>Concrete Match & Puzzle Examples (`dag` vs `flat`)</summary>
+
+- **Sequential match — `past_dag_vs_ab3_18_46_ply27` (`google/gemini-3-flash-preview`, tactical middlegame):** `flat` picks `e6d5`; `dag` routes to `tactics_forcing` and finds the ground-truth `e6d7` via `consensus`.
+- **Sequential match — `past_dag_vs_ab3_18_46_ply35` (`google/gemini-3-flash-preview`, tactical middlegame):** `flat` picks `c5b7`; `dag` branches disagree, and single-pass `escalation` resolves `c5a4` (`gt`).
+- **Endgame puzzle — `lichess_009wR` (`openai/gpt-4.1-mini`):** `flat` plays `f2h2`; `dag` routes to `endgame_conversion` and plays `f2f1` (`gt`, `consensus`).
+- **Middlegame puzzle — `lichess_00Bul` (`openai/gpt-4.1-mini`):** `flat` plays `e5f7`; `dag` routes to `middlegame_attack` and finds `e5c6` (`gt`, `consensus`).
+
+</details>
+
+> **Elo & Open Re-runs:** Full-game Stockfish `UCI_Elo` matches ([`evals/elo_ratings.py`](evals/elo_ratings.py)) were previously run on an older tree and need a fresh re-run on `HEAD` to calibrate Elo against Stockfish (including stronger models like `google/gemini-3-flash-preview`). `nvidia/nemotron-3.5-lightning` also needs a re-run with a higher token budget or non-thinking mode (`25/40` truncated under `4096` tokens).
 
 <details>
 <summary>Model Error Profiles (`dag` arm, `N=40`: Format Fails, Blunders, Endgame vs Middlegame)</summary>
