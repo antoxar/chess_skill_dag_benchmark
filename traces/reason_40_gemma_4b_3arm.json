@@ -15,44 +15,44 @@
       "group": "open",
       "serving_stack": "openrouter",
       "quantization": "api",
-      "reasoning_effort": "none",
+      "reasoning_effort": "enabled",
       "arms": {
         "flat": {
-          "accuracy": 0.05,
-          "correct": 2,
+          "accuracy": 0.1,
+          "correct": 4,
           "total": 40,
           "wilson_95_ci": [
-            0.0138,
-            0.165
+            0.0396,
+            0.2305
           ],
-          "sf_within_margin_correct": 2,
-          "total_tokens_in": 145627,
-          "total_tokens_out": 4943,
-          "total_tokens_all": 150570,
-          "avg_tokens_all_per_decision": 3764.25,
-          "fallback_rate": 0.0,
+          "sf_within_margin_correct": 4,
+          "total_tokens_in": 170166,
+          "total_tokens_out": 3993,
+          "total_tokens_all": 174159,
+          "avg_tokens_all_per_decision": 4353.98,
+          "fallback_rate": 0.05,
           "failure_breakdown": {
-            "correct": 2,
-            "illegal_or_format_failure": 0,
-            "legal_blunder": 38,
+            "correct": 4,
+            "illegal_or_format_failure": 6,
+            "legal_blunder": 30,
             "wrong_but_reasonable": 0
           },
           "by_game_type": {
             "endgame": {
-              "total": 7,
-              "correct": 1,
-              "accuracy": 0.1429,
-              "sf_within_margin_correct": 1,
-              "avg_cp_loss": 864.7,
-              "avg_tokens_in": 3539.3
+              "total": 14,
+              "correct": 3,
+              "accuracy": 0.2143,
+              "sf_within_margin_correct": 3,
+              "avg_cp_loss": 1283.8,
+              "avg_tokens_in": 3553.6
             },
             "tactical_middlegame": {
-              "total": 33,
+              "total": 26,
               "correct": 1,
-              "accuracy": 0.0303,
+              "accuracy": 0.0385,
               "sf_within_margin_correct": 1,
-              "avg_cp_loss": 2740.8,
-              "avg_tokens_in": 3662.2
+              "avg_cp_loss": 2052.6,
+              "avg_tokens_in": 4631.3
             }
           },
           "context_factor": {
@@ -60,57 +60,57 @@
             "handoff_used_count": 0,
             "by_color": {
               "white": {
-                "total": 19,
+                "total": 20,
                 "correct": 2,
-                "accuracy": 0.1053
+                "accuracy": 0.1
               },
               "black": {
-                "total": 21,
-                "correct": 0,
-                "accuracy": 0.0
+                "total": 20,
+                "correct": 2,
+                "accuracy": 0.1
               }
             },
-            "avg_tokens_in_first_half": 3639.4,
-            "avg_tokens_in_second_half": 3641.9,
-            "peak_tokens_in_branch": 3746
+            "avg_tokens_in_first_half": 4036.2,
+            "avg_tokens_in_second_half": 4472.1,
+            "peak_tokens_in_branch": 7855
           }
         },
         "flat_with_graph": {
-          "accuracy": 0.075,
-          "correct": 3,
+          "accuracy": 0.175,
+          "correct": 7,
           "total": 40,
           "wilson_95_ci": [
-            0.0258,
-            0.1986
+            0.0875,
+            0.3195
           ],
-          "sf_within_margin_correct": 3,
-          "total_tokens_in": 157093,
-          "total_tokens_out": 5174,
-          "total_tokens_all": 162267,
-          "avg_tokens_all_per_decision": 4056.68,
-          "fallback_rate": 0.0,
+          "sf_within_margin_correct": 6,
+          "total_tokens_in": 166886,
+          "total_tokens_out": 5152,
+          "total_tokens_all": 172038,
+          "avg_tokens_all_per_decision": 4300.95,
+          "fallback_rate": 0.05,
           "failure_breakdown": {
-            "correct": 3,
-            "illegal_or_format_failure": 0,
-            "legal_blunder": 37,
-            "wrong_but_reasonable": 0
+            "correct": 7,
+            "illegal_or_format_failure": 3,
+            "legal_blunder": 29,
+            "wrong_but_reasonable": 1
           },
           "by_game_type": {
             "endgame": {
-              "total": 7,
-              "correct": 1,
-              "accuracy": 0.1429,
-              "sf_within_margin_correct": 1,
-              "avg_cp_loss": 788.7,
-              "avg_tokens_in": 3672.6
+              "total": 14,
+              "correct": 3,
+              "accuracy": 0.2143,
+              "sf_within_margin_correct": 3,
+              "avg_cp_loss": 1319.6,
+              "avg_tokens_in": 4001.3
             },
             "tactical_middlegame": {
-              "total": 33,
-              "correct": 2,
-              "accuracy": 0.0606,
-              "sf_within_margin_correct": 2,
-              "avg_cp_loss": 2992.0,
-              "avg_tokens_in": 3981.4
+              "total": 26,
+              "correct": 4,
+              "accuracy": 0.1538,
+              "sf_within_margin_correct": 3,
+              "avg_cp_loss": 1991.6,
+              "avg_tokens_in": 4264.2
             }
           },
           "context_factor": {
@@ -118,57 +118,57 @@
             "handoff_used_count": 0,
             "by_color": {
               "white": {
-                "total": 19,
-                "correct": 2,
-                "accuracy": 0.1053
+                "total": 20,
+                "correct": 4,
+                "accuracy": 0.2
               },
               "black": {
-                "total": 21,
-                "correct": 1,
-                "accuracy": 0.0476
+                "total": 20,
+                "correct": 3,
+                "accuracy": 0.15
               }
             },
-            "avg_tokens_in_first_half": 3824.8,
-            "avg_tokens_in_second_half": 4029.8,
-            "peak_tokens_in_branch": 8179
+            "avg_tokens_in_first_half": 4246.8,
+            "avg_tokens_in_second_half": 4097.6,
+            "peak_tokens_in_branch": 8282
           }
         },
         "dag": {
-          "accuracy": 0.2,
-          "correct": 8,
+          "accuracy": 0.425,
+          "correct": 17,
           "total": 40,
           "wilson_95_ci": [
-            0.105,
-            0.3476
+            0.2851,
+            0.578
           ],
-          "sf_within_margin_correct": 8,
-          "total_tokens_in": 85367,
-          "total_tokens_out": 11902,
-          "total_tokens_all": 97269,
-          "avg_tokens_all_per_decision": 2431.72,
-          "fallback_rate": 0.0,
+          "sf_within_margin_correct": 15,
+          "total_tokens_in": 93255,
+          "total_tokens_out": 6908,
+          "total_tokens_all": 100163,
+          "avg_tokens_all_per_decision": 2504.07,
+          "fallback_rate": 0.025,
           "failure_breakdown": {
-            "correct": 8,
-            "illegal_or_format_failure": 1,
-            "legal_blunder": 31,
-            "wrong_but_reasonable": 0
+            "correct": 17,
+            "illegal_or_format_failure": 3,
+            "legal_blunder": 19,
+            "wrong_but_reasonable": 1
           },
           "by_game_type": {
             "endgame": {
-              "total": 7,
-              "correct": 1,
-              "accuracy": 0.1429,
-              "sf_within_margin_correct": 1,
-              "avg_cp_loss": 786.3,
-              "avg_tokens_in": 1585.4
+              "total": 14,
+              "correct": 6,
+              "accuracy": 0.4286,
+              "sf_within_margin_correct": 6,
+              "avg_cp_loss": 467.1,
+              "avg_tokens_in": 1737.8
             },
             "tactical_middlegame": {
-              "total": 33,
-              "correct": 7,
-              "accuracy": 0.2121,
-              "sf_within_margin_correct": 7,
-              "avg_cp_loss": 2584.6,
-              "avg_tokens_in": 2250.6
+              "total": 26,
+              "correct": 11,
+              "accuracy": 0.4231,
+              "sf_within_margin_correct": 9,
+              "avg_cp_loss": 1102.8,
+              "avg_tokens_in": 2651.0
             }
           },
           "context_factor": {
@@ -176,44 +176,71 @@
             "handoff_used_count": 0,
             "by_color": {
               "white": {
-                "total": 19,
-                "correct": 5,
-                "accuracy": 0.2632
+                "total": 20,
+                "correct": 9,
+                "accuracy": 0.45
               },
               "black": {
-                "total": 21,
-                "correct": 3,
-                "accuracy": 0.1429
+                "total": 20,
+                "correct": 8,
+                "accuracy": 0.4
               }
             },
-            "avg_tokens_in_first_half": 2172.3,
-            "avg_tokens_in_second_half": 2096.0,
-            "peak_tokens_in_branch": 2288
+            "avg_tokens_in_first_half": 2433.9,
+            "avg_tokens_in_second_half": 2228.8,
+            "peak_tokens_in_branch": 2552
           }
         }
       },
       "overall_by_game_type": {
         "endgame": {
-          "total": 21,
-          "correct": 3,
-          "accuracy": 0.1429
+          "total": 42,
+          "correct": 12,
+          "accuracy": 0.2857
         },
         "tactical_middlegame": {
-          "total": 99,
-          "correct": 10,
-          "accuracy": 0.101
+          "total": 78,
+          "correct": 16,
+          "accuracy": 0.2051
         }
       },
       "paired_mcnemar_flat_vs_dag": {
         "n_paired": 40,
-        "both_correct": 2,
+        "both_correct": 3,
+        "a_only_correct": 1,
+        "b_only_correct": 14,
+        "both_wrong": 22,
+        "p_value": 0.000977
+      },
+      "paired_mcnemar_flat_with_graph_vs_dag": {
+        "n_paired": 40,
+        "both_correct": 7,
         "a_only_correct": 0,
-        "b_only_correct": 6,
-        "both_wrong": 32,
-        "p_value": 0.03125
+        "b_only_correct": 10,
+        "both_wrong": 23,
+        "p_value": 0.001953
       },
       "paired_mcnemar_flat_vs_dag_no_tools": null,
       "disagreements_flat_vs_dag": [
+        {
+          "id": "lichess_005gP",
+          "ply": 83,
+          "color": "black",
+          "game_type": "endgame",
+          "fen": "8/8/3p4/2kP2P1/1p6/2pK4/P7/8 b - - 0 42",
+          "gt": "c5d5",
+          "flat_move": "b4b3",
+          "dag_move": "c5b5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "endgame_conversion",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "endgame_conversion",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
         {
           "id": "lichess_000h0",
           "ply": 43,
@@ -222,11 +249,11 @@
           "fen": "5rk1/p5p1/3bRr1p/1Pp4q/3p4/1P1Q1N2/P4PPP/4R1K1 b - - 0 22",
           "gt": "f6f3",
           "flat_move": "d6b8",
-          "dag_move": "h5f3",
+          "dag_move": "d6e5",
           "flat_correct": false,
           "dag_correct": false,
           "dag_winner_branch": "tactics_forcing",
-          "dag_arbiter_reason": "consensus",
+          "dag_arbiter_reason": "escalation",
           "dag_active_branches": [
             "middlegame_attack",
             "tactics_forcing"
@@ -234,35 +261,35 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_004M1",
-          "ply": 80,
-          "color": "white",
-          "game_type": "tactical_middlegame",
-          "fen": "8/pp3kp1/6p1/2p3P1/3n1NKP/6B1/PPqr2B1/4R3 w - - 6 41",
-          "gt": "g2e4",
-          "flat_move": "e1e4",
-          "dag_move": "e1e7",
+          "id": "lichess_009wR",
+          "ply": 81,
+          "color": "black",
+          "game_type": "endgame",
+          "fen": "1R2R3/p7/1p1k3p/1Pb5/P5p1/6P1/5r1P/7K b - - 7 41",
+          "gt": "f2f1",
+          "flat_move": "a7a5",
+          "dag_move": "f2f1",
           "flat_correct": false,
-          "dag_correct": false,
-          "dag_winner_branch": "tactics_forcing",
+          "dag_correct": true,
+          "dag_winner_branch": "endgame_conversion",
           "dag_arbiter_reason": "consensus",
           "dag_active_branches": [
-            "single_queen_asymmetry",
+            "endgame_conversion",
             "tactics_forcing"
           ],
           "handoff_used": false
         },
         {
-          "id": "lichess_000mr",
-          "ply": 81,
-          "color": "black",
+          "id": "lichess_00Bul",
+          "ply": 16,
+          "color": "white",
           "game_type": "tactical_middlegame",
-          "fen": "5r1k/5rp1/p7/1b2B2p/1P1P1Pq1/2R3Q1/P3p1P1/2R3K1 b - - 1 41",
-          "gt": "f7f4",
-          "flat_move": "b5a4",
-          "dag_move": "e2e1q",
+          "fen": "rnbqk2r/pp3ppp/5n2/4N3/2p5/2P5/P1PPQPPP/R1B1K2R w KQkq - 0 9",
+          "gt": "e5c6",
+          "flat_move": "e2c4",
+          "dag_move": "e5c6",
           "flat_correct": false,
-          "dag_correct": false,
+          "dag_correct": true,
           "dag_winner_branch": "tactics_forcing",
           "dag_arbiter_reason": "priority_rule",
           "dag_active_branches": [
@@ -273,17 +300,74 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_00J5q",
-          "ply": 64,
+          "id": "lichess_0017R",
+          "ply": 24,
           "color": "white",
           "game_type": "tactical_middlegame",
-          "fen": "8/5Qpk/4p3/1p6/8/pq1bB2P/5PP1/6K1 w - - 0 33",
-          "gt": "e3d4",
-          "flat_move": "e3a7",
-          "dag_move": "e3b6",
+          "fen": "r2qk2r/pp2ppbp/1n1p2p1/3P4/2n5/2NBBP1P/PP3P2/R2QK2R w KQkq - 0 13",
+          "gt": "d3c4",
+          "flat_move": "a2a3",
+          "dag_move": "d1a4",
           "flat_correct": false,
           "dag_correct": false,
-          "dag_winner_branch": "middlegame_attack",
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_002Ds",
+          "ply": 90,
+          "color": "white",
+          "game_type": "endgame",
+          "fen": "8/2p5/pp1p4/P2Pk2p/1PP1p2P/2n1K2P/3N4/8 w - - 0 46",
+          "gt": "b4b5",
+          "flat_move": "d2f3",
+          "dag_move": "d2e4",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "endgame_conversion",
+          "dag_arbiter_reason": "escalation",
+          "dag_active_branches": [
+            "endgame_conversion",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_0008Q",
+          "ply": 127,
+          "color": "black",
+          "game_type": "endgame",
+          "fen": "8/5R2/1p2P3/p4r2/P6p/1P3Pk1/4K3/8 b - - 2 64",
+          "gt": "f5e5",
+          "flat_move": "b6b5",
+          "dag_move": "f5b5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "endgame_conversion",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_00IUT",
+          "ply": 37,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "1r2r1k1/ppp1q1pp/4b3/4P3/1Q1R1P2/8/P5PP/R1B3K1 b - - 0 19",
+          "gt": "c7c5",
+          "flat_move": "a7a5",
+          "dag_move": "e6c4",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
           "dag_arbiter_reason": "escalation",
           "dag_active_branches": [
             "middlegame_attack",
@@ -312,36 +396,74 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_001aK",
-          "ply": 66,
+          "id": "lichess_002IE",
+          "ply": 32,
           "color": "white",
           "game_type": "tactical_middlegame",
-          "fen": "6k1/5p2/4p3/P1B5/2P4P/4Pnp1/Rb2r3/5K2 w - - 0 34",
-          "gt": "f1e2",
-          "flat_move": "a2a1",
-          "dag_move": "c5a3",
+          "fen": "r3brk1/5pp1/p2qpn1p/P2pn3/2pP4/2P1PN2/5PPP/RB1QK2R w KQ - 0 17",
+          "gt": "d4e5",
+          "flat_move": "a1a2",
+          "dag_move": "d4e5",
           "flat_correct": false,
-          "dag_correct": false,
-          "dag_winner_branch": "queenless_play",
+          "dag_correct": true,
+          "dag_winner_branch": "middlegame_attack",
           "dag_arbiter_reason": "consensus",
           "dag_active_branches": [
-            "queenless_play",
+            "middlegame_attack",
             "tactics_forcing"
           ],
           "handoff_used": false
         },
         {
-          "id": "lichess_0008Q",
-          "ply": 127,
+          "id": "lichess_003aS",
+          "ply": 85,
           "color": "black",
           "game_type": "endgame",
-          "fen": "8/5R2/1p2P3/p4r2/P6p/1P3Pk1/4K3/8 b - - 2 64",
-          "gt": "f5e5",
-          "flat_move": "b6b5",
-          "dag_move": "f5b5",
+          "fen": "8/8/5k1p/6pP/1R4P1/1p2KP2/8/1r6 b - - 0 43",
+          "gt": "b3b2",
+          "flat_move": "b1a1",
+          "dag_move": "b1e1",
           "flat_correct": false,
           "dag_correct": false,
           "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "priority_rule",
+          "dag_active_branches": [
+            "endgame_conversion",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_003S3",
+          "ply": 30,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "1r3k1r/pNqnppb1/6pn/2p3Np/7P/2P2Q2/PP3PP1/R1B1K2R w KQ - 3 16",
+          "gt": "g5e6",
+          "flat_move": "a2a3",
+          "dag_move": "g5e6",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_005xu",
+          "ply": 136,
+          "color": "white",
+          "game_type": "endgame",
+          "fen": "6r1/3k4/1K1P4/2P5/R7/5b2/8/8 w - - 1 69",
+          "gt": "a4a7",
+          "flat_move": "a4a7",
+          "dag_move": "a4a1",
+          "flat_correct": true,
+          "dag_correct": false,
+          "dag_winner_branch": "endgame_conversion",
           "dag_arbiter_reason": "consensus",
           "dag_active_branches": [
             "endgame_conversion",
@@ -350,14 +472,14 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_000qP",
-          "ply": 101,
+          "id": "lichess_000Vc",
+          "ply": 105,
           "color": "black",
           "game_type": "endgame",
-          "fen": "8/7R/8/5p2/4bk1P/8/2r5/5KR1 b - - 8 51",
-          "gt": "f4f3",
-          "flat_move": "c2a2",
-          "dag_move": "e4d3",
+          "fen": "8/8/4k1p1/2KpP2P/5P2/8/8/8 b - - 0 53",
+          "gt": "g6h5",
+          "flat_move": "d5d4",
+          "dag_move": "g6g5",
           "flat_correct": false,
           "dag_correct": false,
           "dag_winner_branch": "endgame_conversion",
@@ -369,14 +491,14 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_000Pw",
-          "ply": 73,
-          "color": "black",
+          "id": "lichess_002LW",
+          "ply": 56,
+          "color": "white",
           "game_type": "tactical_middlegame",
-          "fen": "6k1/5p1p/4p3/4q3/3n4/2Q3P1/PP1N1P1P/6K1 b - - 3 37",
-          "gt": "d4e2",
-          "flat_move": "e5b5",
-          "dag_move": "e5a5",
+          "fen": "3r1rk1/1b3pp1/3p4/p3nPPQ/4P3/3q1BN1/8/2R2RK1 w - - 2 29",
+          "gt": "f5f6",
+          "flat_move": "c1c3",
+          "dag_move": "h5f7",
           "flat_correct": false,
           "dag_correct": false,
           "dag_winner_branch": "tactics_forcing",
@@ -388,20 +510,96 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_0040n",
-          "ply": 39,
-          "color": "black",
+          "id": "lichess_002rd",
+          "ply": 50,
+          "color": "white",
           "game_type": "tactical_middlegame",
-          "fen": "r7/p2k1pp1/p1p1pn2/3p4/3P4/P3PQp1/1PP2P1R/2K5 b - - 0 20",
-          "gt": "g3h2",
-          "flat_move": "a6a5",
-          "dag_move": "g3h2",
+          "fen": "r6k/q1p2p1p/1b2bPr1/p1ppP2Q/3P2p1/4B3/PP2NRPP/3R2K1 w - - 2 26",
+          "gt": "e2f4",
+          "flat_move": "a2a3",
+          "dag_move": "d1e1",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "escalation",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_005ws",
+          "ply": 123,
+          "color": "black",
+          "game_type": "endgame",
+          "fen": "8/8/4Kpp1/7p/3N2kP/8/8/8 b - - 3 62",
+          "gt": "g6g5",
+          "flat_move": "f6f5",
+          "dag_move": "g6g5",
           "flat_correct": false,
           "dag_correct": true,
           "dag_winner_branch": "tactics_forcing",
-          "dag_arbiter_reason": "priority_rule",
+          "dag_arbiter_reason": "escalation",
           "dag_active_branches": [
-            "single_queen_asymmetry",
+            "endgame_conversion",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_00DkJ",
+          "ply": 42,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "3r1bnr/2p2ppp/2bk4/R7/5P2/2N5/4N1PP/1R4K1 w - - 4 22",
+          "gt": "b1d1",
+          "flat_move": "a5b5",
+          "dag_move": "a5d5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "queenless_play",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_00798",
+          "ply": 119,
+          "color": "black",
+          "game_type": "endgame",
+          "fen": "8/4k1K1/4P3/6pp/6rP/4R1P1/8/8 b - - 1 60",
+          "gt": "g5h4",
+          "flat_move": "e7d6",
+          "dag_move": "g5h4",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "endgame_conversion",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "endgame_conversion",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_002Tf",
+          "ply": 13,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r3kbnr/ppp1qppp/2n5/1B1pP3/5B2/4PQ2/PPP2PPP/RN2K2R b KQkq - 2 7",
+          "gt": "e7b4",
+          "flat_move": "a7a5",
+          "dag_move": "e7e5",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "middlegame_attack",
             "tactics_forcing"
           ],
           "handoff_used": false
@@ -426,16 +624,73 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_004sg",
-          "ply": 75,
+          "id": "lichess_002uV",
+          "ply": 39,
           "color": "black",
           "game_type": "tactical_middlegame",
-          "fen": "6k1/p3b2p/1p1pP3/2P3P1/2np3B/P6P/3Q3K/8 b - - 0 38",
-          "gt": "c4d2",
-          "flat_move": "c4a5",
-          "dag_move": "b6b5",
+          "fen": "r2r2k1/1p2qppp/2n1p3/5Q2/p2P4/P4N2/BP3PPP/2R1R1K1 b - - 0 20",
+          "gt": "e6f5",
+          "flat_move": "a8a5",
+          "dag_move": "e6f5",
           "flat_correct": false,
-          "dag_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "middlegame_attack",
+          "dag_arbiter_reason": "escalation",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_000hf",
+          "ply": 38,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "r1bq3r/pp1nbkp1/2p1p2p/8/2BP4/1PN3P1/P3QP1P/3R1RK1 w - - 0 20",
+          "gt": "e2e6",
+          "flat_move": "c4e6",
+          "dag_move": "e2e6",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "tactics_forcing",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "middlegame_attack",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_00Bp0",
+          "ply": 42,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "1r2kr2/pp3p1p/2b1p3/4N3/2P1n3/1N1B4/P3KP1P/6R1 w - - 5 22",
+          "gt": "e5c6",
+          "flat_move": "d3e4",
+          "dag_move": "e5c6",
+          "flat_correct": false,
+          "dag_correct": true,
+          "dag_winner_branch": "queenless_play",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "queenless_play",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_0040n",
+          "ply": 39,
+          "color": "black",
+          "game_type": "tactical_middlegame",
+          "fen": "r7/p2k1pp1/p1p1pn2/3p4/3P4/P3PQp1/1PP2P1R/2K5 b - - 0 20",
+          "gt": "g3h2",
+          "flat_move": "a6a5",
+          "dag_move": "g3h2",
+          "flat_correct": false,
+          "dag_correct": true,
           "dag_winner_branch": "single_queen_asymmetry",
           "dag_arbiter_reason": "consensus",
           "dag_active_branches": [
@@ -445,41 +700,58 @@
           "handoff_used": false
         },
         {
-          "id": "lichess_000aY",
-          "ply": 29,
-          "color": "black",
-          "game_type": "tactical_middlegame",
-          "fen": "r4rk1/pp2Bppp/2n1b3/q1pp4/8/P1Q2NP1/1PP1PP1P/2KR3R b - - 1 15",
-          "gt": "a5c3",
-          "flat_move": "c6e7",
-          "dag_move": "a5a3",
+          "id": "lichess_005qG",
+          "ply": 72,
+          "color": "white",
+          "game_type": "endgame",
+          "fen": "8/8/1p1k1p1p/3np3/2B2p2/PP1K1PP1/7P/8 w - - 0 37",
+          "gt": "c4d5",
+          "flat_move": "g3f4",
+          "dag_move": "c4d5",
           "flat_correct": false,
-          "dag_correct": false,
+          "dag_correct": true,
           "dag_winner_branch": "tactics_forcing",
-          "dag_arbiter_reason": "escalation",
+          "dag_arbiter_reason": "priority_rule",
           "dag_active_branches": [
-            "middlegame_attack",
-            "opposite_bishops",
+            "endgame_conversion",
             "tactics_forcing"
           ],
           "handoff_used": false
         },
         {
-          "id": "lichess_001h8",
-          "ply": 68,
+          "id": "lichess_002LF",
+          "ply": 76,
           "color": "white",
           "game_type": "tactical_middlegame",
-          "fen": "2r3k1/2r4p/4p1p1/1p1q1pP1/p2P1P1Q/P6R/4bB2/2R3K1 w - - 6 35",
-          "gt": "h4h7",
-          "flat_move": "c1a1",
-          "dag_move": "h4h7",
+          "fen": "7r/p4pk1/1pp3p1/8/6q1/4Q3/PP1R1P1r/5KN1 w - - 0 39",
+          "gt": "e3e5",
+          "flat_move": "e3b3",
+          "dag_move": "e3b6",
           "flat_correct": false,
-          "dag_correct": true,
+          "dag_correct": false,
           "dag_winner_branch": "middlegame_attack",
           "dag_arbiter_reason": "consensus",
           "dag_active_branches": [
             "middlegame_attack",
-            "opposite_bishops",
+            "tactics_forcing"
+          ],
+          "handoff_used": false
+        },
+        {
+          "id": "lichess_004M1",
+          "ply": 80,
+          "color": "white",
+          "game_type": "tactical_middlegame",
+          "fen": "8/pp3kp1/6p1/2p3P1/3n1NKP/6B1/PPqr2B1/4R3 w - - 6 41",
+          "gt": "g2e4",
+          "flat_move": "e1e4",
+          "dag_move": "f4g6",
+          "flat_correct": false,
+          "dag_correct": false,
+          "dag_winner_branch": "single_queen_asymmetry",
+          "dag_arbiter_reason": "consensus",
+          "dag_active_branches": [
+            "single_queen_asymmetry",
             "tactics_forcing"
           ],
           "handoff_used": false
@@ -492,126 +764,11 @@
           "fen": "2r5/4ppkp/6p1/1p6/1P6/P3B3/1br2PPP/1R1R2K1 w - - 3 23",
           "gt": "b1b2",
           "flat_move": "d1d4",
-          "dag_move": "e3d4",
-          "flat_correct": false,
-          "dag_correct": false,
-          "dag_winner_branch": "queenless_play",
-          "dag_arbiter_reason": "consensus",
-          "dag_active_branches": [
-            "queenless_play",
-            "tactics_forcing"
-          ],
-          "handoff_used": false
-        },
-        {
-          "id": "lichess_00E4Z",
-          "ply": 49,
-          "color": "black",
-          "game_type": "tactical_middlegame",
-          "fen": "1r4k1/p4p1p/6p1/3rb3/K7/2PpB3/1P1R1PPP/3R4 b - - 2 25",
-          "gt": "d5d6",
-          "flat_move": "b8b2",
-          "dag_move": "b8b4",
-          "flat_correct": false,
-          "dag_correct": false,
-          "dag_winner_branch": "tactics_forcing",
-          "dag_arbiter_reason": "priority_rule",
-          "dag_active_branches": [
-            "queenless_play",
-            "tactics_forcing"
-          ],
-          "handoff_used": false
-        },
-        {
-          "id": "lichess_000Vc",
-          "ply": 105,
-          "color": "black",
-          "game_type": "endgame",
-          "fen": "8/8/4k1p1/2KpP2P/5P2/8/8/8 b - - 0 53",
-          "gt": "g6h5",
-          "flat_move": "e6d7",
-          "dag_move": "g6g5",
-          "flat_correct": false,
-          "dag_correct": false,
-          "dag_winner_branch": "endgame_conversion",
-          "dag_arbiter_reason": "consensus",
-          "dag_active_branches": [
-            "endgame_conversion",
-            "tactics_forcing"
-          ],
-          "handoff_used": false
-        },
-        {
-          "id": "lichess_009zS",
-          "ply": 39,
-          "color": "black",
-          "game_type": "tactical_middlegame",
-          "fen": "r3r1k1/1p3p1p/p1p3p1/8/6bP/Q3b1P1/PP2B3/R3K2R b KQ - 0 20",
-          "gt": "g4e2",
-          "flat_move": "a6a5",
-          "dag_move": "g4e2",
+          "dag_move": "b1b2",
           "flat_correct": false,
           "dag_correct": true,
           "dag_winner_branch": "tactics_forcing",
           "dag_arbiter_reason": "priority_rule",
-          "dag_active_branches": [
-            "single_queen_asymmetry",
-            "tactics_forcing"
-          ],
-          "handoff_used": false
-        },
-        {
-          "id": "lichess_00IiM",
-          "ply": 47,
-          "color": "black",
-          "game_type": "tactical_middlegame",
-          "fen": "r5k1/pp4p1/1n6/3pB3/3P2pb/2N2Q2/PP6/2K3R1 b - - 0 24",
-          "gt": "g4f3",
-          "flat_move": "a7a5",
-          "dag_move": "g7g5",
-          "flat_correct": false,
-          "dag_correct": false,
-          "dag_winner_branch": "single_queen_asymmetry",
-          "dag_arbiter_reason": "consensus",
-          "dag_active_branches": [
-            "single_queen_asymmetry",
-            "tactics_forcing"
-          ],
-          "handoff_used": false
-        },
-        {
-          "id": "lichess_00Bul",
-          "ply": 16,
-          "color": "white",
-          "game_type": "tactical_middlegame",
-          "fen": "rnbqk2r/pp3ppp/5n2/4N3/2p5/2P5/P1PPQPPP/R1B1K2R w KQkq - 0 9",
-          "gt": "e5c6",
-          "flat_move": "e2c4",
-          "dag_move": "e5c6",
-          "flat_correct": false,
-          "dag_correct": true,
-          "dag_winner_branch": "tactics_forcing",
-          "dag_arbiter_reason": "priority_rule",
-          "dag_active_branches": [
-            "middlegame_attack",
-            "opposite_bishops",
-            "tactics_forcing"
-          ],
-          "handoff_used": false
-        },
-        {
-          "id": "lichess_00761",
-          "ply": 56,
-          "color": "white",
-          "game_type": "tactical_middlegame",
-          "fen": "3r2k1/1b4bR/p2P2p1/3p2N1/2p5/2P2N2/PP6/2K5 w - - 0 29",
-          "gt": "h7g7",
-          "flat_move": "f3d4",
-          "dag_move": "f3d2",
-          "flat_correct": false,
-          "dag_correct": false,
-          "dag_winner_branch": "tactics_forcing",
-          "dag_arbiter_reason": "escalation",
           "dag_active_branches": [
             "queenless_play",
             "tactics_forcing"
