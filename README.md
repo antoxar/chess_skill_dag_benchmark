@@ -2,7 +2,9 @@
 
 ## The Problem
 
-Most agentic skill setups fail in one of two ways: they stuff every instruction into a single monolithic prompt, or they retrieve a few text chunks via semantic RAG and drop them into the same context window. In both cases, **one LLM context has to arbitrate competing rules at once**—spending tokens on irrelevant instructions, suffering format drift on smaller models, and failing silently when an edit breaks an unrelated phase.
+Most agentic skill setups fail in one of two ways: they stuff every instruction into a single monolithic prompt, or they retrieve a few text chunks via semantic RAG and drop them into the same context window. Both break in the same two places:
+- **At runtime:** one LLM context has to arbitrate competing rules at once—spending tokens on irrelevant instructions and causing format drift on smaller models.
+- **In evaluation & iteration:** non-deterministic retrieval and tangled rules make it impossible to unit-test a single skill, trace which rule caused a regression, or backtest an edit against frozen logs without re-verifying the entire prompt.
 
 ## The Method
 
@@ -112,10 +114,9 @@ Splitting a prompt only helps if you can trust each piece and change one skill w
 
 ## Extend & Reuse
 
-Editing a monolithic prompt is guesswork: changing one paragraph can silently break another phase. Wrapping skills in a typed DAG turns prompt iteration into standard engineering—every node has a contract (`19/19` nodes, `7/7` edges), every `*.SKILL.md` is `sha256`-pinned in JSONL traces, and any failing step can be replayed offline with `src/replay.py` and backtested on `N >= 30` cases before merging.
-
-To build the same state-routed micro-skill DAG for your own domain, use the companion skill:
-- **[`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder)** — reusable skill and evaluation template (`evals/node_eval_template.py`) for splitting oversized prompts into verified micro-skill DAGs.
+- **Cheaper iteration via leaf-level verification:** Because each micro-skill is a leaf node behind deterministic routing and explicit contracts (`19/19` nodes, `7/7` edges), adding or editing a skill does not require rebuilding or re-verifying the whole tree. You test the new leaf contract, pin its `sha256`, and backtest only the affected traces offline via `src/replay.py`.
+- **Where smaller models work reliably:** Small and fast models (`gemma-3-4b-it` `10.0% -> 42.5%`, `gpt-4.1-mini` `60.0%`, `llama-3.3-70b-instruct` `50.0%`, `0` format fails) perform reliably inside **bounded, single-concern leaf nodes** (`<= 50` lines) fed with deterministic features and strict JSON schemas. Reserve code or single-pass arbiter escalation (`--escalation-reasoning`) for deep multi-step calculation where tiny models (`gpt-4.1-nano`: `8/26` middlegame) still struggle.
+- **Build the same setup for your domain:** Use [`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder) — the companion skill and node-eval template (`evals/node_eval_template.py`) for splitting oversized prompts into verified micro-skill DAGs.
 
 ## License
 
