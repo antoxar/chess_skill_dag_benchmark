@@ -2,9 +2,9 @@
 
 ## The Problem
 
-Most agentic skill setups fail in one of two ways: they stuff every instruction into a single monolithic prompt, or they retrieve a few text chunks via semantic RAG and drop them into the same context window. Both break in the same two places:
+Most agentic skill setups fail in one of two ways: they stuff every instruction into a single monolithic prompt, or they retrieve a few text chunks via semantic RAG and drop them into the same context window. Both break in two places:
 - **At runtime:** one LLM context has to arbitrate competing rules at once—spending tokens on irrelevant instructions and causing format drift on smaller models.
-- **In evaluation & iteration:** non-deterministic retrieval and tangled rules make it impossible to unit-test a single skill, trace which rule caused a regression, or backtest an edit against frozen logs without re-verifying the entire prompt.
+- **In reproduction & debugging:** non-deterministic retrieval and tangled rules make it impossible to reproduce a run reliably, isolate which rule caused a miss, or backtest an edit against frozen traces without re-verifying the entire prompt.
 
 ## The Method
 
@@ -51,8 +51,8 @@ flowchart TD
 
 **Key takeaways:**
 - **Code beats prompts on sharp tactics:** Python tactical search alone finds `14/40` forced wins before the LLM is called. Adding it lifts the 8-model cohort from `27.5%` (`flat`) to `44.4%` (`flat_with_graph`), and routing through `dag` reaches **`48.8%`** (`+4.4 pp`, winning or tying on `6/8` standard models) at **`-49.3%` input** and **`-34.3%` total tokens**.
-- **Small models drown in monoliths:** Isolating one short skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat`** (`10.0% -> 42.5%`) and **`2.43x` over `flat_with_graph`** (`17.5% -> 42.5%`), and drops `claude-haiku-4.5` from `1` to `0` format failures.
-- **Parallel `--reasoning` is a trap on thinking models:** On `gemini-2.5-flash-lite` (`+3.0%` total) and `nemotron-3.5-lightning` (`+44.4%` total), branching multiplies internal thinking tokens. On the other 7 models, `dag` cuts total tokens by **`-21.8%` to `-50.6%`**.
+- **Weak models drown in monoliths; strong models save half their tokens:** Strong models can mostly filter out irrelevant monolith rules (`deepseek-chat`: `55.0%` vs `52.5%`), so their main `dag` win is **`~50%` lower token cost** (`-48.0%` to `-50.6%` total). Smaller models cannot filter monoliths—isolating one short skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat`** (`10.0% -> 42.5%`) and **`2.43x` over `flat_with_graph`** (`17.5% -> 42.5%`), and drops `claude-haiku-4.5` to **`0` format failures** (though ultra-tiny `gpt-4.1-nano` still trails `flat_with_graph` on sharp tactics: `35.0%` vs `47.5%`).
+- **Parallel `--reasoning` is a trap on thinking models:** On `gemini-2.5-flash-lite` (`+3.0%` total) and `nemotron-3.5-lightning` (`+44.4%` total), branching multiplies internal thinking tokens, and `claude-haiku-4.5` shrinks from `-50.5%` input to `-21.8%` total (while the 6 non-thinking models save **`-41.8%` to `-50.6%` total**). In production, run non-thinking calls on branches and trigger reasoning once only on conflict (`--escalation-reasoning`).
 
 | Model | `flat` | `flat_with_graph` | `dag` | Tokens (`dag` vs graph) | Trace |
 | :--- | :--- | :--- | :--- | ---: | :--- |
@@ -124,7 +124,7 @@ Splitting a prompt only helps if you can trust each piece and change one skill w
 
 ---
 
-## Extend & Reuse
+## Reuse & Wrapper Fit
 
 - **Cheaper iteration via leaf-level verification:** Because each micro-skill is a leaf node behind deterministic routing and explicit contracts (`19/19` nodes, `7/7` edges), adding or editing a skill does not require rebuilding or re-verifying the whole tree. You test the new leaf contract, pin its `sha256`, and backtest only the affected traces offline via `src/replay.py`.
 - **Where smaller models work reliably:** Small and fast models (`gemma-3-4b-it` `10.0% -> 42.5%`, `gpt-4.1-mini` `60.0%`, `llama-3.3-70b-instruct` `50.0%`, `0` format fails) perform reliably inside **bounded, single-concern leaf nodes** (`<= 50` lines) fed with deterministic features and strict JSON schemas. Reserve code or single-pass arbiter escalation (`--escalation-reasoning`) for deep multi-step calculation where tiny models (`gpt-4.1-nano`: `8/26` middlegame) still struggle.
