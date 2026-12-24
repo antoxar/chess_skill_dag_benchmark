@@ -1,17 +1,24 @@
 # chess-skill-dag-benchmark
 
-Controlled benchmark comparing three ways to run LLM skills on chess:
-- **`flat`:** All 11 domain skills in one monolithic prompt.
-- **`flat_with_graph`:** The same monolith plus deterministic tactical search (`build_combination_graph`).
-- **`dag`:** Deterministic routing (`0` LLM tokens) that prunes `8–9` irrelevant skills per step, runs `2–3` isolated micro-skills (`<= 50` lines each), and resolves moves via a deterministic arbiter.
+## The Problem
 
-Evaluated across **9 models on OpenRouter** (`N=40` puzzles/model, `seed=42`, `--no-opening-book`, `--reasoning`, `max_tokens=4096`, Stockfish `<= 30 cp` check) plus a **90-ply sequential game test**.
+Most agentic skill setups fail in one of two ways: they stuff every instruction into a single monolithic prompt, or they retrieve a few text chunks via semantic RAG and drop them into the same context window. In both cases, **one LLM context has to arbitrate competing rules at once**—spending tokens on irrelevant instructions, suffering format drift on smaller models, and failing silently when an edit breaks an unrelated phase.
+
+## The Method
+
+This repo benchmarks a **state-driven micro-skill DAG** on chess:
+
+1. **Compute state in code (`0` tokens):** Python extracts board features, tactical combinations, and legal move refutations deterministically before calling any LLM.
+2. **Route & prune:** A deterministic router selects only `2–3` relevant micro-skills (`<= 50` lines each) and drops the other `8–9` so pruned rules never enter the prompt.
+3. **Isolate & arbitrate:** Each active skill runs in its own stateless context frame (`FEN` + `<= 240`-char handoff, no accumulating chat log). A deterministic arbiter filters refuted lines and resolves the move, escalating to a single LLM call only on conflict.
+
+Everything is contract-tested (`19/19` nodes, `7/7` edges), `sha256`-pinned, and logged to immutable JSONL traces so any bad move can be replayed offline against an edited skill.
 
 > Setup, CLI commands, and trace replay: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
 ---
 
-## Architecture (Start Context -> Isolated Branches -> End Output)
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -28,8 +35,6 @@ flowchart TD
     ARB -->|"Resolved (0 extra tokens)"| OUT["End Output:<br/>UCI move + sanitized handoff (<=240 chars) + JSONL trace"]
     ARB -->|"Conflict"| ESC["Single-pass Escalation (1 LLM call):<br/>resolve competing candidates"] --> OUT
 ```
-
-Each ply starts statelessly from the board `FEN` and a `<= 240`-character handoff—never an accumulating conversation log. Python extracts board features and tactical lines, drops the `8–9` irrelevant skills before any token is spent, and dispatches each active branch in an isolated context frame. The arbiter strips refuted moves, picks the winning move, and writes an immutable JSONL trace alongside a fresh `<= 240`-char handoff for the next ply.
 
 ---
 
