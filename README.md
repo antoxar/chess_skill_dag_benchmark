@@ -22,10 +22,11 @@ flowchart TD
     PY -->|"Active branch 1"| B1["LLM Call 1 (Isolated Frame):<br/>Skill A (<=50 lines) + Board/Tactics + Handoff"]
     PY -->|"Active branch 2"| B2["LLM Call 2 (Isolated Frame):<br/>Skill B (<=50 lines) + Board/Tactics + Handoff"]
 
-    B1 -->|"move_1, plan, conf"| ARB["Deterministic Arbiter (0 LLM tokens):<br/>filter refuted moves -> consensus or single-pass escalation"]
+    B1 -->|"move_1, plan, conf"| ARB["Arbiter (0 LLM tokens):<br/>filter refuted moves -> consensus / priority rule"]
     B2 -->|"move_2, plan, conf"| ARB
 
-    ARB --> OUT["End Output:<br/>UCI move + sanitized handoff (<=240 chars) + JSONL trace"]
+    ARB -->|"Resolved (0 extra tokens)"| OUT["End Output:<br/>UCI move + sanitized handoff (<=240 chars) + JSONL trace"]
+    ARB -->|"Conflict"| ESC["Single-pass Escalation (1 LLM call):<br/>resolve competing candidates"] --> OUT
 ```
 
 Each ply starts statelessly from the board `FEN` and a `<= 240`-character handoff—never an accumulating conversation log. Python extracts board features and tactical lines, drops the `8–9` irrelevant skills before any token is spent, and dispatches each active branch in an isolated context frame. The arbiter strips refuted moves, picks the winning move, and writes an immutable JSONL trace alongside a fresh `<= 240`-char handoff for the next ply.
