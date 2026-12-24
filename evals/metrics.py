@@ -188,15 +188,29 @@ def paired_mcnemar(
     gt_by_id: dict[str, str],
 ) -> dict[str, Any]:
     """Compute paired McNemar test between two traces over matching ``position_id``s."""
-    map_a = {str(r.get("position_id", "")): str(r.get("selected_move", "")).strip().lower() for r in trace_a}
-    map_b = {str(r.get("position_id", "")): str(r.get("selected_move", "")).strip().lower() for r in trace_b}
+    map_a = {
+        str(r.get("position_id", "")): (
+            str(r.get("selected_move", "")).strip().lower(),
+            bool(r.get("fallback_used")),
+        )
+        for r in trace_a
+    }
+    map_b = {
+        str(r.get("position_id", "")): (
+            str(r.get("selected_move", "")).strip().lower(),
+            bool(r.get("fallback_used")),
+        )
+        for r in trace_b
+    }
     shared = [pid for pid in gt_by_id if pid in map_a and pid in map_b]
 
     both_ok = both_bad = a_only = b_only = 0
     for pid in shared:
         gt = str(gt_by_id[pid]).strip().lower()
-        ok_a = map_a[pid] == gt
-        ok_b = map_b[pid] == gt
+        mv_a, fb_a = map_a[pid]
+        mv_b, fb_b = map_b[pid]
+        ok_a = (not fb_a) and (mv_a == gt)
+        ok_b = (not fb_b) and (mv_b == gt)
         if ok_a and ok_b:
             both_ok += 1
         elif ok_a and not ok_b:

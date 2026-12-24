@@ -157,7 +157,7 @@ def run_gauntlet(
         elo, col, name, uci_list = t
         return play_single_sf_game(sf_path, elo, col, name, uci_list, mode, max_plies, mock, player_type=player_type)
 
-    with ThreadPoolExecutor(max_workers=min(6, len(tasks))) as pool:
+    with ThreadPoolExecutor(max_workers=min(2, len(tasks))) as pool:
         results = list(pool.map(_worker, tasks))
 
     by_elo: dict[int, list[dict[str, Any]]] = {e: [] for e in elos}

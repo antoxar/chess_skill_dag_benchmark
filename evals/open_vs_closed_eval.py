@@ -110,12 +110,18 @@ def _summarize_by_game_type_and_context(
         correct = sum(
             1
             for r in recs
-            if str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
+            if not r.get("fallback_used")
+            and str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
         )
         n_gt = len(recs)
         tokens_in = sum(int(r.get("tokens_in_total", 0)) for r in recs)
         sf_ok = (
-            sum(1 for r in recs if cp_losses.get(str(r.get("position_id", "")), 9999.0) <= cp_margin)
+            sum(
+                1
+                for r in recs
+                if not r.get("fallback_used")
+                and cp_losses.get(str(r.get("position_id", "")), 9999.0) <= cp_margin
+            )
             if cp_losses
             else None
         )
@@ -143,25 +149,19 @@ def _summarize_by_game_type_and_context(
     for rec in trace:
         col = "white" if " w " in str(rec.get("fen", "")) else "black"
         color_buckets[col].append(rec)
-    by_color = {
-        col: {
+    by_color = {}
+    for col, recs in color_buckets.items():
+        col_ok = sum(
+            1
+            for r in recs
+            if not r.get("fallback_used")
+            and str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
+        )
+        by_color[col] = {
             "total": len(recs),
-            "correct": sum(
-                1
-                for r in recs
-                if str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
-            ),
-            "accuracy": round(
-                sum(
-                    1
-                    for r in recs
-                    if str(r.get("selected_move", "")).strip().lower() == gt_by_id.get(str(r.get("position_id", "")), "")
-                ) / max(1, len(recs)),
-                4,
-            ),
+            "correct": col_ok,
+            "accuracy": round(col_ok / max(1, len(recs)), 4),
         }
-        for col, recs in color_buckets.items()
-    }
     context_factor = {
         "eviction_events": sum(len(r.get("evicted_on_transition") or []) for r in trace),
         "handoff_used_count": sum(1 for r in trace if r.get("handoff_in") is not None),
@@ -250,8 +250,13 @@ def run_open_vs_closed_eval(
             total = int(m.get("puzzle_total") or len(puzzles))
             ci_lo, ci_hi = wilson_ci(correct, total)
             total_tokens_all = int(m["total_tokens_in"]) + int(m["total_tokens_out"])
+            fallback_pids = {str(r.get("position_id", "")) for r in trace if r.get("fallback_used")}
             sf_within_margin = (
-                sum(1 for pid in gt_by_id if cp_losses.get(pid, 9999.0) <= cp_margin)
+                sum(
+                    1
+                    for pid in gt_by_id
+                    if pid not in fallback_pids and cp_losses.get(pid, 9999.0) <= cp_margin
+                )
                 if sf_path
                 else None
             )

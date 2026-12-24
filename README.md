@@ -27,7 +27,7 @@ flowchart LR
 - Any single bad move can be replayed offline against an edited skill without re-running the whole match ([`docs/DEBUGGING_A_LOST_GAME.md`](docs/DEBUGGING_A_LOST_GAME.md)).
 
 ### 3. Testing & Evaluation
-- **Per-node unit tests:** `make eval` runs linting, 43 unit tests covering all `19/19` graph nodes and leak checks, and an offline mock run.
+- **Per-node unit tests:** `make eval` runs linting, 42 unit tests covering all `19/19` graph nodes and leak checks, and an offline mock run.
 - **Live 3-arm harness:** Compares `flat` (plain monolith), `flat_with_graph` (monolith + tactical graph), and `dag` (routed + pruned + tactical graph) on OpenRouter with `temperature=0.0` and Stockfish (`<= 30 cp` check).
 
 ---

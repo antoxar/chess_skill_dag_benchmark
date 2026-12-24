@@ -7,6 +7,7 @@ import math
 import random
 import shutil
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import chess
@@ -26,7 +27,7 @@ class StockfishAnchor:
     """Optional Stockfish UCI_LimitStrength / UCI_Elo opponent when binary is installed."""
 
     def __init__(self, uci_elo: int = 1350, time_limit_s: float = 0.05) -> None:
-        self.path = shutil.which("stockfish")
+        self.path = shutil.which("stockfish") or (".venv/bin/stockfish" if Path(".venv/bin/stockfish").exists() else None)
         self.uci_elo = uci_elo
         self.time_limit_s = time_limit_s
         self._engine: chess.engine.SimpleEngine | None = None
