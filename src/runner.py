@@ -413,9 +413,11 @@ class OpenAICompatibleClient:
             "temperature": self.config.temperature,
             "timeout": self.config.timeout_s,
         }
+        r_flag = self.config.reasoning_enabled if reasoning_enabled is None else reasoning_enabled
         if self.config.max_tokens is not None:
             req_kwargs["max_tokens"] = self.config.max_tokens
-        r_flag = self.config.reasoning_enabled if reasoning_enabled is None else reasoning_enabled
+        elif r_flag is True:
+            req_kwargs["max_tokens"] = 4096
         if r_flag is not None:
             req_kwargs["extra_body"] = {"reasoning": {"enabled": r_flag}}
 

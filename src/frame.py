@@ -13,10 +13,11 @@ _MIN_DISTINCTIVE_LINE_LEN = 28
 FIXED_PREFIX = (
     "You are a focused chess analysis branch. "
     "Evaluate the given position strictly through the single active skill checklist provided below. "
-    "Choose exactly one legal UCI move from the provided legal_moves list. "
-    "Respond ONLY with a single JSON object containing keys: "
-    "move (string, UCI), plan (string), threat (string), refutation (string), confidence (float in [0.0, 1.0]). "
-    "Do not include markdown prose outside JSON."
+    "Solve the position internally and choose exactly one legal UCI move from legal_moves. "
+    "Respond ONLY with a single compact JSON object containing keys: "
+    "move (string, UCI), plan (string, <=12 words), threat (string, <=12 words), "
+    "refutation (string, <=12 words), confidence (float in [0.0, 1.0]). "
+    "Do not list alternative candidates or include markdown prose outside JSON."
 )
 
 

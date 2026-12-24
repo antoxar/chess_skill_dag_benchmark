@@ -113,7 +113,7 @@ uv venv && uv pip install -e ".[dev]" && cp .env.example .env
 make eval
 
 # Live 3-arm run via OpenRouter
-LLM_MOCK=0 LLM_BASE_URL=https://openrouter.ai/api/v1 LLM_MAX_TOKENS=2048 \
+LLM_MOCK=0 LLM_BASE_URL=https://openrouter.ai/api/v1 LLM_MAX_TOKENS=4096 \
 .venv/bin/python -m evals.open_vs_closed_eval \
   --puzzles data/lichess_100_puzzles.json --n 40 --seed 42 \
   --arms flat,flat_with_graph,dag --models google/gemini-3-flash-preview \
