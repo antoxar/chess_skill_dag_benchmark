@@ -1,6 +1,6 @@
 # chess-skill-dag-benchmark
 
-Most agentic skill setups either stuff every instruction into one monolithic prompt (`flat`) or retrieve a few text chunks into a single prompt like semantic RAG (`flat_with_graph`). Both leave one big context window to arbitrate conflicting rules without per-step verification. This repo tests a **state-driven DAG architecture** on chess: Python extracts board state deterministically (`0` LLM tokens), isolates `2–3` short micro-skills (`<= 50` lines each), validates every node (`19/19`) and trace transition, and resolves branch proposals through a deterministic arbiter with single-ply backtesting.
+Most agentic skill setups either stuff every instruction into one monolithic prompt (`flat`) or append precomputed context into that same monolithic prompt (`flat_with_graph`). Both leave one big context window to arbitrate conflicting rules without per-step verification. This repo tests a **state-driven DAG architecture** on chess: Python extracts board state deterministically (`0` LLM tokens), isolates `2–3` short micro-skills (`<= 50` lines each), validates every node (`19/19`) and trace transition, and resolves branch proposals through a deterministic arbiter with single-ply backtesting.
 
 ```mermaid
 flowchart LR
