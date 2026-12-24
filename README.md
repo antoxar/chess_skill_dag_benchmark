@@ -1,6 +1,14 @@
 # chess-skill-dag-benchmark
 
-Most agentic skill setups either stuff every instruction into one monolithic prompt (`flat`) or append precomputed context into that same monolithic prompt (`flat_with_graph`). Both leave one big context window to arbitrate conflicting rules without per-step verification. This repo tests a **state-driven DAG architecture** on chess: Python extracts board state deterministically (`0` LLM tokens), isolates `2–3` short micro-skills (`<= 50` lines each), validates every node (`19/19`) and trace transition, and resolves branch proposals through a deterministic arbiter with single-ply backtesting.
+Most agentic skill setups fail for a simple reason: we dump every rule we can think of into one giant prompt and hope the model sorts out what matters on the current step. On chess, that means forcing a model to read endgame king-opposition checklists while it is still on move 10, or opening-development rules in a rook endgame.
+
+This repo tests a cleaner alternative: **let Python handle state and routing (`0` LLM tokens), isolate 2–3 short skills (`<= 50` lines each), verify every node, and resolve disagreements through a deterministic arbiter.**
+
+> Setup & CLI commands live in [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
+
+---
+
+## How a Move Is Made (Start Context -> End Output)
 
 ```mermaid
 flowchart LR
@@ -12,27 +20,22 @@ flowchart LR
     ARB --> OUT["End Output: UCI move + sanitized handoff (<=240 chars) + JSONL trace"]
 ```
 
----
-
-## Three Core Ideas
-
-### 1. State-Driven Optimization (Not Flat Semantic RAG)
-- **Deterministic routing + branch isolation:** Instead of dumping all 11 chess guides into one `~3.7k`-token prompt, Python routes only 2–3 relevant micro-skills and runs each branch in isolation. Across 8 standard models (`N=320` moves/arm), `dag` cuts input tokens by **`-49.3%`** and total tokens by **`-34.3%`** vs `flat_with_graph`.
-- **Solve in code first:** Deterministic chess search in Python (`build_combination_graph`) already solves `14/40` puzzles on the `seed=42` sample before the LLM is called. Adding that tactical graph lifts `flat` from `27.5%` to `44.4%` (`flat_with_graph`), and routing it through the DAG reaches **`48.8%`** (`+4.4 pp` over `flat_with_graph`).
-- **Small & schema-sensitive models gain the most:** Strong models can ignore noise in a long prompt; small models drown in it. Focusing each branch on one short skill lifts `gemma-3-4b-it` **`4.25x` over `flat` (`10.0% -> 42.5%`)** and **`2.43x` over `flat_with_graph` (`17.5% -> 42.5%`)**.
-
-### 2. Validation & Per-Node Contracts
-- **100% node & edge contract coverage:** `make eval` runs `ruff`, 42 unit tests covering all `19/19` graph nodes and `7/7` edges, leak assertions (`assert_no_evicted_leak` ensures pruned skill text never enters prompt context), and an offline mock run.
-- **3-arm statistical harness:** Compares `flat` (plain monolith), `flat_with_graph` (monolith + tactical graph), and `dag` (routed + pruned + tactical graph) on OpenRouter with `temperature=0.0`, Stockfish (`<= 30 cp` check), Wilson 95% CIs, and paired McNemar tests.
-
-### 3. Reproducibility & Trace Backtesting
-- Every dataset (`puzzle_set_sha256`) and skill file (`sha256`) is hash-pinned.
-- Every step logs an immutable JSONL trace with the board, routed branches, proposals, and arbiter decision.
-- Any single bad move can be replayed offline against an edited skill via `src/replay.py` without re-running the whole match ([`docs/DEBUGGING_A_LOST_GAME.md`](docs/DEBUGGING_A_LOST_GAME.md)).
+At the start of a ply, the system only holds the board `FEN` and a `<= 240`-character handoff from the previous move—never a growing chat log. Python extracts board features and tactical motifs, prunes the `8–9` irrelevant skills, and sends each active branch a focused `<= 50`-line checklist. At the end, the arbiter filters refuted moves, picks the winner, and writes an immutable JSONL trace plus a fresh `<= 240`-char handoff for the next move.
 
 ---
 
-## Results (`N=40` puzzles/model, `HEAD`, `seed=42`, OpenRouter, `--reasoning`, `max_tokens=4096`)
+## What Happened When We Tested It
+
+We compared three arms across **9 models on OpenRouter** (`N=40` puzzles/model, `seed=42`, `--no-opening-book`, `--reasoning`, `max_tokens=4096`, Stockfish `<= 30 cp` check):
+
+1. **`flat`:** All 11 chess skills in one monolithic prompt.
+2. **`flat_with_graph`:** The same monolith plus deterministic tactical search (`build_combination_graph`).
+3. **`dag`:** Feature-gated routing + pruned branches + tactical graph + arbiter.
+
+**Three things stood out immediately:**
+- **Code beats prompts on sharp tactics:** Python tactical search alone finds `14/40` forced wins before the LLM is called. Adding that graph lifts `flat` from `27.5%` to `44.4%` (`flat_with_graph`), and routing it through `dag` pushes the 8-model cohort to **`48.8%`** (`+4.4 pp` over `flat_with_graph`) at **`-49.3%` input tokens** and **`-34.3%` total tokens**.
+- **Small models drown in monoliths:** Strong models can mostly ignore irrelevant rules; small ones cannot. Isolating one short skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat` (`10.0% -> 42.5%`)** and **`2.43x` over `flat_with_graph` (`17.5% -> 42.5%`)**, while `claude-haiku-4.5` drops to **`0` format failures**.
+- **Running `--reasoning` on every branch is a trap on thinking models:** On `gemini-2.5-flash-lite` (`+3.0%` total) and `nemotron-3.5-lightning` (`+44.4%` total), parallel branches multiply internal thinking tokens. On the other 7 models, `dag` cuts *total* tokens (`in + out`) by **`-21.8%` to `-50.6%`**.
 
 | Model | `flat` | `flat_with_graph` | `dag` | Tokens (`dag` vs graph) | Trace |
 | :--- | :--- | :--- | :--- | ---: | :--- |
@@ -48,44 +51,10 @@ flowchart LR
 | **8-Model Total** (excl. Nemotron, `N=320`/arm) | `88/320` (`27.5%`, `SF30=85`) | `142/320` (`44.4%`, `SF30=132`) | **`156/320` (`48.8%`, `SF30=143`)** | **`-49.3%` in** (`-34.3%` tot) | First 8 committed traces |
 | **9-Model Total** (all `HEAD` runs, `N=360`/arm) | `93/360` (`25.8%`, `SF30=89`) | `156/360` (`43.3%`, `SF30=145`) | **`170/360` (`47.2%`, `SF30=157`)** | **`-35.2%` in** (`-6.8%` tot) | All 9 committed traces |
 
-### Stronger Reasoning Models (`N=40`, same `seed=42` puzzles, Antigravity CLI)
-
-Stronger thinking models solve far higher-Elo tactical puzzles (`82.5%–95.0%` vs `35.0%–60.0%` above) because deeper multi-ply reasoning handles the `26/40` positions beyond Python search—while DAG routing still cuts their chess prompt input by `-61.9%` to `-66.3%` (at `+12.4%` to `+28.8%` total tokens from per-branch thinking):
-
-| Model | `flat` | `flat_with_graph` | `dag` | Tokens (`dag` vs graph) | Trace |
-| :--- | :--- | :--- | :--- | ---: | :--- |
-| `agy:Gemini Neon (Medium)` | `36/40` (`90.0%`, `2` fail) | `34/40` (`85.0%`, `3` fail) | **`38/40` (`95.0%`, `SF30=35`, `1` fail)** | **`-66.3%` in** (`+28.8%` tot) | [json](traces/reason_40_agy_neon_3arm.json) |
-| `agy:Gemini Hydrogen (Medium)` | `28/40` (`70.0%`, `1` fail) | **`34/40` (`85.0%`)** | `33/40` (`82.5%`, `SF30=30`) | **`-61.9%` in** (`+12.4%` tot) | [json](traces/reason_40_agy_hydrogen_3arm.json) |
-
-*(Input tokens above measure chess prompt tokens via `_estimate_tokens`; `out` uses Antigravity CLI `output_tokens` including thinking.)*
-
 On a **90-ply sequential benchmark** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning), `dag` scores `40/90` (`44.4%`, `SF30=68`) vs `flat` `37/90` (`41.1%`, `SF30=64`) using **`-53.1%` fewer input tokens** ([trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
 
 <details>
-<summary>Example skill &amp; trace snippet</summary>
-
-A typical skill (`skills/tactics_forcing.SKILL.md`) is ~20 lines of concrete checks, and each step logs a compact trace (`traces/match_dag_vs_ab3_20261219T221357Z.jsonl`):
-
-```json
-{
-  "ply": 18,
-  "active_branches": ["middlegame_attack", "tactics_forcing"],
-  "selected_move": "b3c2",
-  "arbiter": { "reason": "consensus" },
-  "handoff_out": {
-    "last_move": "b3c2",
-    "summary": "Preserve the attacking light-squared bishop from exchange."
-  }
-}
-```
-
-</details>
-
----
-
-## Model Selection, Error Profiles & What's Next
-
-Every model is evaluated on the same `HEAD` harness (`dag` arm, `N=40`), making it easy to pick the right cost/accuracy point and see *how* each model fails:
+<summary>Model Error Profiles (`dag` arm, `N=40`: Format Fails, Blunders, Endgame vs Middlegame)</summary>
 
 | Model | Exact / `SF30` | Format Fails | Blunders / Reas. | Endgame (`N=14`) | Middlegame (`N=26`) | Best Fit & Failure Mode |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -99,13 +68,30 @@ Every model is evaluated on the same `HEAD` harness (`dag` arm, `N=40`), making 
 | `openai/gpt-4.1-nano` | `14/40` / `14` | `0` | `25` / `1` | `6/14` (`245` cp) | `8/26` (`1165` cp) | Clean JSON, struggles on sharp middlegame tactics (`dag` trails `flat_with_graph`) |
 | `nvidia/nemotron-3.5-lightning` | `14/40` / `14` | `25` | `1` / `0` | `4/14` (`1129` cp) | `11/26` (`1607` cp) | `25/40` still truncate inside `4096`-tok reasoning cap (`by_game_type` counts 1 lucky fallback) |
 
+</details>
+
 ---
 
-## Trade-Offs (What Doesn't Work for Free)
+## Testing, Verified Nodes & How to Extend
 
-- **Thinking models spend more output tokens when `--reasoning` runs on every branch:** On `gemini-2.5-flash-lite` (`+3.0%` total) and `nemotron-3.5-lightning` (`+44.4%` total), parallel branches multiply internal thinking tokens. Even with `--reasoning` passed on the CLI, models that do not emit separate thinking tokens (`gpt-4.1-mini`, `deepseek-chat`, `llama-3.3-70b-instruct`, `gpt-4o-mini`, `gemma-3-4b-it`, `gpt-4.1-nano`) cut *total* tokens (`in + out`) by `-41.8%` to `-50.6%`.
-- **API latency vs. local inference:** Over remote HTTP APIs, running 2–3 branches adds round-trip latency compared to a single `flat` call.
-- **Scope limits:** `N=40` puzzles per model is a compact tactical benchmark, single-FEN puzzles don't test multi-ply handoffs (that's why the `N=90` sequential suite exists), and `google/gemini-3-flash-preview` was omitted from the `HEAD` `N=40` re-run after hitting OpenRouter's `402` credit limit.
+Splitting a prompt only helps if you can trust each piece and change one skill without breaking the rest. Every run pins `puzzle_set_sha256` and `sha256` skill hashes, logs immutable JSONL traces, and lets you replay any single ply offline ([`docs/DEBUGGING_A_LOST_GAME.md`](docs/DEBUGGING_A_LOST_GAME.md)).
+
+### Verified Nodes (`19/19` nodes, `7/7` edges in [`tests/test_dag_nodes.py`](tests/test_dag_nodes.py))
+
+`make eval` enforces contracts across all `19` graph nodes (`8` deterministic/pipeline nodes + `11` `*.SKILL.md` micro-skills) and `7` core edges (`42` tests total):
+- **`opening_book` (`0` tok):** Known book FENs return a legal move with `0` LLM calls (disabled via `--no-opening-book` in benchmarks).
+- **`extract_features` & `router` (`0` tok):** Deterministic board features + phase transitions select `2–3` skills and pin `sha256` hashes.
+- **`patterns` (`0` tok):** Tactical search emits `verified_wins` and `refuted_forcing` lines.
+- **`frame_isolation` (`0` tok):** Caps handoffs at `<= 240` chars; `assert_no_evicted_leak` proves pruned skill text never enters prompt context.
+- **`micro_skill` (x11, LLM):** Valid YAML frontmatter, `<= 50` lines per file, strict JSON output with legal UCI move.
+- **`arbiter` & `replay_trace` (`0` tok):** Filters refuted lines, resolves consensus/escalation, and replays a frozen ply against an edited skill (`src/replay.py`, `find_first_divergence` in `src/trace.py`).
+
+### Extending the Graph Safely
+
+1. **Add a micro-skill:** Create `skills/<name>.SKILL.md` (`<= 50` lines, valid YAML `name` and `description`), then add its routing rule in `src/router.py`.
+2. **Add a deterministic check:** Put zero-token detectors in `src/features.py` or `src/patterns.py` before reaching for more LLM text.
+3. **Keep node contracts green:** Run `make eval` so `tests/test_dag_nodes.py` verifies `100%` node/edge coverage and leak isolation for the new skill.
+4. **Backtest before merging:** Replay failing plies from `traces/*.jsonl` with `src/replay.py` and run `evals/open_vs_closed_eval.py` over `N >= 30` cases to confirm the new node improves or matches the baseline.
 
 ---
 
@@ -114,31 +100,10 @@ Every model is evaluated on the same `HEAD` harness (`dag` arm, `N=40`), making 
 **Bottom line:** Across 8 standard models (`N=320`/arm), `dag` delivers the highest accuracy (**`48.8%`** vs `44.4%` `flat_with_graph` vs `27.5%` `flat`) while cutting **`-49.3%` input tokens** and **`-34.3%` total tokens**. Even including `nemotron-3.5-lightning` (`N=360`/arm), `dag` leads at **`47.2%`** (`-35.2%` input, `-6.8%` total).
 
 **What to do in practice:**
-1. **Compute options cheap, reason once on conflict:** Do not enable `--reasoning` on every parallel branch—run fast non-thinking models (`openai/gpt-4.1-mini`, `deepseek/deepseek-chat`, or `meta-llama/llama-3.3-70b-instruct`) to generate branch proposals and trigger reasoning **once** only when the arbiter flags a conflict (`--escalation-reasoning`).
+1. **Compute options cheap, reason once on conflict:** Do not enable `--reasoning` on every parallel branch—run fast non-thinking models (`openai/gpt-4.1-mini`, `deepseek/deepseek-chat`, or `meta-llama/llama-3.3-70b-instruct`) on branches and trigger reasoning **once** only when the arbiter flags a conflict (`--escalation-reasoning`).
 2. **Short-circuit deterministic wins:** Skip LLM calls completely whenever Python tactical search (`build_combination_graph`) already found a forced win (`14/40` puzzles here, just like `opening_book`), reserving model calls for the remaining `26/40` positions where `dag` adds `+4.4 pp` over `flat_with_graph` at `-49.3%` input tokens.
 3. **Mandatory for small or schema-strict models:** When deploying smaller models (`gemma-3-4b-it`: `10.0% -> 42.5%`) or models prone to JSON drift (`claude-haiku-4.5`: `0` format failures in `dag`), isolate one micro-skill per call instead of stuffing a monolith.
 4. **Next benchmark:** Run a calibrated Stockfish `UCI_LimitStrength` Elo gauntlet ([`evals/elo_ratings.py`](evals/elo_ratings.py)) with reasoning-enabled escalation to measure Elo gains alongside puzzle accuracy.
-
----
-
-## Quick Start
-
-```bash
-uv venv && uv pip install -e ".[dev]" && cp .env.example .env
-make eval
-
-# Live 3-arm run via OpenRouter
-LLM_MOCK=0 LLM_BASE_URL=https://openrouter.ai/api/v1 LLM_MAX_TOKENS=4096 \
-.venv/bin/python -m evals.open_vs_closed_eval \
-  --puzzles data/lichess_100_puzzles.json --n 40 --seed 42 \
-  --arms flat,flat_with_graph,dag --models openai/gpt-4.1-mini \
-  --no-opening-book --reasoning --stockfish --out traces/reason_40_gpt41_mini_3arm.json
-
-# Replay a single frozen ply with an edited skill
-.venv/bin/python -m src.replay \
-  --trace traces/match_dag_vs_ab3_20261219T221357Z.jsonl \
-  --ply 46 --skill skills/tactics_forcing.SKILL.md --mock
-```
 
 ## License
 

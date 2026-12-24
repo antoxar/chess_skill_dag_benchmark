@@ -404,11 +404,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.mock and args.models:
         selected = []
         for mid in [x.strip() for x in args.models.split(",") if x.strip()]:
-            if mid.startswith("agy:"):
-                selected.append(ModelSpec(mid, "closed", serving_stack="antigravity_cli", quantization="unknown", reasoning_effort=effort_label))
-            else:
-                grp = "open" if any(k in mid.lower() for k in ("qwen", "llama", "deepseek", "mistral", "gemma", "nemotron")) else "closed"
-                selected.append(ModelSpec(mid, grp, serving_stack="openrouter", quantization="api" if grp == "open" else "unknown", reasoning_effort=effort_label))
+            grp = "open" if any(k in mid.lower() for k in ("qwen", "llama", "deepseek", "mistral", "gemma", "nemotron")) else "closed"
+            selected.append(ModelSpec(mid, grp, serving_stack="openrouter", quantization="api" if grp == "open" else "unknown", reasoning_effort=effort_label))
         models = tuple(selected)
     elif not args.mock and (args.open_model or args.closed_model):
         selected = []
