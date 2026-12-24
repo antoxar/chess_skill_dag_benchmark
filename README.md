@@ -91,14 +91,14 @@ Every model is evaluated on the same `HEAD` harness (`dag` arm, `N=40`), making 
 ### Recommendations & Next Steps
 
 - **For production routing:** Use `openai/gpt-4.1-mini` (or `meta-llama/llama-3.3-70b-instruct` for open-weights) on branches, reserving reasoning for arbiter conflicts (`--escalation-reasoning`).
-- **Deterministic short-circuiting:** `DAGRunner` still calls the LLM even when Python tactical search (`build_combination_graph`) already found a forced win (`14/40` puzzles). Skipping LLM calls on high-confidence deterministic wins (just like `opening_book`) is the clearest next optimization.
+- **Deterministic short-circuiting:** `DAGRunner` still calls the LLM even when Python tactical search (`build_combination_graph`) already found a forced win (`14/40` puzzles). Skipping LLM calls on high-confidence deterministic wins (just like `opening_book`) is the clearest next optimization—while the remaining `26/40` puzzles still require the model, where DAG routing adds `+4.4 pp` over `flat_with_graph` (`48.8%` vs `44.4%`) at `-49.3%` fewer input tokens across the 8-model cohort.
 - **Calibrated Elo ladder:** [`evals/elo_ratings.py`](evals/elo_ratings.py) implements `StockfishAnchor` (`UCI_LimitStrength`) and Bradley-Terry MLE Elo with 95% CIs; running a multi-anchor Stockfish gauntlet (`UCI_Elo` 1320–2000) across reasoning-enabled models is the natural next benchmark.
 
 ---
 
 ## Trade-Offs (What Doesn't Work for Free)
 
-- **Thinking models spend more output tokens:** When `--reasoning` is enabled on every parallel branch (`gemini-2.5-flash-lite`, `claude-haiku-4.5`, `nemotron-3.5-lightning`), each branch thinks separately—increasing output tokens. Non-thinking models cut *total* tokens (`in + out`) by `-41.8%` to `-50.6%`.
+- **Thinking models spend more output tokens:** When `--reasoning` is enabled on every parallel branch (`gemini-2.5-flash-lite`, `claude-haiku-4.5`, `nemotron-3.5-lightning`), each branch thinks separately—increasing output tokens. Even with `--reasoning` passed on the CLI, models that do not emit separate thinking tokens (`gpt-4.1-mini`, `deepseek-chat`, `llama-3.3-70b-instruct`, `gpt-4o-mini`, `gemma-3-4b-it`, `gpt-4.1-nano`) cut *total* tokens (`in + out`) by `-41.8%` to `-50.6%`.
 - **API latency vs. local inference:** Over remote HTTP APIs, running 2–3 branches adds round-trip latency compared to a single `flat` call.
 - **Scope limits:** `N=40` puzzles per model is a compact tactical benchmark, single-FEN puzzles don't test multi-ply handoffs (that's why the `N=90` sequential suite exists), and `google/gemini-3-flash-preview` was omitted from the `HEAD` `N=40` re-run after hitting OpenRouter's `402` credit limit.
 
