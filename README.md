@@ -4,12 +4,12 @@ Most agentic skill setups either stuff every instruction into one monolithic pro
 
 ```mermaid
 flowchart LR
-    P["Position (FEN)"] --> OB{"Opening book?"}
-    OB -->|"Yes"| BK["Book move (0 LLM tokens)"]
-    OB -->|"No"| FE["Extract board features + tactics (Python, 0 tok)"]
-    FE --> R["Route 2–3 short skills (<=50 lines each)"]
-    R --> SK["Run isolated branches + compact handoff"]
-    SK --> ARB["Deterministic arbiter + JSONL trace"]
+    IN["Start Context: FEN + prev handoff (<=240 chars)"] --> OB{"Opening book? (0 tok)"}
+    OB -->|"Hit"| BK["Book move (0 LLM calls)"]
+    OB -->|"Miss"| FE["Python Prep (0 tok): features + tactical graph + router (prunes 8–9 of 11 skills)"]
+    FE --> SK["Isolated Branches: 2–3 calls x 1 micro-skill (<=50 lines) + leak check"]
+    SK --> ARB["Arbiter (0 tok): filter refuted moves, consensus or escalation"]
+    ARB --> OUT["End Output: UCI move + sanitized handoff (<=240 chars) + JSONL trace"]
 ```
 
 ---
