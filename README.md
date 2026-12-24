@@ -73,6 +73,31 @@ A typical skill (`skills/tactics_forcing.SKILL.md`) is ~20 lines of concrete che
 
 ---
 
+## Model Selection, Error Profiles & What's Next
+
+Because every model is evaluated on the same harness, you can pick the cheapest model that meets your accuracy bar—and see *how* each one fails (`dag` arm, `N=40`):
+
+| Model | Exact / `SF30` | Format Fails | Tactical Blunders | Endgame (`N=7`) | Middlegame (`N=33`) | Best Fit & Failure Mode |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `google/gemini-3-flash-preview` | `31/40` / `29` | `0` | `8` | `5/7` (`106` cp) | `26/33` (`171` cp) | Best accuracy; use `--escalation-reasoning` instead of all-branch reasoning |
+| `deepseek/deepseek-chat` | `19/40` / `19` | `0` | `21` | `2/7` (`558` cp) | `17/33` (`1105` cp) | Best cost/accuracy (`-42.8%` total tokens); misses deep endgames |
+| `openai/gpt-4.1-mini` | `19/40` / `19` | `0` | `21` | `3/7` (`426` cp) | `16/33` (`934` cp) | Matches DeepSeek on accuracy (`-43.9%` total tokens); clean JSON |
+| `anthropic/claude-haiku-4.5` | `18/40` / `17` | `2` | `20` | `1/7` (`526` cp) | `17/33` (`820` cp) | Strong middlegame; `dag` cuts format drift (`7`/`6` -> `2`), weak endgames |
+| `google/gemini-2.5-flash-lite` | `17/40` / `17` | `1` | `22` | `2/7` (`508` cp) | `15/33` (`1195` cp) | Fast budget option; thinking tokens eat into savings |
+| `openai/gpt-4o-mini` | `17/40` / `16` | `0` | `23` | `2/7` (`517` cp) | `15/33` (`1491` cp) | `+5 pp` lift from `dag`, `-44.1%` total tokens; misses forcing tactics |
+| `meta-llama/llama-3.3-70b-instruct` | `15/40` / `14` | `1` | `24` | `0/7` (`751` cp) | `15/33` (`1432` cp) | Solid open-weights middlegame, `0/7` endgames |
+| `openai/gpt-4.1-nano` | `15/40` / `15` | `0` | `25` | `3/7` (`310` cp) | `12/33` (`1881` cp) | Clean schema & decent endgames, drops sharp tactics |
+| `google/gemma-3-4b-it` | `8/40` / `8` | `1` | `31` | `1/7` (`786` cp) | `7/33` (`2585` cp) | Needs `dag` (`4x` over `flat`); still too small for tactical calculation |
+| `nvidia/nemotron-3.5-lightning` | `5/40` / `5` | `36` | `0` | `1/7` (`779` cp) | `4/33` (`2949` cp) | Truncates inside `2048`-tok reasoning cap (`36/40`); needs `>= 4096` |
+
+### Recommendations & Next Steps
+
+- **For production routing:** Pair a fast non-thinking branch model (`deepseek-chat` or `gpt-4.1-mini`) with reasoning enabled *only* on arbiter conflicts (`--escalation-reasoning`), or use `gemini-3-flash-preview` when accuracy matters most.
+- **Deterministic short-circuiting:** Right now `DAGRunner` still calls the LLM even when Python tactical search (`build_combination_graph`) already found a forced win (`12/40` puzzles). Skipping LLM calls on high-confidence deterministic wins (just like `opening_book`) is the clearest next optimization.
+- **Calibrated Elo ladder:** [`evals/elo_ratings.py`](evals/elo_ratings.py) already implements `StockfishAnchor` (`UCI_LimitStrength`) and Bradley-Terry MLE Elo with bootstrap 95% CIs; running a multi-anchor Stockfish match (`UCI_Elo` 1320–2000) across the top models is the natural next benchmark to attach calibrated Elo ratings alongside puzzle accuracy.
+
+---
+
 ## Trade-Offs (What Doesn't Work for Free)
 
 - **Thinking models spend more output tokens:** When `--reasoning` is enabled on every parallel branch (`3-Flash`, `Flash-Lite`, `Haiku 4.5`), each branch thinks separately—roughly doubling output tokens (`+11.6%` total tokens on `3-Flash`). In production, keep branches non-reasoning and reserve reasoning only for arbiter escalation.
