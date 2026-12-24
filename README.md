@@ -99,19 +99,25 @@ Every model is evaluated on the same `HEAD` harness (`dag` arm, `N=40`), making 
 | `openai/gpt-4.1-nano` | `14/40` / `14` | `0` | `25` / `1` | `6/14` (`245` cp) | `8/26` (`1165` cp) | Clean JSON, struggles on sharp middlegame tactics (`dag` trails `flat_with_graph`) |
 | `nvidia/nemotron-3.5-lightning` | `14/40` / `14` | `25` | `1` / `0` | `4/14` (`1129` cp) | `11/26` (`1607` cp) | `25/40` still truncate inside `4096`-tok reasoning cap (`by_game_type` counts 1 lucky fallback) |
 
-### Recommendations & Next Steps
-
-- **For production routing:** Use `openai/gpt-4.1-mini` (or `meta-llama/llama-3.3-70b-instruct` for open-weights) on branches, reserving reasoning for arbiter conflicts (`--escalation-reasoning`).
-- **Deterministic short-circuiting:** `DAGRunner` still calls the LLM even when Python tactical search (`build_combination_graph`) already found a forced win (`14/40` puzzles). Skipping LLM calls on high-confidence deterministic wins (just like `opening_book`) is the clearest next optimization—while the remaining `26/40` puzzles still require the model, where DAG routing adds `+4.4 pp` over `flat_with_graph` (`48.8%` vs `44.4%`) at `-49.3%` fewer input tokens across the 8-model cohort.
-- **Calibrated Elo ladder:** [`evals/elo_ratings.py`](evals/elo_ratings.py) implements `StockfishAnchor` (`UCI_LimitStrength`) and Bradley-Terry MLE Elo with 95% CIs; running a multi-anchor Stockfish gauntlet (`UCI_Elo` 1320–2000) across reasoning-enabled models is the natural next benchmark.
-
 ---
 
 ## Trade-Offs (What Doesn't Work for Free)
 
-- **Thinking models spend more output tokens:** When `--reasoning` is enabled on every parallel branch (`gemini-2.5-flash-lite`, `claude-haiku-4.5`, `nemotron-3.5-lightning`), each branch thinks separately—increasing output tokens. Even with `--reasoning` passed on the CLI, models that do not emit separate thinking tokens (`gpt-4.1-mini`, `deepseek-chat`, `llama-3.3-70b-instruct`, `gpt-4o-mini`, `gemma-3-4b-it`, `gpt-4.1-nano`) cut *total* tokens (`in + out`) by `-41.8%` to `-50.6%`.
+- **Thinking models spend more output tokens when `--reasoning` runs on every branch:** On `gemini-2.5-flash-lite` (`+3.0%` total) and `nemotron-3.5-lightning` (`+44.4%` total), parallel branches multiply internal thinking tokens. Even with `--reasoning` passed on the CLI, models that do not emit separate thinking tokens (`gpt-4.1-mini`, `deepseek-chat`, `llama-3.3-70b-instruct`, `gpt-4o-mini`, `gemma-3-4b-it`, `gpt-4.1-nano`) cut *total* tokens (`in + out`) by `-41.8%` to `-50.6%`.
 - **API latency vs. local inference:** Over remote HTTP APIs, running 2–3 branches adds round-trip latency compared to a single `flat` call.
 - **Scope limits:** `N=40` puzzles per model is a compact tactical benchmark, single-FEN puzzles don't test multi-ply handoffs (that's why the `N=90` sequential suite exists), and `google/gemini-3-flash-preview` was omitted from the `HEAD` `N=40` re-run after hitting OpenRouter's `402` credit limit.
+
+---
+
+## Summary & Recommendations
+
+**Bottom line:** Across 8 standard models (`N=320`/arm), `dag` delivers the highest accuracy (**`48.8%`** vs `44.4%` `flat_with_graph` vs `27.5%` `flat`) while cutting **`-49.3%` input tokens** and **`-34.3%` total tokens**. Even including `nemotron-3.5-lightning` (`N=360`/arm), `dag` leads at **`47.2%`** (`-35.2%` input, `-6.8%` total).
+
+**What to do in practice:**
+1. **Compute options cheap, reason once on conflict:** Do not enable `--reasoning` on every parallel branch—run fast non-thinking models (`openai/gpt-4.1-mini`, `deepseek/deepseek-chat`, or `meta-llama/llama-3.3-70b-instruct`) to generate branch proposals and trigger reasoning **once** only when the arbiter flags a conflict (`--escalation-reasoning`).
+2. **Short-circuit deterministic wins:** Skip LLM calls completely whenever Python tactical search (`build_combination_graph`) already found a forced win (`14/40` puzzles here, just like `opening_book`), reserving model calls for the remaining `26/40` positions where `dag` adds `+4.4 pp` over `flat_with_graph` at `-49.3%` input tokens.
+3. **Mandatory for small or schema-strict models:** When deploying smaller models (`gemma-3-4b-it`: `10.0% -> 42.5%`) or models prone to JSON drift (`claude-haiku-4.5`: `0` format failures in `dag`), isolate one micro-skill per call instead of stuffing a monolith.
+4. **Next benchmark:** Run a calibrated Stockfish `UCI_LimitStrength` Elo gauntlet ([`evals/elo_ratings.py`](evals/elo_ratings.py)) with reasoning-enabled escalation to measure Elo gains alongside puzzle accuracy.
 
 ---
 
