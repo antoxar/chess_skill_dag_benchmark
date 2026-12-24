@@ -1,0 +1,96 @@
+{
+  "puzzles_path": "data/lichess_100_puzzles.json",
+  "puzzle_set_sha256": "sha256:aeeb762ae84b93a043779065d0a9a71bf5403734e7886a4019a2f369919346bb",
+  "seed": 42,
+  "n_sampled": 40,
+  "mock": false,
+  "stockfish_used": true,
+  "arms": [
+    "dag"
+  ],
+  "models": {
+    "nvidia/nemotron-3.5-lightning": {
+      "group": "open",
+      "serving_stack": "openrouter",
+      "quantization": "api",
+      "reasoning_effort": "enabled",
+      "arms": {
+        "dag": {
+          "accuracy": 0.35,
+          "correct": 14,
+          "total": 40,
+          "wilson_95_ci": [
+            0.2213,
+            0.5049
+          ],
+          "sf_within_margin_correct": 14,
+          "total_tokens_in": 470258,
+          "total_tokens_out": 624022,
+          "total_tokens_all": 1094280,
+          "avg_tokens_all_per_decision": 27357.0,
+          "fallback_rate": 0.3,
+          "failure_breakdown": {
+            "correct": 14,
+            "illegal_or_format_failure": 25,
+            "legal_blunder": 1,
+            "wrong_but_reasonable": 0
+          },
+          "by_game_type": {
+            "endgame": {
+              "total": 14,
+              "correct": 4,
+              "accuracy": 0.2857,
+              "sf_within_margin_correct": 4,
+              "avg_cp_loss": 1128.8,
+              "avg_tokens_in": 11465.6
+            },
+            "tactical_middlegame": {
+              "total": 26,
+              "correct": 11,
+              "accuracy": 0.4231,
+              "sf_within_margin_correct": 10,
+              "avg_cp_loss": 1606.6,
+              "avg_tokens_in": 11913.1
+            }
+          },
+          "context_factor": {
+            "eviction_events": 0,
+            "handoff_used_count": 0,
+            "by_color": {
+              "white": {
+                "total": 20,
+                "correct": 8,
+                "accuracy": 0.4
+              },
+              "black": {
+                "total": 20,
+                "correct": 7,
+                "accuracy": 0.35
+              }
+            },
+            "avg_tokens_in_first_half": 12376.1,
+            "avg_tokens_in_second_half": 11136.8,
+            "peak_tokens_in_branch": 6568
+          }
+        }
+      },
+      "overall_by_game_type": {
+        "endgame": {
+          "total": 14,
+          "correct": 4,
+          "accuracy": 0.2857
+        },
+        "tactical_middlegame": {
+          "total": 26,
+          "correct": 11,
+          "accuracy": 0.4231
+        }
+      },
+      "paired_mcnemar_flat_vs_dag": null,
+      "paired_mcnemar_flat_with_graph_vs_dag": null,
+      "paired_mcnemar_flat_vs_dag_no_tools": null,
+      "disagreements_flat_vs_dag": []
+    }
+  },
+  "open_vs_closed_interaction": {}
+}

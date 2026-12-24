@@ -88,7 +88,7 @@ Because every model is evaluated on the same harness, you can pick the cheapest 
 | `meta-llama/llama-3.3-70b-instruct` | `15/40` / `14` | `1` | `24` | `0/7` (`751` cp) | `15/33` (`1432` cp) | Solid open-weights middlegame, `0/7` endgames |
 | `openai/gpt-4.1-nano` | `15/40` / `15` | `0` | `25` | `3/7` (`310` cp) | `12/33` (`1881` cp) | Clean schema & decent endgames, drops sharp tactics |
 | `google/gemma-3-4b-it` | `8/40` / `8` | `1` | `31` | `1/7` (`786` cp) | `7/33` (`2585` cp) | Needs `dag` (`4x` over `flat`); still too small for tactical calculation |
-| `nvidia/nemotron-3.5-lightning` | `5/40` / `5` | `36` | `0` | `1/7` (`779` cp) | `4/33` (`2949` cp) | Truncates inside `2048`-tok reasoning cap (`36/40`); needs `>= 4096` |
+| `nvidia/nemotron-3.5-lightning` | `5/40` / `5` | `36` | `0` | `1/7` (`779` cp) | `4/33` (`2949` cp) | Truncates at `2048` (`36/40`); at `4096` jumps to `14/40` (`35%`, [trace](traces/reason_40_nemotron_dag_4096.json)) |
 
 ### Recommendations & Next Steps
 
