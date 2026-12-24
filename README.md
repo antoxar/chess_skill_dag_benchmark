@@ -38,18 +38,19 @@ flowchart TD
 
 ---
 
-## What Happened When We Tested It
+## Benchmark Results
 
-We compared three arms across **9 models on OpenRouter** (`N=40` puzzles/model, `seed=42`, `--no-opening-book`, `--reasoning`, `max_tokens=4096`, Stockfish `<= 30 cp` check):
+**Setup:** 9 models on OpenRouter, `N=40` puzzles/model (`seed=42`, `--no-opening-book`, `--reasoning`, `max_tokens=4096`), verified with exact match and Stockfish (`SF30`: `<= 30 cp`), plus a 90-ply sequential test.
 
-1. **`flat`:** All 11 chess skills in one monolithic prompt.
-2. **`flat_with_graph`:** The same monolith plus deterministic tactical search (`build_combination_graph`).
-3. **`dag`:** Feature-gated routing + pruned branches + tactical graph + arbiter.
+**Arms compared:**
+- **`flat`** — all 11 domain skills in one monolithic prompt.
+- **`flat_with_graph`** — same monolith + Python tactical search (`build_combination_graph`).
+- **`dag`** — routed + pruned micro-skills + tactical graph + deterministic arbiter.
 
-**Three things stood out immediately:**
-- **Code beats prompts on sharp tactics:** Python tactical search alone finds `14/40` forced wins before the LLM is called. Adding that graph lifts `flat` from `27.5%` to `44.4%` (`flat_with_graph`), and routing it through `dag` pushes the 8-model cohort to **`48.8%`** (`+4.4 pp` over `flat_with_graph`) at **`-49.3%` input tokens** and **`-34.3%` total tokens**.
-- **Small models drown in monoliths:** Strong models can mostly ignore irrelevant rules; small ones cannot. Isolating one short skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat` (`10.0% -> 42.5%`)** and **`2.43x` over `flat_with_graph` (`17.5% -> 42.5%`)**, while `claude-haiku-4.5` drops to **`0` format failures**.
-- **Running `--reasoning` on every branch is a trap on thinking models:** On `gemini-2.5-flash-lite` (`+3.0%` total) and `nemotron-3.5-lightning` (`+44.4%` total), parallel branches multiply internal thinking tokens. On the other 7 models, `dag` cuts *total* tokens (`in + out`) by **`-21.8%` to `-50.6%`**.
+**Key takeaways:**
+- **Code beats prompts on sharp tactics:** Python tactical search alone finds `14/40` forced wins before the LLM is called. Adding it lifts the 8-model cohort from `27.5%` (`flat`) to `44.4%` (`flat_with_graph`), and routing through `dag` reaches **`48.8%`** (`+4.4 pp`, winning or tying on `6/8` standard models) at **`-49.3%` input** and **`-34.3%` total tokens**.
+- **Small models drown in monoliths:** Isolating one short skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat`** (`10.0% -> 42.5%`) and **`2.43x` over `flat_with_graph`** (`17.5% -> 42.5%`), and drops `claude-haiku-4.5` from `1` to `0` format failures.
+- **Parallel `--reasoning` is a trap on thinking models:** On `gemini-2.5-flash-lite` (`+3.0%` total) and `nemotron-3.5-lightning` (`+44.4%` total), branching multiplies internal thinking tokens. On the other 7 models, `dag` cuts total tokens by **`-21.8%` to `-50.6%`**.
 
 | Model | `flat` | `flat_with_graph` | `dag` | Tokens (`dag` vs graph) | Trace |
 | :--- | :--- | :--- | :--- | ---: | :--- |
@@ -109,28 +110,12 @@ Splitting a prompt only helps if you can trust each piece and change one skill w
 
 ---
 
-## Why This Method Works in Practice
+## Extend & Reuse
 
-Across the 8 standard models (`N=320`/arm), `dag` achieves the highest accuracy (**`48.8%`** vs `44.4%` `flat_with_graph` vs `27.5%` `flat`) at **`-49.3%` fewer input tokens** and **`-34.3%` fewer total tokens** (and **`47.2%`**, `-35.2%` input, `-6.8%` total across all 9 models including `nemotron-3.5-lightning`).
+Editing a monolithic prompt is guesswork: changing one paragraph can silently break another phase. Wrapping skills in a typed DAG turns prompt iteration into standard engineering—every node has a contract (`19/19` nodes, `7/7` edges), every `*.SKILL.md` is `sha256`-pinned in JSONL traces, and any failing step can be replayed offline with `src/replay.py` and backtested on `N >= 30` cases before merging.
 
-The same mechanics transfer directly to any multi-step agentic workflow:
-
-1. **Models degrade when drowning in irrelevant instructions:** Frontier models can mostly ignore unused sections of a large system prompt; smaller and cheaper models cannot. Isolating one `<= 50`-line micro-skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat`** (`10.0% -> 42.5%`) and eliminates JSON format drift on `claude-haiku-4.5` (`0` failures).
-2. **Deterministic code beats prose for state, routing, and verification:** State classification, tactical search (`build_combination_graph` finds `14/40` forced wins before any LLM call), and move refutation filtering cost `0` LLM tokens and never hallucinate. Prompts should only handle judgment calls that code cannot compute.
-3. **Bounded handoffs prevent context rot:** Passing a `<= 240`-char sanitized summary between steps instead of an ever-growing chat history keeps input size flat across 90+ plies and guarantees pruned instructions never leak across phases.
-4. **Reason once on conflict, not on every branch:** Enabling `--reasoning` on every parallel branch multiplies thinking tokens (`+3.0%` total on `flash-lite`, `+44.4%` on `nemotron`). Running fast non-thinking models (`gpt-4.1-mini`, `deepseek-chat`, `llama-3.3-70b-instruct`) on branches and triggering reasoning **once** at the arbiter on disagreement (`--escalation-reasoning`) keeps latency and cost down while preserving accuracy on hard cases.
-
-### Why Use a Wrapper Like This
-
-Prompt engineering in a monolith fails silently: editing one paragraph can break an unrelated phase, and you have no way to isolate which instruction caused a regression. Wrapping your skills in a typed DAG turns prompt iteration into standard software engineering:
-- Every node has a unit-tested contract (`19/19` nodes, `7/7` edges).
-- Every skill file is `sha256`-pinned in immutable JSONL traces.
-- Any failing step can be replayed offline in isolation (`src/replay.py`) and backtested on `N >= 30` cases before merging.
-
-### Build the Same Setup for Your Own Domain
-
-To split your own oversized `SKILL.md` or system prompt into a verified micro-skill DAG with node contracts and replay evals, use the companion skill:
-- **[`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder)** — reusable skill and evaluation template (`evals/node_eval_template.py`) for designing, gating, and testing DAG-routed skill graphs.
+To build the same state-routed micro-skill DAG for your own domain, use the companion skill:
+- **[`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder)** — reusable skill and evaluation template (`evals/node_eval_template.py`) for splitting oversized prompts into verified micro-skill DAGs.
 
 ## License
 
