@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -506,9 +507,139 @@ class OpenAICompatibleClient:
         }
 
 
+class AgyCliClient:
+    """Isolated Antigravity CLI client for ``agy:<model_name>`` evaluations."""
+
+    def __init__(self, config: LLMConfig) -> None:
+        self.config = config
+        self.call_count = 0
+        self._cwd = Path("/tmp/chess_agy_isolated")
+        self._cwd.mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def _strip_prefix(model_name: str) -> str:
+        return model_name[4:] if model_name.startswith("agy:") else model_name
+
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        model: str | None = None,
+        meta: dict[str, Any] | None = None,
+        reasoning_enabled: bool | None = None,
+    ) -> dict[str, Any]:
+        del meta, reasoning_enabled
+        target_model = self._strip_prefix(model or self.config.model)
+        prompt_text = "\n\n".join(
+            f"[{m.get('role', 'user').upper()}]\n{m.get('content', '')}" for m in messages
+        )
+        start = time.perf_counter()
+        self.call_count += 1
+        cmd = [
+            "agy",
+            "--no-server",
+            "--sandbox",
+            "--disable-slash-commands",
+            "--model",
+            target_model,
+            "--output-format",
+            "json",
+            f"-p={prompt_text}",
+        ]
+        raw_text = "{}"
+        tokens_out = 0
+        reasoning_tokens = 0
+        for attempt in range(2):
+            try:
+                proc = subprocess.run(
+                    cmd,
+                    cwd=str(self._cwd),
+                    capture_output=True,
+                    text=True,
+                    timeout=self.config.timeout_s,
+                )
+                stdout = (proc.stdout or "").strip()
+                if proc.returncode == 0 and stdout:
+                    outer = json.loads(stdout.splitlines()[-1])
+                    raw_text = str(outer.get("response") or "{}")
+                    usage = outer.get("usage") or {}
+                    tokens_out = int(usage.get("output_tokens") or 0)
+                    reasoning_tokens = int(usage.get("thinking_tokens") or 0)
+                    break
+            except Exception:
+                if attempt == 0:
+                    time.sleep(1.0)
+        latency_ms = round((time.perf_counter() - start) * 1000.0, 3)
+        parsed = _extract_json_object(raw_text)
+        tokens_in = _estimate_tokens(prompt_text)
+        if not tokens_out:
+            tokens_out = _estimate_tokens(raw_text)
+        return {
+            "raw_text": raw_text,
+            "parsed": parsed,
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "reasoning_tokens": reasoning_tokens,
+            "latency_ms": latency_ms,
+        }
+
+    def escalate(
+        self,
+        fen: str,
+        compact_handoffs: list[dict[str, Any]],
+        model: str | None = None,
+        ply: int = 20,
+        stage_cfg: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        board = chess.Board(fen)
+        legal_moves = sorted(m.uci() for m in board.legal_moves)
+        cfg = stage_cfg if stage_cfg is not None else {
+            "include_forcing": True,
+            "use_combo_graph": True,
+            "use_historical_motifs": True,
+            "use_middlegame_patterns": True,
+            "use_endgame_patterns": True,
+            "combo_max_branches": 5,
+        }
+        esc_ctx = format_stage_context(
+            fen,
+            classify_game_phase(extract_features(fen, ply=ply), ply=ply),
+            "tactics_forcing",
+            cfg,
+        )
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "You are the chess escalation arbiter. Resolve the conflict using ONLY the FEN, "
+                    "legal moves, and compact branch summaries. Return strict JSON: "
+                    '{"move": "<uci>", "reason": "<short reason>"}.'
+                ),
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"FEN: {fen}\n"
+                    f"{esc_ctx}\n"
+                    f"legal_moves: {' '.join(legal_moves)}\n"
+                    f"compact_handoffs: {json.dumps(compact_handoffs, ensure_ascii=False)}"
+                ),
+            },
+        ]
+        result = self.complete(messages, model=model or self.config.escalation_model)
+        parsed = result["parsed"]
+        return {
+            "move": str(parsed.get("move", "")).strip(),
+            "tokens_in": result["tokens_in"],
+            "tokens_out": result["tokens_out"],
+            "latency_ms": result["latency_ms"],
+        }
+
+
 def build_llm_client(config: LLMConfig) -> LLMClientProtocol:
     if config.mock:
         return MockLLMClient()
+    if config.model.startswith("agy:") or config.base_url == "agy://cli":
+        return AgyCliClient(config)
     return OpenAICompatibleClient(config)
 
 

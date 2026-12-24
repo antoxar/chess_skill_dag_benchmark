@@ -48,6 +48,17 @@ flowchart LR
 | **8-Model Total** (excl. Nemotron, `N=320`/arm) | `88/320` (`27.5%`, `SF30=85`) | `142/320` (`44.4%`, `SF30=132`) | **`156/320` (`48.8%`, `SF30=143`)** | **`-49.3%` in** (`-34.3%` tot) | First 8 committed traces |
 | **9-Model Total** (all `HEAD` runs, `N=360`/arm) | `93/360` (`25.8%`, `SF30=89`) | `156/360` (`43.3%`, `SF30=145`) | **`170/360` (`47.2%`, `SF30=157`)** | **`-35.2%` in** (`-6.8%` tot) | All 9 committed traces |
 
+### Stronger Reasoning Models (`N=40`, same `seed=42` puzzles, Antigravity CLI)
+
+Stronger thinking models solve far higher-Elo tactical puzzles (`82.5%–95.0%` vs `35.0%–60.0%` above) because deeper multi-ply reasoning handles the `26/40` positions beyond Python search—while DAG routing still cuts their chess prompt input by `-61.9%` to `-66.3%` (at `+12.4%` to `+28.8%` total tokens from per-branch thinking):
+
+| Model | `flat` | `flat_with_graph` | `dag` | Tokens (`dag` vs graph) | Trace |
+| :--- | :--- | :--- | :--- | ---: | :--- |
+| `agy:Gemini Neon (Medium)` | `36/40` (`90.0%`, `2` fail) | `34/40` (`85.0%`, `3` fail) | **`38/40` (`95.0%`, `SF30=35`, `1` fail)** | **`-66.3%` in** (`+28.8%` tot) | [json](traces/reason_40_agy_neon_3arm.json) |
+| `agy:Gemini Hydrogen (Medium)` | `28/40` (`70.0%`, `1` fail) | **`34/40` (`85.0%`)** | `33/40` (`82.5%`, `SF30=30`) | **`-61.9%` in** (`+12.4%` tot) | [json](traces/reason_40_agy_hydrogen_3arm.json) |
+
+*(Input tokens above measure chess prompt tokens via `_estimate_tokens`; `out` uses Antigravity CLI `output_tokens` including thinking.)*
+
 On a **90-ply sequential benchmark** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning), `dag` scores `40/90` (`44.4%`, `SF30=68`) vs `flat` `37/90` (`41.1%`, `SF30=64`) using **`-53.1%` fewer input tokens** ([trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
 
 <details>
