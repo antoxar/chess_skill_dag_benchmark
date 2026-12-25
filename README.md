@@ -6,6 +6,26 @@ Benchmark testing whether deterministic preprocessing, narrow skill routing, and
 - **Cost & reasoning:** Keeping branches non-thinking and enabling reasoning only on arbiter conflicts cuts total tokens by **53.3%** across the 10-model cohort (**58.7%** on reasoning-capable models).
 - **Reproduce:** Setup, CLI commands, and trace replay live in [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
+## Architecture
+
+```mermaid
+flowchart TD
+    IN["Start State: FEN + prev handoff (≤240 chars, no chat history)"]
+    IN --> PY["Deterministic Python Prep (0 LLM tokens):<br/>features.py + tactical graph + router.py"]
+
+    PY -->|"verified_wins (auto-override)"| OUT["End Output (0 LLM tokens on fast-path):<br/>UCI move + sanitized handoff (≤240 chars) + JSONL trace"]
+    PY -->|"Pruned (8–9 of 11 skills)"| PRUNED["Excluded from prompt (0 tokens, 0 distraction)"]
+    PY -->|"Active branch 1 (non-think)"| B1["LLM Call 1 (Isolated Frame):<br/>Skill A (≤50 lines) + Board/Tactics + Handoff"]
+    PY -->|"Active branch 2 (non-think, DAG)"| B2["LLM Call 2 (Isolated Frame):<br/>Skill B (≤50 lines) + Board/Tactics + Handoff"]
+
+    B1 -->|"move_1, plan, conf"| ARB["Arbiter (0 LLM tokens):<br/>filter refuted moves → consensus / priority rule"]
+    B2 -->|"move_2, plan, conf"| ARB
+
+    ARB -->|"Resolved (0 extra tokens)"| OUT
+    ARB -->|"Conflict"| ESC["1-Pass Escalation (1 LLM call, optional reasoning):<br/>resolve competing candidates"]
+    ESC --> OUT
+```
+
 ## The Problem
 
 Most agentic skill setups fail in one of two ways: they stuff every instruction into a single monolithic prompt, or they retrieve text chunks via semantic RAG and drop them into the same context window. Both break in two places:
@@ -26,25 +46,6 @@ Everything is contract-tested (19/19 nodes, 7/7 edges), `sha256`-pinned, and log
 
 Open-ended text benchmarks let plausible prose hide broken routing. Chess gives every state a compact representation (`FEN`), natural phase boundaries (opening, middlegame, endgame), and an exact oracle (ground-truth move + Stockfish centipawn loss)—making routing regressions and token overhead measurable to the single ply.
 
-## Architecture
-
-```mermaid
-flowchart TD
-    IN["Start State: FEN + prev handoff (≤240 chars, no chat history)"]
-    IN --> PY["Deterministic Python Prep (0 LLM tokens):<br/>features.py + tactical graph + router.py"]
-
-    PY -->|"Pruned (8–9 of 11 skills)"| PRUNED["Excluded from prompt (0 tokens, 0 distraction)"]
-    PY -->|"Active branch 1"| B1["LLM Call 1 (Isolated Frame):<br/>Skill A (≤50 lines) + Board/Tactics + Handoff"]
-    PY -->|"Active branch 2"| B2["LLM Call 2 (Isolated Frame):<br/>Skill B (≤50 lines) + Board/Tactics + Handoff"]
-
-    B1 -->|"move_1, plan, conf"| ARB["Arbiter (0 LLM tokens):<br/>filter refuted moves → consensus / priority rule"]
-    B2 -->|"move_2, plan, conf"| ARB
-
-    ARB -->|"Resolved (0 extra tokens)"| OUT["End Output:<br/>UCI move + sanitized handoff (≤240 chars) + JSONL trace"]
-    ARB -->|"Conflict"| ESC["Single-pass Escalation (1 LLM call):<br/>resolve competing candidates"]
-    ESC --> OUT
-```
-
 ## Benchmark Results
 
 **Setup:** 10 models on OpenRouter, `N=40` puzzles/model (`seed=42`, `--no-opening-book`, `max_tokens=4096`). `--reasoning` was passed to 9 models (3 emitted reasoning tokens; 6 ignored it as non-thinking) and disabled on `nvidia/nemotron-3.5-lightning` at `max_tokens=1024` (where branch reasoning caused 25/40 format failures)—giving 10 models total: 4 reasoning-capable (with Nemotron tested in non-thinking mode for the 3-arm study run) and 6 non-thinking models. Verified with exact match and Stockfish (`SF30`: ≤30 cp). All token `%` deltas are relative to `flat + graph`.
@@ -62,6 +63,8 @@ flowchart TD
 - **Reasoning belongs on conflicts, not every branch:** Running `--reasoning` on every branch (`dag (study)`) burns **+98.6% more output tokens** on the 4 reasoning-capable models for only +1.9 pp over `--escalation-reasoning` (57.5% vs 55.6%) and can break JSON formatting.
 
 ### 1. Summary Accuracy (`N=40` puzzles/model, recommended policy)
+
+![Exact-Match Puzzle Accuracy](docs/accuracy_chart.svg)
 
 | Model | `flat` | `flat + graph` | `dag` (rec.) | Delta vs `flat + graph` | Traces |
 | :--- | :---: | :---: | :---: | :---: | :--- |
