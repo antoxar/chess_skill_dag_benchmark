@@ -52,10 +52,10 @@ In a separate 3-model ablation on the main puzzle set, executing `verified_wins`
 
 ### Stockfish Championship Matches
 
-- `Gemini Carbon` scored 1.5/4 against SF 2200, estimating 2107 Elo over 40-ply adjudicated games.
-- `Gemini Neon` scored 6.0/8 against SF 1320 and SF 1800, estimating 1832 Elo over 40-ply adjudicated games.
-- `Gemini Hydrogen` scored 5.5/8 against SF 1320 and SF 1800, estimating 1761 Elo over 40-ply adjudicated games.
-- `gemini-3-flash-preview` scored 3-0-21 against SF 1320–2000, estimating 1189 Elo, and 1.0/2.0 against SF 1350 over 80 plies.
+- `Gemini Neon` (`HEAD DAG`) scored `7.0/8` across SF 1350, 1800, 2100, and 2400, estimating 2477 Elo with checkmates at SF 2100 and SF 2400.
+- `Gemini Carbon` scored `1.5/4` against SF 2200, estimating 2107 Elo over 40-ply adjudicated games.
+- `Gemini Hydrogen` scored `5.5/8` against SF 1320 and SF 1800, estimating 1761 Elo over 40-ply adjudicated games, plus `1.5/2` vs SF 1350 on `HEAD DAG`.
+- `gemini-3-flash-preview` scored `3-0-21` against SF 1320–2000, estimating 1189 Elo, and `1.0/2.0` against SF 1350 over 80 plies.
 
 ## Limitations
 
@@ -66,7 +66,7 @@ In a separate 3-model ablation on the main puzzle set, executing `verified_wins`
 - Enabling reasoning on all branches increases output tokens by 98.6% on the 4 reasoning models and caused 25 of 40 format failures on `nemotron-3.5-lightning`.
 - Multi-branch `dag` makes 2 to 3 parallel calls per ply plus optional escalation instead of 1 call, affecting latency and rate limits.
 - `router_only`, `graph_auto_override`, and the `1800–2500` held-out check cover 3 models at 40 puzzles on a single seed.
-- Championship Elo estimates for `Carbon`, `Neon`, and `Hydrogen` rely on 4 to 8 games adjudicated at 40 plies with wide confidence intervals.
+- Championship Elo estimates rely on 4 to 8 games per model with cutoff adjudications and wide confidence intervals.
 
 ## Reproduce & References
 
