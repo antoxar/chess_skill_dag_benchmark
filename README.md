@@ -22,6 +22,16 @@ Everything is contract-tested (`19/19` nodes, `7/7` edges), `sha256`-pinned, and
 
 > Setup, CLI commands, and trace replay: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
+## Evaluation Philosophy: Deterministic Environments
+
+We evaluate context-switching and DAG orchestration on environments with **verifiable, finite outcomes** (e.g., chess engines with fixed FEN states, test-driven code tasks, or reproducible simulation snapshots) rather than open-ended text prompts.
+
+These environments expose architectural flaws immediately because they provide:
+
+1. **Verifiable Ground Truth:** No room for plausible-sounding hallucinations. An action is either valid and improves the objective score (e.g., Stockfish / Alpha-Beta evaluation, unit-test pass rate) or it fails.
+2. **Phase-Based Context Switching (DAG Topology):** Distinct phases—such as opening book, middlegame, and endgame in chess—map directly to dynamic skill loading and KV-cache block switching without bloating the global prompt.
+3. **Strict Reproducibility:** Fixing the initial state (FEN, repo commit, or tick snapshot) allows deterministic regression testing across architecture changes, measuring exact deltas in **score**, **token overhead**, and **cache hit rate**.
+
 ---
 
 ## Architecture
@@ -88,7 +98,8 @@ On a **90-ply sequential game test** ([`data/past_games_sequences.json`](data/pa
 
 </details>
 
-> **Elo Re-run:** Full-game Stockfish `UCI_Elo` matches ([`evals/elo_ratings.py`](evals/elo_ratings.py)) were previously run on an older tree and need a fresh re-run on `HEAD` to calibrate full-game Elo against Stockfish.
+> **Head-to-Head vs Stockfish `UCI_Elo=1350` (`HEAD`, 2-game White+Black, max 80 plies/game):**
+> `google/gemini-3-flash-preview` (`dag` + `1-pass esc`) scores **`1.0/2.0`** (`2` draws, `0` losses), `openai/gpt-4.1-mini` (`dag`) scores **`0.5/2.0`** (draw + ply-63 loss), `nvidia/nemotron-3.5-lightning` (`dag` non-think) scores **`0.5/2.0`** (draw + ply-45 loss), and `meta-llama/llama-3.3-70b-instruct` (`dag`) scores **`0.0/2.0`** (ply-28 + ply-41 losses). Full multi-tier Elo gauntlet (`evals/elo_ratings.py`) remains open for larger sample sizes.
 
 <details>
 <summary>Model Error Profiles (3rd-col `dag` arm, `N=40`: Exact + Format Fails + Legal Blunders + Reasonable = 40)</summary>
