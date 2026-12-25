@@ -99,7 +99,7 @@ On a **90-ply sequential game test** ([`data/past_games_sequences.json`](data/pa
 </details>
 
 > **Head-to-Head vs Stockfish `UCI_Elo=1350` (`HEAD`, 2-game White+Black, max 80 plies/game):**
-> `google/gemini-3-flash-preview` (`dag` + `1-pass esc`) scores **`1.0/2.0`** (`2` draws, `0` losses), `openai/gpt-4.1-mini` (`dag`) scores **`0.5/2.0`** (draw + ply-63 loss), `nvidia/nemotron-3.5-lightning` (`dag` non-think) scores **`0.5/2.0`** (draw + ply-45 loss), and `meta-llama/llama-3.3-70b-instruct` (`dag`) scores **`0.0/2.0`** (ply-28 + ply-41 losses). Full multi-tier Elo gauntlet (`evals/elo_ratings.py`) remains open for larger sample sizes.
+> `google/gemini-3-flash-preview` (`dag` + `1-pass esc`) scores **`1.0/2.0`** (`2` draws, `0` losses; conflict escalation fired in Game 1 with `21.8k` vs `9.7k` output tokens), `openai/gpt-4.1-mini` (`dag`) scores **`0.5/2.0`** (draw + ply-63 loss), `nvidia/nemotron-3.5-lightning` (`dag` non-think) scores **`0.5/2.0`** (draw + ply-45 loss), `deepseek/deepseek-chat` (`dag`) scores **`0.0/2.0`** (ply-42 + ply-59 losses), and `meta-llama/llama-3.3-70b-instruct` (`dag`) scores **`0.0/2.0`** (ply-28 + ply-41 losses). Full multi-tier Elo gauntlet (`evals/elo_ratings.py`) remains open for larger sample sizes.
 
 <details>
 <summary>Model Error Profiles (3rd-col `dag` arm, `N=40`: Exact + Format Fails + Legal Blunders + Reasonable = 40)</summary>
