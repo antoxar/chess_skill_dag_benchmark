@@ -47,26 +47,28 @@ flowchart TD
 **Arms compared:**
 - **`flat`** — all 11 domain skills in one monolithic prompt.
 - **`flat_with_graph`** — same monolith + Python tactical search (`build_combination_graph`).
-- **`dag`** — routed + pruned micro-skills + tactical graph + deterministic arbiter.
+- **`dag`** — routed + pruned micro-skills + tactical graph + deterministic arbiter (`--reasoning` on 9 models, non-thinking `1024` tok on `nemotron-3.5-lightning`).
+- **`dag (1-pass esc)`** — non-thinking branches + **single-pass `--escalation-reasoning`** only when the arbiter hits a conflict (tested on the 4 thinking models).
 
 **Key takeaways:**
 - **Code beats prompts on sharp tactics:** Python tactical search alone finds `14/40` forced wins before the LLM is called. Adding it lifts the 10-model cohort from `31.5%` (`flat`) to `47.8%` (`flat_with_graph`), and routing through `dag` reaches **`51.8%`** (`207/400`, `SF30=190`, winning or tying on **`8/10` models**) at **`-49.4%` input** and **`-26.3%` total tokens**.
 - **Weak models drown in monoliths; strong models save half their input tokens:** Strong models can mostly filter out irrelevant monolith rules (`google/gemini-3-flash-preview`: `77.5% -> 80.0%`, `deepseek-chat`: `55.0% -> 52.5%`), while `dag` still cuts their input tokens by **`~50%`**. Smaller models cannot filter monoliths—isolating one short skill per call lifts `gemma-3-4b-it` **`4.25x` over `flat`** (`10.0% -> 42.5%`) and **`2.43x` over `flat_with_graph`** (`17.5% -> 42.5%`), and drops `claude-haiku-4.5` to **`0` format failures** (though ultra-tiny `gpt-4.1-nano` still trails `flat_with_graph` on sharp tactics: `35.0%` vs `47.5%`).
-- **Parallel `--reasoning` is a trap on thinking models:** Enabling `--reasoning` on every branch multiplies thinking tokens—`google/gemini-3-flash-preview` flips from `-51.1%` input to `+22.6%` total tokens, `gemini-2.5-flash-lite` to `+3.0%` total, `claude-haiku-4.5` to `-21.8%` total, and `nemotron-3.5-lightning` previously hit `25/40` truncations (`+44.4%` total). Running `nemotron-3.5-lightning` in non-thinking mode (`1024` tokens) eliminates all format drift (`0` fails, `47.5%`, **`-45.1%` total tokens**)—matching the other 6 non-thinking models (`-41.8%` to `-50.6%` total). In production, run non-thinking branches and escalate to reasoning once only on conflict (`--escalation-reasoning`).
+- **Reason once on conflict, never on parallel branches:** Running `--reasoning` on every branch multiplies thinking tokens (`gemini-3-flash-preview` flips to `+22.6%` total, `gemini-2.5-flash-lite` to `+3.0%` total, and `nemotron-3.5-lightning` previously truncated `25/40`). Switching to **1-pass conflict reasoning (`--escalation-reasoning`)** across the 4 thinking models (`N=160`) keeps accuracy at **`55.6%`** (`89/160` vs `51.9%` `flat_with_graph`) while slashing total tokens by **`-58.7%`** (`386k` vs `936k` `flat_with_graph`, and `2.3x` cheaper than all-branch `--reasoning`). On `gemini-3-flash-preview`, it hits the **exact same `32/40` (`80.0%`)** at **`-72.0%` total tokens** (`80.7k` vs `288.8k`) and `17x` faster (`2m35s` vs `43m46s`).
 
-| Model | `flat` | `flat_with_graph` | `dag` | Tokens (`dag` vs graph) | Trace |
-| :--- | :--- | :--- | :--- | ---: | :--- |
-| `google/gemini-3-flash-preview` | `26/40` (`65.0%`, `1` fail) | `31/40` (`77.5%`) | **`32/40` (`80.0%`, `SF30=30`)** | **`-51.1%` in** (`+22.6%` tot) | [json](traces/reason_40_3_flash_3arm.json) |
-| `openai/gpt-4.1-mini` | `13/40` (`32.5%`) | `22/40` (`55.0%`) | **`24/40` (`60.0%`)** | **`-52.2%` in** (`-50.6%` tot) | [json](traces/reason_40_gpt41_mini_3arm.json) |
-| `anthropic/claude-haiku-4.5` | `11/40` (`27.5%`) | `19/40` (`47.5%`, `1` fail) | **`21/40` (`52.5%`, `0` fail)** | **`-50.5%` in** (`-21.8%` tot) | [json](traces/reason_40_haiku_45_3arm.json) |
-| `deepseek/deepseek-chat` | `13/40` (`32.5%`) | **`22/40` (`55.0%`)** | `21/40` (`52.5%`) | **`-50.1%` in** (`-48.0%` tot) | [json](traces/reason_40_deepseek_chat_3arm.json) |
-| `google/gemini-2.5-flash-lite` | `13/40` (`32.5%`, `4` fail) | `15/40` (`37.5%`, `4` fail) | **`20/40` (`50.0%`, `5` fail)** | **`-44.8%` in** (`+3.0%` tot) | [json](traces/reason_40_flash_lite_3arm.json) |
-| `meta-llama/llama-3.3-70b-instruct` | `11/40` (`27.5%`) | `19/40` (`47.5%`) | **`20/40` (`50.0%`)** | **`-51.1%` in** (`-49.7%` tot) | [json](traces/reason_40_llama_70b_3arm.json) |
-| `openai/gpt-4o-mini` | `12/40` (`30.0%`) | `19/40` (`47.5%`) | **`19/40` (`47.5%`, `SF30=19`)** | **`-51.6%` in** (`-49.3%` tot) | [json](traces/reason_40_gpt4o_mini_3arm.json) |
-| `nvidia/nemotron-3.5-lightning` *(non-think)* | `12/40` (`30.0%`) | `18/40` (`45.0%`) | **`19/40` (`47.5%`, `SF30=17`)** | **`-48.8%` in** (`-45.1%` tot) | [json](traces/reason_40_nemotron_lightning_3arm.json) |
-| `google/gemma-3-4b-it` | `4/40` (`10.0%`, `6` fail) | `7/40` (`17.5%`, `3` fail) | **`17/40` (`42.5%`, `3` fail)** | **`-44.1%` in** (`-41.8%` tot) | [json](traces/reason_40_gemma_4b_3arm.json) |
-| `openai/gpt-4.1-nano` | `11/40` (`27.5%`) | **`19/40` (`47.5%`)** | `14/40` (`35.0%`) | **`-50.9%` in** (`-48.3%` tot) | [json](traces/reason_40_gpt41_nano_3arm.json) |
-| **10-Model Total** (`N=400`/arm) | `126/400` (`31.5%`, `SF30=121`) | `191/400` (`47.8%`, `SF30=177`) | **`207/400` (`51.8%`, `SF30=190`)** | **`-49.4%` in** (`-26.3%` tot) | All 10 committed traces |
+| Model | `flat` | `flat_with_graph` | `dag` (`--reasoning` / base) | `dag (1-pass esc)` | Trace |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `google/gemini-3-flash-preview` | `26/40` (`65.0%`, `1` fail) | `31/40` (`77.5%`) | **`32/40` (`80.0%`)** (`-51.1%` in, `+22.6%` tot) | **`32/40` (`80.0%`)** (**`-72.0%` tot**) | [3-arm](traces/reason_40_3_flash_3arm.json) · [esc](traces/esc_reason_40_3_flash_dag.json) |
+| `openai/gpt-4.1-mini` | `13/40` (`32.5%`) | `22/40` (`55.0%`) | **`24/40` (`60.0%`)** (`-52.2%` in, **`-50.6%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_gpt41_mini_3arm.json) |
+| `anthropic/claude-haiku-4.5` | `11/40` (`27.5%`) | `19/40` (`47.5%`, `1` fail) | **`21/40` (`52.5%`, `0` fail)** (`-50.5%` in, `-21.8%` tot) | **`20/40` (`50.0%`, `0` fail)** (**`-55.4%` tot**) | [3-arm](traces/reason_40_haiku_45_3arm.json) · [esc](traces/esc_reason_40_haiku_45_dag.json) |
+| `deepseek/deepseek-chat` | `13/40` (`32.5%`) | **`22/40` (`55.0%`)** | `21/40` (`52.5%`) (`-50.1%` in, **`-48.0%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_deepseek_chat_3arm.json) |
+| `google/gemini-2.5-flash-lite` | `13/40` (`32.5%`, `4` fail) | `15/40` (`37.5%`, `4` fail) | **`20/40` (`50.0%`, `5` fail)** (`-44.8%` in, `+3.0%` tot) | **`19/40` (`47.5%`, `0` fail)** (**`-64.3%` tot**) | [3-arm](traces/reason_40_flash_lite_3arm.json) · [esc](traces/esc_reason_40_flash_lite_dag.json) |
+| `meta-llama/llama-3.3-70b-instruct` | `11/40` (`27.5%`) | `19/40` (`47.5%`) | **`20/40` (`50.0%`)** (`-51.1%` in, **`-49.7%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_llama_70b_3arm.json) |
+| `openai/gpt-4o-mini` | `12/40` (`30.0%`) | `19/40` (`47.5%`) | **`19/40` (`47.5%`, `SF30=19`)** (`-51.6%` in, **`-49.3%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_gpt4o_mini_3arm.json) |
+| `nvidia/nemotron-3.5-lightning` *(non-think)* | `12/40` (`30.0%`) | `18/40` (`45.0%`) | **`19/40` (`47.5%`, `SF30=17`)** (`-48.8%` in, **`-45.1%` tot**) | `18/40` (`45.0%`, `4` fail, `-30.0%` tot) | [3-arm](traces/reason_40_nemotron_lightning_3arm.json) · [esc](traces/esc_reason_40_nemotron_dag.json) |
+| `google/gemma-3-4b-it` | `4/40` (`10.0%`, `6` fail) | `7/40` (`17.5%`, `3` fail) | **`17/40` (`42.5%`, `3` fail)** (`-44.1%` in, **`-41.8%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_gemma_4b_3arm.json) |
+| `openai/gpt-4.1-nano` | `11/40` (`27.5%`) | **`19/40` (`47.5%`)** | `14/40` (`35.0%`) (`-50.9%` in, **`-48.3%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_gpt41_nano_3arm.json) |
+| **4-Thinking-Model Subtotal** (`N=160`/arm) | `62/160` (`38.8%`) | `83/160` (`51.9%`) | **`92/160` (`57.5%`)** (`-5.2%` tot) | **`89/160` (`55.6%`)** (**`-52.0%` in, `-58.7%` tot**) | 4 thinking models |
+| **10-Model Total** (`N=400`/arm) | `126/400` (`31.5%`, `SF30=121`) | `191/400` (`47.8%`, `SF30=177`) | **`207/400` (`51.8%`, `SF30=190`)** (`-49.4%` in, `-26.3%` tot) | — *(see 4-model row above)* | All 10 committed traces |
 
 On a **90-ply sequential game test** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning), `dag` scores `40/90` (`44.4%`, `SF30=68`) vs `flat` `37/90` (`41.1%`, `SF30=64`) using **`-53.1%` fewer input tokens** (`-48.3%` total tokens, winning `8` vs `5` on disagreements; [trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
 
