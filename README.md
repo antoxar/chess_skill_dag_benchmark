@@ -1,5 +1,9 @@
 # chess-skill-dag-benchmark
 
+- **Winner:** Across 10 models (`N=400`/arm), `dag` scores **`51.8%`** vs `47.8%` `flat_with_graph`, `31.5%` `flat`, and `35.0%` `graph-only` (`0` LLM calls)—reaching **`80.0%`** on `google/gemini-3-flash-preview` and **`4.25x`** over `flat` on `gemma-3-4b-it`.
+- **Tokens & reasoning:** `dag` cuts **`-49.4%` input** and **`-26.3%` total tokens**; keeping branches non-thinking and enabling **reasoning only on arbiter conflicts** (`--escalation-reasoning`) cuts thinking-model total tokens by **`-58.7%`** (`-72.0%` on `gemini-3-flash-preview`).
+- **Reproduce:** Setup, CLI commands, and trace replay live in [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
+
 ## The Problem
 
 Most agentic skill setups fail in one of two ways: they stuff every instruction into a single monolithic prompt, or they retrieve a few text chunks via semantic RAG and drop them into the same context window. Both break in two places:
@@ -45,10 +49,11 @@ flowchart TD
 **Setup:** 10 models on OpenRouter, `N=40` puzzles/model (`seed=42`, `--no-opening-book`, `max_tokens=4096` with `--reasoning` on 9 models and non-thinking `max_tokens=1024` on `nvidia/nemotron-3.5-lightning`), verified with exact match and Stockfish (`SF30`: `<= 30 cp`), plus a 90-ply sequential test.
 
 **Arms compared:**
-- **`flat`** — all 11 domain skills in one monolithic prompt.
-- **`flat_with_graph`** — same monolith + Python tactical search (`build_combination_graph`).
-- **`dag`** — routed + pruned micro-skills + tactical graph + deterministic arbiter (`--reasoning` on 9 models, non-thinking `1024` tok on `nemotron-3.5-lightning`).
-- **`dag (1-pass esc)`** — non-thinking branches + **single-pass `--escalation-reasoning`** only when the arbiter hits a conflict (tested on the 4 thinking models).
+- **`graph-only` (`0` LLM)** — deterministic tactical search (`build_combination_graph`) alone; finds `14/40` (`35.0%`) exact wins (`triggered=15/40`) with `0` LLM tokens.
+- **`flat`** — all 11 domain skills in one monolithic prompt (`1` LLM call/ply).
+- **`flat_with_graph`** — same monolith + `build_combination_graph` facts in context (`1` LLM call/ply).
+- **`dag`** — routed + pruned micro-skills (`2–3` parallel LLM calls/ply) + `build_combination_graph` + deterministic arbiter (`--reasoning` on 9 models, non-thinking `1024` tok on `nemotron-3.5-lightning`). Note: `Arbiter` hard-filters `allows_mate` refutations from `refuted_forcing`, but does **not** auto-override LLM moves with `verified_wins` (both `flat_with_graph` and `dag` see the same graph facts in context).
+- **`dag (no branch reas. + 1-pass esc)`** — non-thinking branches + **single-pass `--escalation-reasoning`** only when the arbiter hits a conflict (tested on the 4 thinking models).
 
 **Key takeaways:**
 - **Code beats prompts on sharp tactics:** Python tactical search alone finds `14/40` forced wins before the LLM is called. Adding it lifts the 10-model cohort from `31.5%` (`flat`) to `47.8%` (`flat_with_graph`), and routing through `dag` reaches **`51.8%`** (`207/400`, `SF30=190`, winning or tying on **`8/10` models**) at **`-49.4%` input** and **`-26.3%` total tokens**.
@@ -67,10 +72,11 @@ flowchart TD
 | `nvidia/nemotron-3.5-lightning` *(non-think)* | `12/40` (`30.0%`) | `18/40` (`45.0%`) | **`19/40` (`47.5%`, `SF30=17`)** (`-48.8%` in, **`-45.1%` tot**) | `18/40` (`45.0%`, `4` fail, `-30.0%` tot) | [3-arm](traces/reason_40_nemotron_lightning_3arm.json) · [esc](traces/esc_reason_40_nemotron_dag.json) |
 | `google/gemma-3-4b-it` | `4/40` (`10.0%`, `6` fail) | `7/40` (`17.5%`, `3` fail) | **`17/40` (`42.5%`, `3` fail)** (`-44.1%` in, **`-41.8%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_gemma_4b_3arm.json) |
 | `openai/gpt-4.1-nano` | `11/40` (`27.5%`) | **`19/40` (`47.5%`)** | `14/40` (`35.0%`) (`-50.9%` in, **`-48.3%` tot**) | — *(non-thinking)* | [3-arm](traces/reason_40_gpt41_nano_3arm.json) |
+| **0-LLM Baseline** (`graph-only`, `N=40`) | — | — | `14/40` (`35.0%`, `0` tok) | — | `src/patterns.py` |
 | **4-Thinking-Model Subtotal** (`N=160`/arm) | `62/160` (`38.8%`) | `83/160` (`51.9%`) | **`92/160` (`57.5%`)** (`-5.2%` tot) | **`89/160` (`55.6%`)** (**`-52.0%` in, `-58.7%` tot**) | 4 thinking models |
 | **10-Model Total** (`N=400`/arm) | `126/400` (`31.5%`, `SF30=121`) | `191/400` (`47.8%`, `SF30=177`) | **`207/400` (`51.8%`, `SF30=190`)** (`-49.4%` in, `-26.3%` tot) | — *(see 4-model row above)* | All 10 committed traces |
 
-On a **90-ply sequential game test** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning), `dag` scores `40/90` (`44.4%`, `SF30=68`) vs `flat` `37/90` (`41.1%`, `SF30=64`) using **`-53.1%` fewer input tokens** (`-48.3%` total tokens, winning `8` vs `5` on disagreements; [trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
+On a **90-ply sequential game test** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning, where **both `flat` and `dag` receive the same `<= 240`-char `handoff_in`**), `dag` scores `40/90` (`44.4%`, `SF30=68`) vs `flat` `37/90` (`41.1%`, `SF30=64`) using **`-53.1%` fewer input tokens** (`-48.3%` total tokens, winning `8` vs `5` on disagreements; [trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
 
 <details>
 <summary>Concrete Match & Puzzle Examples (`dag` vs `flat`)</summary>
@@ -85,24 +91,30 @@ On a **90-ply sequential game test** ([`data/past_games_sequences.json`](data/pa
 > **Elo Re-run:** Full-game Stockfish `UCI_Elo` matches ([`evals/elo_ratings.py`](evals/elo_ratings.py)) were previously run on an older tree and need a fresh re-run on `HEAD` to calibrate full-game Elo against Stockfish.
 
 <details>
-<summary>Model Error Profiles (`dag` arm, `N=40`: Format Fails, Blunders, Endgame vs Middlegame)</summary>
+<summary>Model Error Profiles (3rd-col `dag` arm, `N=40`: Exact + Format Fails + Legal Blunders + Reasonable = 40)</summary>
 
-| Model | Exact / `SF30` | Format Fails | Blunders / Reas. | Endgame (`N=14`) | Middlegame (`N=26`) | Best Fit & Failure Mode |
+| Model | Exact / `SF30` | Format Fails | Legal Blunders / Reasonable | Endgame (`N=14`) | Middlegame (`N=26`) | Best Fit & Failure Mode |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | `google/gemini-3-flash-preview` | `32/40` / `30` | `0` | `8` / `0` | `11/14` (`92` cp) | `21/26` (`132` cp) | Highest accuracy (`80.0%`, `SF30=30`); `--reasoning` on all branches adds `+22.6%` total tokens |
 | `openai/gpt-4.1-mini` | `24/40` / `22` | `0` | `15` / `1` | `9/14` (`120` cp) | `15/26` (`484` cp) | Best overall cost-accuracy balance (`-50.6%` total tokens); `0` format errors |
 | `anthropic/claude-haiku-4.5` | `21/40` / `19` | `0` | `18` / `1` | `5/14` (`405` cp) | `16/26` (`358` cp) | Strong middlegame; `dag` eliminates format drift (`0` fail) and cuts total tokens `-21.8%` |
 | `deepseek/deepseek-chat` | `21/40` / `19` | `0` | `18` / `1` | `7/14` (`333` cp) | `14/26` (`526` cp) | High value (`-48.0%` total tokens); `1` puzzle behind `flat_with_graph` |
-| `google/gemini-2.5-flash-lite` | `20/40` / `17` | `5` | `14` / `1` | `5/14` (`504` cp) | `15/26` (`404` cp) | Strong `+12.5 pp` lift over `flat_with_graph`; thinking tokens add `+3.0%` total |
+| `google/gemini-2.5-flash-lite` | `20/40` / `17` | `5` | `14` / `1` | `5/14` (`504` cp) | `15/26` (`404` cp) | `5` format fails under `--reasoning` (`0` fails under `--escalation-reasoning`) |
 | `meta-llama/llama-3.3-70b-instruct` | `20/40` / `18` | `0` | `19` / `1` | `6/14` (`319` cp) | `14/26` (`483` cp) | Best open-weights accuracy (`50.0%`, `-49.7%` total tokens, `0` fail) |
 | `openai/gpt-4o-mini` | `19/40` / `19` | `0` | `20` / `1` | `8/14` (`204` cp) | `11/26` (`674` cp) | Solid endgames (`8/14`), `-49.3%` total tokens |
-| `nvidia/nemotron-3.5-lightning` | `19/40` / `17` | `0` | `20` / `1` | `9/14` (`228` cp) | `10/26` (`996` cp) | Non-thinking mode (`1024` tok) eliminates `25/40` truncations; `0` fails, `-45.1%` total tokens |
+| `nvidia/nemotron-3.5-lightning` | `19/40` / `17` | `0` | `20` / `1` | `9/14` (`228` cp) | `10/26` (`996` cp) | Non-thinking `1024`-tok arm (`0` fails; 4th-col `1-pass esc` reasoning hits `4` fails) |
 | `google/gemma-3-4b-it` | `17/40` / `15` | `3` | `19` / `1` | `6/14` (`467` cp) | `11/26` (`1103` cp) | Needs `dag` (`4.25x` over `flat`, `2.43x` over `flat_with_graph`) |
 | `openai/gpt-4.1-nano` | `14/40` / `14` | `0` | `25` / `1` | `6/14` (`245` cp) | `8/26` (`1165` cp) | Clean JSON, struggles on sharp middlegame tactics (`dag` trails `flat_with_graph`) |
 
 </details>
 
 ---
+
+## Limitations & Threats to Validity
+
+- **Domain proxy:** Chess provides a deterministic tactical graph and exact engine oracle (`Stockfish`). In open-ended domains (code generation, SQL, customer support), gains from deterministic preprocessing often exceed gains from micro-skill splitting alone.
+- **Per-model sample size:** `N=40` puzzles per model gives wide per-model Wilson CIs; aggregate conclusions rest on the `N=400`/arm cohort (`N=160`/arm for thinking-mode comparisons).
+- **Compute parity:** `flat` and `flat_with_graph` make `1` LLM call per ply, whereas `dag` makes `2–3` parallel branch calls (+ optional `1` escalation call). `dag` trades extra API calls for `-49.4%` fewer input tokens (`-26.3%` total) and `-58.7%` total tokens under `--escalation-reasoning`—whereas enabling `--reasoning` on every branch can increase total cost (`+22.6%` total tokens on `gemini-3-flash-preview`).
 
 ## Testing, Verified Nodes & How to Extend
 
@@ -127,11 +139,11 @@ Splitting a prompt only helps if you can trust each piece and change one skill w
 
 ---
 
-## Reuse & Wrapper Fit
+## Reuse & Transfer Patterns
 
-- **Cheaper iteration via leaf-level verification:** Because each micro-skill is a leaf node behind deterministic routing and explicit contracts (`19/19` nodes, `7/7` edges), adding or editing a skill does not require rebuilding or re-verifying the whole tree. You test the new leaf contract, pin its `sha256`, and backtest only the affected traces offline via `src/replay.py`.
-- **Where smaller models work reliably:** Small and fast models (`gemma-3-4b-it` `10.0% -> 42.5%`, `gpt-4.1-mini` `60.0%`, `llama-3.3-70b-instruct` `50.0%`, `0` format fails) perform reliably inside **bounded, single-concern leaf nodes** (`<= 50` lines) fed with deterministic features and strict JSON schemas. Reserve code or single-pass arbiter escalation (`--escalation-reasoning`) for deep multi-step calculation where tiny models (`gpt-4.1-nano`: `8/26` middlegame) still struggle.
-- **Build the same setup for your domain:** Use [`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder) — the companion skill and node-eval template (`evals/node_eval_template.py`) for splitting oversized prompts into verified micro-skill DAGs.
+- **When `router + 1 LLM call` is enough:** If your workflow has mutually exclusive phases with no competing heuristics, deterministic routing into a single active skill avoids parallel-branch overhead while still isolating context.
+- **When full `DAG + arbiter` pays off:** When multiple concerns overlap on the same step (e.g., endgame conversion + forcing tactics), parallel `<= 50`-line leaves with deterministic filtering and `--escalation-reasoning` only on conflict isolate failures and enable leaf-level `src/replay.py` backtesting without re-verifying the whole tree.
+- **Template:** [`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder) packages the `SKILL.md` sizing rules and `evals/node_eval_template.py` contract checks for other domains.
 
 ## License
 
