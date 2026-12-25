@@ -2,6 +2,10 @@
 
 This benchmark tests whether deterministic state extraction, narrow skill routing, and conflict-only reasoning outperform monolithic LLM prompts on chess puzzles.
 
+## Problem
+
+Stuffing every instruction into one monolithic prompt or dumping RAG chunks into a shared context window forces one LLM call to arbitrate competing rules at once. That wastes input tokens on irrelevant instructions, causes format drift on smaller models, and makes it hard to isolate which rule caused a miss or replay a fix offline.
+
 ## Main Takeaway
 
 1. Deterministic code delivers the largest accuracy jump.
