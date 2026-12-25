@@ -58,9 +58,9 @@ Open-ended text benchmarks let plausible prose hide broken routing. Chess gives 
 - **`dag` (study):** 3-arm baseline where `--reasoning` was enabled on every parallel branch for the 3 thinking models (kept in code as an ablation study, not recommended).
 
 **Key takeaways:**
-- **Code first, then match LLM topology to model tier:** The deterministic `tactical graph` drives the largest jump (`flat` 31.5% → `flat + graph` 47.8%, **+16.3 pp**). Beyond that, `dag (rec.)` reaches **51.0%** (204/400) at **-53.3% total tokens**.
-- **Small models gain the most from context isolation:** Removing monolith noise lifts `gemma-3-4b-it` by **+25.0 pp** (17.5% → 42.5%, `p=0.0020`) and drops `claude-haiku-4.5` to 0 format fails—a substantive win for small/local models, even though ultra-tiny `gpt-4.1-nano` still trails `flat + graph`.
-- **Reasoning belongs on conflicts, not every branch:** Running `--reasoning` on every branch (`dag (study)`) burns **+98.6% more output tokens** on the 4 reasoning-capable models for only +1.9 pp over `--escalation-reasoning` (57.5% vs 55.6%) and can break JSON formatting.
+- **Code catches the easy cases; LLMs do the real work:** Deterministic checks (`graph-only`) handle shallow tactics (`35.0%` on the mixed cohort), but drop to **`7.5%` (`3/40`)** on hard `1800–2500` multi-move puzzles. For hard problems, the LLM still drives the solution—the benchmark is about how **LLM context architecture** (`flat` vs `router_only` vs `dag`) affects accuracy and cost.
+- **Context isolation beats monoliths even when code can't solve it:** Across the 10-model cohort, `dag (rec.)` reaches **51.0%** (`204/400`) vs `flat + graph` `47.8%` at **-53.3% total tokens**. On the hard `1800–2500` set (where `graph-only` is `7.5%`), **`router_only` (1 routed skill, 1 LLM call)** ties or beats both `flat + graph` and `dag` (`31.7%` vs `30.0%` and `28.3%`) at **-74.6% tokens**.
+- **Small models gain the most from removing noise; reasoning belongs on conflicts:** Isolating context lifts `gemma-3-4b-it` by **+25.0 pp** on the main cohort (`17.5%` → `42.5%`, `p=0.0020`) and `+5.0 pp` on `1800–2500` (`15.0%` → `20.0%`). Enabling `--reasoning` on every branch (`dag (study)`) burns **+98.6% more output tokens** on the 4 reasoning models and breaks formatting; keeping branches non-thinking and escalating only on conflict saves **-58.7% total tokens**.
 
 ### 1. Summary Accuracy (`N=40` puzzles/model, recommended policy)
 
@@ -101,11 +101,24 @@ Exploratory live comparison on 3 representative models isolating **single-branch
 - **Model-tier hypothesis (pending 10-model / multi-seed validation):** On `gemini-3-flash-preview`, `router_only` (`33/40`, `82.5%`) is within 1 puzzle of `dag` (`32/40`, `80.0%`) at **-87.0% total tokens**, suggesting strong models may only need 1 routed skill. Conversely, `gpt-4.1-mini` (`45.0%` → `60.0%`) and `gemma-3-4b-it` (`25.0%` → `42.5%`) drop sharply without parallel branches + arbiter.
 - **Code-first hierarchy (`graph_auto_override`):** Executing `verified_wins` directly matches or beats `dag` on all 3 models (lifting `gemma-3-4b-it` to **47.5%**) at **-67.8% to -84.0% fewer total tokens** than `flat + graph`.
 
-### 4. Sequential Check & Head-to-Head vs Stockfish `UCI_Elo=1350`
+### 4. Held-Out Hard Set (`1800–2500`, `N=40`, `graph-only = 7.5%`)
+
+To test out-of-sample generalization without `mateIn1` or heuristic tuning, we fetched 40 fresh held-out puzzles rated `1811–2489` (avg `2163`, `data/lichess_hard_1800_2500.json`). Here `graph-only` (`0` LLM) drops from `35.0%` to **`7.5%` (`3/40`)**:
+
+| Model | `flat` | `flat + graph` | `router_only` (1 call) | `dag` (rec.) | Traces |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| gemini-3-flash-preview | 42.5% | **52.5%** | **52.5%** (-75.9% tot) | 45.0% (-46.3% tot) | [3-flash](traces/hard_1800_2500_3_flash.json) |
+| gpt-4.1-mini | 20.0% | **22.5%** | **22.5%** (-76.4% tot) | **22.5%** (-52.4% tot) | [gpt41-mini](traces/hard_1800_2500_gpt41_mini.json) |
+| gemma-3-4b-it | 12.5% | 15.0% | **20.0%** (-71.6% tot) | 17.5% (-41.2% tot) | [gemma-4b](traces/hard_1800_2500_gemma_4b.json) |
+| **3-Model Total (`N=120`)** | **25.0%** | **30.0%** | **31.7%** (**-74.6% tot**) | **28.3%** (-46.6% tot) | 3 traces |
+
+- **Key LLM takeaway:** Deterministic code only handles the simplest `7.5%` here; on the remaining `92.5%` where the LLM must actually calculate, **`router_only` (1 routed skill, 1 LLM call)** gives the LLM the cleanest context—matching or beating both `flat + graph` and multi-branch `dag` (`38/120` vs `36/120` and `34/120`) at **-74.6% tokens**.
+
+### 5. Sequential Check & Head-to-Head vs Stockfish `UCI_Elo=1350`
 
 - **90-ply sequential game test** ([data/past_games_sequences.json](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning, where both `flat` and `dag` receive the same ≤240-char `handoff_in`): `dag` scores **40/90 (44.4%, `SF30=68`)** vs `flat` **37/90 (41.1%, `SF30=64`)** using **53.1% fewer input tokens** (48.3% fewer total tokens, winning 8 vs 5 on disagreements; [trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
 
-2-game White+Black matches vs Stockfish `UCI_Elo=1350` (max 80 plies/game; full multi-tier Elo gauntlet in `evals/elo_ratings.py` remains open):
+2-game White+Black matches vs Stockfish `UCI_Elo=1350` (max 80 plies/game):
 
 | Model | Score | Notes |
 | :--- | :---: | :--- |
@@ -114,6 +127,15 @@ Exploratory live comparison on 3 representative models isolating **single-branch
 | nvidia/nemotron-3.5-lightning (`dag` non-think) | **0.5/2.0** | 1 draw, 1 loss (ply 45) |
 | deepseek/deepseek-chat (`dag`) | **0.0/2.0** | 2 losses (ply 42, ply 59) |
 | meta-llama/llama-3.3-70b-instruct (`dag`) | **0.0/2.0** | 2 losses (ply 28, ply 41) |
+
+Multi-tier Stockfish `UCI_LimitStrength` Elo checks (`evals/elo_ratings.py`; `Neon`, `Hydrogen`, and `Carbon` batches adjudicated at 40 plies, Stockfish depth-10 `+/-250 cp`):
+
+| Model (`dag`) | Opponents (`UCI_Elo`) | Score | Elo (95% CI) |
+| :--- | :--- | :---: | :--- |
+| Gemini Carbon (Medium) | 4 games vs SF 2200 | 37.5% (1.5/4) | **2107 Elo** (1855..2196) |
+| Gemini Neon (Medium) | 8 games vs SF 1320 / 1800 | 75.0% (6.0/8) | **1832 Elo** (1637..2454) |
+| Gemini Hydrogen (Medium) | 8 games vs SF 1320 / 1800 | 68.8% (5.5/8) | **1761 Elo** (1572..2095) |
+| google/gemini-3-flash-preview | 24 games vs SF 1320..2000 | 12.5% (3-0-21) | **1189 Elo** (336..1409) |
 
 <details>
 <summary>Concrete Match & Puzzle Examples (`dag` vs `flat`)</summary>
@@ -148,50 +170,39 @@ In all four cases below, `dag` finds the ground-truth move while `flat` misses:
 
 ## Limitations & Threats to Validity
 
-- **Domain proxy:** Chess has a deterministic tactical graph and exact engine oracle (`Stockfish`). In open-ended domains, deterministic preprocessing often matters more than micro-skill splitting alone.
+- **Domain proxy & Python heuristic tuning:** Chess has a deterministic tactical graph and exact engine oracle (`Stockfish`). Moreover, `graph-only` solves `35.0%` (`14/40`) on the main cohort vs **`7.5%` (`3/40`)** on the held-out `1800–2500` set—showing that the `+16.3 pp` Python jump depends heavily on puzzle difficulty and shallow `mateIn1`/tactical coverage.
 - **Statistical power (`N=40`/model):** On the `51.8%` (`207/400`) `dag (study)` cohort (`evals/paired_stats.py`), `dag` vs `flat + graph` has `37` vs `21` discordant pairs (exact McNemar `p=0.0479`, 95% CI `[+0.25, +7.50] pp`), but the same 40 puzzles repeat across all 10 models and removing `gemma-3-4b-it` (`10` vs `0`, `p=0.0020`) leaves `27` vs `21` (`p=0.4709`). Paired stats for the `51.0%` (`204/400`) `dag (rec.)` cohort are uncomputed because `esc_reason_40_*_dag.json` saved only aggregate arm metrics.
 - **Compute parity & reasoning confounding:** `dag` makes 2–3 parallel calls (+ optional escalation) vs 1 call for `flat`; `avg_calls_per_ply`, `escalation_rate`, and USD cost were not aggregated in `reason_40_*` JSONs (beyond `2m35s` vs `43m46s` on `gemini-3-flash-preview`). Under `dag (rec.)`, `-53.3%` total tokens mixes DAG pruning with disabling branch reasoning; on the 7 non-thinking 3-arm runs alone, `dag` cuts total tokens by `-47.4%` (`-49.7%` in, `+42.8%` out: `26.9k` → `38.4k`). Output bloat (`+94.0%` across `N=400`; `+98.6%` across `N=160`) occurs only with `--reasoning` on every branch.
 
-### Next Ablations / Open Work
+### Next Open Work
 
-1. **Expand `router_only`, `graph_auto_override`, and `flat + graph (non-thinking)` to all 10 models:** Currently `router_only` and `graph_auto_override` are measured on 3 models (`N=40`, single seed); adding `flat + graph (non-thinking)` on the 4 reasoning models will also separate architecture savings from reasoning-policy savings, and enable paired McNemar/CI for the `51.0%` recommended policy.
-2. **Cluster-bootstrap across puzzle IDs:** `evals/paired_stats.py` computes exact McNemar and stratified paired bootstrap on the 10 `traces/reason_40_*_3arm.json` summaries; puzzle-level cluster-bootstrap remains open until per-puzzle JSONL records are archived for all 10 models.
+1. **Held-out validation & full 10-model ablation:** Run `router_only`, `graph_auto_override`, and `flat + graph (non-thinking)` across all 10 models on new seeds / held-out puzzles to separate architecture savings from reasoning policy and check Python generalization.
+2. **Cluster-bootstrap & multi-tier Elo:** Archive per-puzzle JSONL records for puzzle-level cluster-bootstrap, and run `evals/elo_ratings.py` across multiple Stockfish Elo tiers if playing strength is a goal.
 
-## Testing, Verified Nodes & How to Extend
+## Verification & Extending the Graph
 
-Splitting a prompt only helps if you can trust each piece and change one skill without breaking the rest. Every run pins `puzzle_set_sha256` and `sha256` skill hashes, logs immutable JSONL traces, and lets you replay any single ply offline ([docs/DEBUGGING_A_LOST_GAME.md](docs/DEBUGGING_A_LOST_GAME.md)).
+Every run pins the puzzle set and skill file hashes (`sha256`), logs immutable JSONL traces, and lets you replay any single move offline against an edited skill ([docs/DEBUGGING_A_LOST_GAME.md](docs/DEBUGGING_A_LOST_GAME.md)).
 
-### Verified Nodes (19/19 nodes, 7/7 edges in [tests/test_dag_nodes.py](tests/test_dag_nodes.py))
-
-`make eval` enforces contracts across all 19 graph nodes (8 deterministic/pipeline nodes + 11 `*.SKILL.md` micro-skills) and 7 core edges (42 tests total):
-- **`opening_book` (0 tok):** Known book FENs return a legal move with 0 LLM calls (disabled via `--no-opening-book` in benchmarks).
-- **`extract_features` & `router` (0 tok):** Deterministic board features + phase transitions select 2–3 skills and pin `sha256` hashes.
-- **`patterns` (0 tok):** Tactical search emits `verified_wins` and `refuted_forcing` lines.
-- **`frame_isolation` (0 tok):** Caps handoffs at ≤240 chars; `assert_no_evicted_leak` proves pruned skill text never enters prompt context.
-- **`micro_skill` (x11, LLM):** Valid YAML frontmatter, ≤50 lines per file, strict JSON output with legal UCI move.
-- **`arbiter` & `replay_trace` (0 tok):** Filters refuted lines, resolves consensus/escalation, and replays a frozen ply against an edited skill (`src/replay.py`, `find_first_divergence` in `src/trace.py`).
-
-### Extending the Graph Safely
-
-1. **Add a micro-skill:** Create `skills/<name>.SKILL.md` (≤50 lines, valid YAML `name` and `description`), then add its routing rule in `src/router.py`.
-2. **Add a deterministic check:** Put zero-token detectors in `src/features.py` or `src/patterns.py` before reaching for more LLM text.
-3. **Keep node contracts green:** Run `make eval` so `tests/test_dag_nodes.py` verifies 100% node/edge coverage and leak isolation for the new skill.
-4. **Backtest before merging:** Replay failing plies from `traces/*.jsonl` with `src/replay.py` and run `evals/open_vs_closed_eval.py` over `N >= 30` cases to confirm the new node improves or matches the baseline.
+- **Contract tests (`make eval`):** Verifies all 19 graph nodes and 7 core edges in [tests/test_dag_nodes.py](tests/test_dag_nodes.py) (`46` tests total)—ensuring skills stay under 50 lines, pruned skills never leak into active prompts, and every branch returns valid JSON with a legal move.
+- **How to extend safely:**
+  1. Put zero-token deterministic checks in `src/features.py` or `src/patterns.py` before adding more prompt text.
+  2. Add new micro-skills as `skills/<name>.SKILL.md` (≤50 lines) and register their routing rule in `src/router.py`.
+  3. Run `make eval` to keep node/edge contracts green, then replay failing traces with `src/replay.py` and verify on `N >= 30` cases via `evals/open_vs_closed_eval.py`.
 
 ## Reuse & Transfer Patterns
 
-In plain English, the benchmark points to three practical rules for building skills in other domains (SQL, code review, support, ops):
+In plain English, the benchmark points to a simple hierarchy for building skills in other domains:
 
 | Situation / Model Tier | Recommended Pattern | Why |
 | :--- | :--- | :--- |
-| **Deterministic check finds a verified fix/answer** | `auto-override` (`0` LLM tokens) | Don't ask an LLM to re-discover what AST/schema/lint/state checks already proved (**-67.8% to -84.0%** tokens). |
-| **Frontier / strong models** (`gemini-3-flash` class) | `router_only` (1 routed skill, 1 call) | Hypothesis (`N=40`): start with `router_only` (~87% fewer tokens) and validate against `dag` on your task. |
-| **Mid / small models** (`gpt-4.1-mini`, `gemma-3-4b` class) | `DAG + arbiter` (2–3 leaves + `non-think`) | Single-call routing drops accuracy on smaller models; parallel ≤50-line leaves + deterministic filtering recover it. |
+| **Deterministic check finds a verified fix/answer** | `auto-override` (`0` LLM tokens) | Execute what code checks already proved (**-67.8% to -84.0%** tokens) instead of asking an LLM to re-discover it. |
+| **Frontier / strong models** (`gemini-3-flash` class) | `router_only` (1 routed skill, 1 call) | Hypothesis (`N=40`): matches or beats `dag` on both cohorts (`82.5%` vs `80.0%`; `52.5%` vs `45.0%` on `1800–2500`) at **-76% to -87% tokens**. |
+| **Mid / small models** (`gpt-4.1-mini`, `gemma-3-4b` class) | `router_only` vs `DAG + arbiter` | `DAG + arbiter` leads on the main cohort (`60.0%` vs `45.0%`; `42.5%` vs `25.0%`), while `router_only` ties/leads on `1800–2500` — test both on `N >= 30`. |
 | **Reasoning-capable models on conflicts** | `--escalation-reasoning` (conflict only) | Never enable thinking on every branch (**+98.6% output** bloat, format drift); escalate with thinking only when branches disagree (**-58.7% total tokens**). |
 | **Ultra-tiny models** (`gpt-4.1-nano` class) | Test `flat + deterministic facts` vs `dag` | Gate on `N >= 30` paired cases; if `dag` trails, keep `flat + deterministic facts`. |
 
-*(Note: the 90-ply sequential check and 2-game Stockfish matches verify handoff and pipeline stability, not a full playing-strength rating. Applying this hierarchy to SRE log triage, code review, SQL/schema checks, or local NPU models is a transfer hypothesis not directly benchmarked here: write skills like code, verify deterministic checks first, keep branches non-thinking, and validate against a non-thinking monolith on `N >= 30` cases.)*
-- **Template:** [dag-skill-builder](https://github.com/antoxar/dag-skill-builder) packages these `SKILL.md` sizing rules, model-tier routing conditions, escalation-only reasoning policy, and `evals/node_eval_template.py` contract checks for other domains.
+*(Transfer to SRE log triage, code review, SQL/schema checks, or local NPU models is a hypothesis not directly benchmarked here: write skills like code, verify deterministic checks first, keep branches non-thinking, and validate against a non-thinking monolith on `N >= 30` cases.)*
+- **Template:** [dag-skill-builder](https://github.com/antoxar/dag-skill-builder) packages these `SKILL.md` sizing rules, model-tier routing conditions, escalation-only reasoning policy, and `evals/node_eval_template.py` contract checks.
 
 ## License
 
