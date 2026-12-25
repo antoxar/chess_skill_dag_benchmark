@@ -1089,6 +1089,191 @@ class DAGRunner:
         }
         return record, handoff_out
 
+    def run_router_only_step(
+        self,
+        fen: str,
+        ply: int,
+        move_history: list[str] | None = None,
+        handoff_in: TypedHandoff | None = None,
+        position_id: str = "",
+    ) -> tuple[dict[str, Any], TypedHandoff]:
+        """Select 1 routed micro-skill and make 1 LLM call (no parallel branches or arbiter)."""
+        step_start = time.perf_counter()
+        plan = self.router.plan(fen=fen, ply=ply, move_history=move_history)
+        handoff_in_dict = handoff_in.to_dict() if handoff_in else None
+
+        if plan.book_move is not None:
+            rec, handoff_out = self.run_dag_step(
+                fen=fen,
+                ply=ply,
+                move_history=move_history,
+                handoff_in=handoff_in,
+                position_id=position_id,
+            )
+            rec["mode"] = "router_only"
+            return rec, handoff_out
+
+        bid = (
+            "tactics_forcing"
+            if (plan.features.in_check and "tactics_forcing" in plan.active_branches)
+            else plan.active_branches[0]
+        )
+        isolated_out_ids = set(self.router.skill_texts.keys()) - {bid}
+        evicted_skills = {sid: self.router.skill_texts[sid] for sid in isolated_out_ids}
+        evicted_hashes = {
+            sid: self.router.skill_hashes[sid]
+            for sid in isolated_out_ids
+            if sid in self.router.skill_hashes
+        }
+        stage_cfg = (
+            dict(self.stage_configs.get(plan.phase, {}))
+            if self.stage_configs is not None
+            else {
+                "include_forcing": True,
+                "use_combo_graph": True,
+                "use_historical_motifs": True,
+                "use_middlegame_patterns": True,
+                "use_endgame_patterns": True,
+                "combo_max_branches": 5,
+            }
+        )
+        board_ctx = format_stage_context(fen, plan.phase, bid, stage_cfg)
+        branch_res = run_single_branch(
+            client=self.client,
+            config=self.config,
+            branch_id=bid,
+            skill_text=self.router.skill_texts[bid],
+            skill_hash=self.router.skill_hashes[bid],
+            fen=fen,
+            legal_moves=plan.features.legal_moves_uci,
+            handoff_in=handoff_in,
+            evicted_skills=evicted_skills,
+            evicted_hashes=evicted_hashes,
+            board_context=board_ctx,
+        )
+        handoff_out = TypedHandoff(
+            ply=ply,
+            phase=plan.phase,
+            last_move=branch_res.move,
+            summary=f"{branch_res.move} via router_only({bid}): {branch_res.plan}",
+        )
+        wall_ms = round((time.perf_counter() - step_start) * 1000.0, 3)
+        record: dict[str, Any] = {
+            "mode": "router_only",
+            "position_id": position_id,
+            "ply": ply,
+            "fen": fen,
+            "source": "router_only_llm",
+            "phase": plan.phase,
+            "events": plan.events,
+            "active_branches": [bid],
+            "evicted_on_transition": plan.evicted_on_transition,
+            "evicted_losing_branches": [],
+            "skill_hashes": {bid: self.router.skill_hashes[bid]},
+            "legal_moves": plan.features.legal_moves_uci,
+            "handoff_in": handoff_in_dict,
+            "handoff_out": handoff_out.to_dict(),
+            "branch_results": [branch_res.to_dict()],
+            "arbiter": {
+                "selected_move": branch_res.move,
+                "winner_branch": bid,
+                "reason": "router_only_single_call",
+                "escalation_triggered": False,
+                "fallback_used": branch_res.fallback_used,
+                "evicted_losing_branches": [],
+                "valid_candidates": [branch_res.move] if not branch_res.fallback_used else [],
+                "escalation_tokens_in": 0,
+                "escalation_tokens_out": 0,
+                "escalation_latency_ms": 0.0,
+            },
+            "selected_move": branch_res.move,
+            "winner_branch": bid,
+            "legal_on_first_try": branch_res.legal_on_first_try,
+            "fallback_used": branch_res.fallback_used,
+            "escalation_triggered": False,
+            "tokens_in_total": branch_res.tokens_in,
+            "tokens_out_total": branch_res.tokens_out,
+            "peak_tokens_in_branch": branch_res.tokens_in,
+            "wall_clock_ms": wall_ms,
+        }
+        return record, handoff_out
+
+    def run_graph_auto_override_step(
+        self,
+        fen: str,
+        ply: int,
+        move_history: list[str] | None = None,
+        handoff_in: TypedHandoff | None = None,
+        position_id: str = "",
+    ) -> tuple[dict[str, Any], TypedHandoff]:
+        """Execute verified tactical graph wins directly (0 LLM tokens); fall back to DAG otherwise."""
+        step_start = time.perf_counter()
+        plan = self.router.plan(fen=fen, ply=ply, move_history=move_history)
+        handoff_in_dict = handoff_in.to_dict() if handoff_in else None
+
+        if plan.book_move is None:
+            cg = build_combination_graph(fen, max_branches=5)
+            legal_set = set(plan.features.legal_moves_uci)
+            verified = [n for n in cg.get("verified_wins", []) if str(n.get("move", "")) in legal_set]
+            if verified:
+                win_move = str(verified[0]["move"])
+                handoff_out = TypedHandoff(
+                    ply=ply,
+                    phase=plan.phase,
+                    last_move=win_move,
+                    summary=f"{win_move} via verified_win_override.",
+                )
+                wall_ms = round((time.perf_counter() - step_start) * 1000.0, 3)
+                record: dict[str, Any] = {
+                    "mode": "graph_auto_override",
+                    "position_id": position_id,
+                    "ply": ply,
+                    "fen": fen,
+                    "source": "graph_auto_override",
+                    "phase": plan.phase,
+                    "events": plan.events,
+                    "active_branches": [],
+                    "evicted_on_transition": plan.evicted_on_transition,
+                    "evicted_losing_branches": [],
+                    "skill_hashes": {},
+                    "legal_moves": plan.features.legal_moves_uci,
+                    "handoff_in": handoff_in_dict,
+                    "handoff_out": handoff_out.to_dict(),
+                    "branch_results": [],
+                    "arbiter": {
+                        "selected_move": win_move,
+                        "winner_branch": "graph_auto_override",
+                        "reason": "verified_win_override",
+                        "escalation_triggered": False,
+                        "fallback_used": False,
+                        "evicted_losing_branches": [],
+                        "valid_candidates": [win_move],
+                        "escalation_tokens_in": 0,
+                        "escalation_tokens_out": 0,
+                        "escalation_latency_ms": 0.0,
+                    },
+                    "selected_move": win_move,
+                    "winner_branch": "graph_auto_override",
+                    "legal_on_first_try": True,
+                    "fallback_used": False,
+                    "escalation_triggered": False,
+                    "tokens_in_total": 0,
+                    "tokens_out_total": 0,
+                    "peak_tokens_in_branch": 0,
+                    "wall_clock_ms": wall_ms,
+                }
+                return record, handoff_out
+
+        rec, handoff_out = self.run_dag_step(
+            fen=fen,
+            ply=ply,
+            move_history=move_history,
+            handoff_in=handoff_in,
+            position_id=position_id,
+        )
+        rec["mode"] = "graph_auto_override"
+        return rec, handoff_out
+
     def run_positions(
         self,
         positions: list[dict[str, Any]],
@@ -1096,7 +1281,17 @@ class DAGRunner:
         trace_path: str | Path | None = None,
         run_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        supported_modes = ("dag", "dag_no_tools", "flat", "flat_with_tools", "flat_with_graph", "no_skill", "random_skill")
+        supported_modes = (
+            "dag",
+            "dag_no_tools",
+            "router_only",
+            "graph_auto_override",
+            "flat",
+            "flat_with_tools",
+            "flat_with_graph",
+            "no_skill",
+            "random_skill",
+        )
         if mode not in supported_modes:
             raise ValueError(f"Unsupported mode: {mode!r} (expected one of {supported_modes})")
 
@@ -1133,6 +1328,22 @@ class DAGRunner:
 
                 if mode == "dag":
                     rec, handoff = self.run_dag_step(
+                        fen=fen,
+                        ply=ply,
+                        move_history=move_history,
+                        handoff_in=handoff,
+                        position_id=pos_id,
+                    )
+                elif mode == "router_only":
+                    rec, handoff = self.run_router_only_step(
+                        fen=fen,
+                        ply=ply,
+                        move_history=move_history,
+                        handoff_in=handoff,
+                        position_id=pos_id,
+                    )
+                elif mode == "graph_auto_override":
+                    rec, handoff = self.run_graph_auto_override_step(
                         fen=fen,
                         ply=ply,
                         move_history=move_history,
