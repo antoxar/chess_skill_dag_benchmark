@@ -4,7 +4,7 @@ Benchmark testing whether deterministic preprocessing, narrow skill routing, and
 
 - **Main takeaway:** Deterministic code checks deliver the biggest accuracy jump (**+16.3 pp**); beyond that, execute code-verified answers directly, route strong models to a single short skill, and use a multi-branch DAG + arbiter for mid/small models.
 - **Cost & reasoning:** Keeping branches non-thinking and enabling reasoning only on arbiter conflicts cuts total tokens by **53.3%** across the 10-model cohort (**58.7%** on reasoning-capable models).
-- **Reproduce:** Setup, CLI commands, and trace replay live in [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
+- **Reproduce:** Setup, CLI commands, and trace replay live in [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
 ## Architecture
 
@@ -68,16 +68,16 @@ Open-ended text benchmarks let plausible prose hide broken routing. Chess gives 
 
 | Model | `flat` | `flat + graph` | `dag` (rec.) | Delta vs `flat + graph` | Traces |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `gemini-3-flash-preview` | 65.0% | 77.5% | **80.0%** | +2.5 pp | [3-arm](traces/reason_40_3_flash_3arm.json) · [esc](traces/esc_reason_40_3_flash_dag.json) |
-| `gpt-4.1-mini` | 32.5% | 55.0% | **60.0%** | +5.0 pp | [3-arm](traces/reason_40_gpt41_mini_3arm.json) |
-| `claude-haiku-4.5` | 27.5% | 47.5% | **50.0%** | +2.5 pp | [3-arm](traces/reason_40_haiku_45_3arm.json) · [esc](traces/esc_reason_40_haiku_45_dag.json) |
-| `deepseek-chat` | 32.5% | **55.0%** | 52.5% | -2.5 pp | [3-arm](traces/reason_40_deepseek_chat_3arm.json) |
-| `gemini-2.5-flash-lite` | 32.5% | 37.5% | **47.5%** | +10.0 pp | [3-arm](traces/reason_40_flash_lite_3arm.json) · [esc](traces/esc_reason_40_flash_lite_dag.json) |
-| `llama-3.3-70b-instruct` | 27.5% | 47.5% | **50.0%** | +2.5 pp | [3-arm](traces/reason_40_llama_70b_3arm.json) |
-| `gpt-4o-mini` | 30.0% | 47.5% | **47.5%** | 0.0 pp | [3-arm](traces/reason_40_gpt4o_mini_3arm.json) |
-| `nemotron-3.5-lightning` | 30.0% | 45.0% | **45.0%** | 0.0 pp | [3-arm](traces/reason_40_nemotron_lightning_3arm.json) · [esc](traces/esc_reason_40_nemotron_dag.json) |
-| `gemma-3-4b-it` | 10.0% | 17.5% | **42.5%** | +25.0 pp | [3-arm](traces/reason_40_gemma_4b_3arm.json) |
-| `gpt-4.1-nano` | 27.5% | **47.5%** | 35.0% | -12.5 pp | [3-arm](traces/reason_40_gpt41_nano_3arm.json) |
+| gemini-3-flash-preview | 65.0% | 77.5% | **80.0%** | +2.5 pp | [3-arm](traces/reason_40_3_flash_3arm.json) · [esc](traces/esc_reason_40_3_flash_dag.json) |
+| gpt-4.1-mini | 32.5% | 55.0% | **60.0%** | +5.0 pp | [3-arm](traces/reason_40_gpt41_mini_3arm.json) |
+| claude-haiku-4.5 | 27.5% | 47.5% | **50.0%** | +2.5 pp | [3-arm](traces/reason_40_haiku_45_3arm.json) · [esc](traces/esc_reason_40_haiku_45_dag.json) |
+| deepseek-chat | 32.5% | **55.0%** | 52.5% | -2.5 pp | [3-arm](traces/reason_40_deepseek_chat_3arm.json) |
+| gemini-2.5-flash-lite | 32.5% | 37.5% | **47.5%** | +10.0 pp | [3-arm](traces/reason_40_flash_lite_3arm.json) · [esc](traces/esc_reason_40_flash_lite_dag.json) |
+| llama-3.3-70b-instruct | 27.5% | 47.5% | **50.0%** | +2.5 pp | [3-arm](traces/reason_40_llama_70b_3arm.json) |
+| gpt-4o-mini | 30.0% | 47.5% | **47.5%** | 0.0 pp | [3-arm](traces/reason_40_gpt4o_mini_3arm.json) |
+| nemotron-3.5-lightning | 30.0% | 45.0% | **45.0%** | 0.0 pp | [3-arm](traces/reason_40_nemotron_lightning_3arm.json) · [esc](traces/esc_reason_40_nemotron_dag.json) |
+| gemma-3-4b-it | 10.0% | 17.5% | **42.5%** | +25.0 pp | [3-arm](traces/reason_40_gemma_4b_3arm.json) |
+| gpt-4.1-nano | 27.5% | **47.5%** | 35.0% | -12.5 pp | [3-arm](traces/reason_40_gpt41_nano_3arm.json) |
 | **Cohort (`N=400`)** *(graph-only (0 LLM): 35.0%)* | **31.5%** | **47.8%** | **51.0%** | **+3.2 pp** | All 10 traces |
 
 ### 2. Reasoning Policy Study (4 reasoning-capable models, `N=160`)
@@ -94,26 +94,26 @@ Exploratory live comparison on 3 representative models isolating **single-branch
 
 | Model | `flat + graph` | `router_only` (1 call) | `dag` (rec.) | `graph_auto_override` | Traces |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `gemini-3-flash-preview` | 77.5% | **82.5%** (-87.0% tot) | 80.0% (-72.0% tot) | 80.0% (-84.0% tot) | [ablation](traces/ablation_40_3_flash.json) |
-| `gpt-4.1-mini` | 55.0% | 45.0% (-76.1% tot) | **60.0%** (-50.6% tot) | **60.0%** (-70.6% tot) | [ablation](traces/ablation_40_gpt41_mini.json) |
-| `gemma-3-4b-it` | 17.5% | 25.0% (-72.5% tot) | 42.5% (-41.8% tot) | **47.5%** (-67.8% tot) | [ablation](traces/ablation_40_gemma_4b.json) |
+| gemini-3-flash-preview | 77.5% | **82.5%** (-87.0% tot) | 80.0% (-72.0% tot) | 80.0% (-84.0% tot) | [ablation](traces/ablation_40_3_flash.json) |
+| gpt-4.1-mini | 55.0% | 45.0% (-76.1% tot) | **60.0%** (-50.6% tot) | **60.0%** (-70.6% tot) | [ablation](traces/ablation_40_gpt41_mini.json) |
+| gemma-3-4b-it | 17.5% | 25.0% (-72.5% tot) | 42.5% (-41.8% tot) | **47.5%** (-67.8% tot) | [ablation](traces/ablation_40_gemma_4b.json) |
 
 - **Model-tier hypothesis (pending 10-model / multi-seed validation):** On `gemini-3-flash-preview`, `router_only` (`33/40`, `82.5%`) is within 1 puzzle of `dag` (`32/40`, `80.0%`) at **-87.0% total tokens**, suggesting strong models may only need 1 routed skill. Conversely, `gpt-4.1-mini` (`45.0%` → `60.0%`) and `gemma-3-4b-it` (`25.0%` → `42.5%`) drop sharply without parallel branches + arbiter.
 - **Code-first hierarchy (`graph_auto_override`):** Executing `verified_wins` directly matches or beats `dag` on all 3 models (lifting `gemma-3-4b-it` to **47.5%**) at **-67.8% to -84.0% fewer total tokens** than `flat + graph`.
 
 ### 4. Sequential Check & Head-to-Head vs Stockfish `UCI_Elo=1350`
 
-- **90-ply sequential game test** ([`data/past_games_sequences.json`](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning, where both `flat` and `dag` receive the same ≤240-char `handoff_in`): `dag` scores **40/90 (44.4%, `SF30=68`)** vs `flat` **37/90 (41.1%, `SF30=64`)** using **53.1% fewer input tokens** (48.3% fewer total tokens, winning 8 vs 5 on disagreements; [trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
+- **90-ply sequential game test** ([data/past_games_sequences.json](data/past_games_sequences.json), `google/gemini-3-flash-preview`, non-reasoning, where both `flat` and `dag` receive the same ≤240-char `handoff_in`): `dag` scores **40/90 (44.4%, `SF30=68`)** vs `flat` **37/90 (41.1%, `SF30=64`)** using **53.1% fewer input tokens** (48.3% fewer total tokens, winning 8 vs 5 on disagreements; [trace](traces/apple_wb90_3_flash_v5_dag_graph.json)).
 
 2-game White+Black matches vs Stockfish `UCI_Elo=1350` (max 80 plies/game; full multi-tier Elo gauntlet in `evals/elo_ratings.py` remains open):
 
 | Model | Score | Notes |
 | :--- | :---: | :--- |
-| `google/gemini-3-flash-preview` (`dag` + `1-pass esc`) | **1.0/2.0** | 2 draws, 0 losses; conflict escalation fired in Game 1 (21.8k vs 9.7k output tokens) |
-| `openai/gpt-4.1-mini` (`dag`) | **0.5/2.0** | 1 draw, 1 loss (ply 63) |
-| `nvidia/nemotron-3.5-lightning` (`dag` non-think) | **0.5/2.0** | 1 draw, 1 loss (ply 45) |
-| `deepseek/deepseek-chat` (`dag`) | **0.0/2.0** | 2 losses (ply 42, ply 59) |
-| `meta-llama/llama-3.3-70b-instruct` (`dag`) | **0.0/2.0** | 2 losses (ply 28, ply 41) |
+| google/gemini-3-flash-preview (`dag` + `1-pass esc`) | **1.0/2.0** | 2 draws, 0 losses; conflict escalation fired in Game 1 (21.8k vs 9.7k output tokens) |
+| openai/gpt-4.1-mini (`dag`) | **0.5/2.0** | 1 draw, 1 loss (ply 63) |
+| nvidia/nemotron-3.5-lightning (`dag` non-think) | **0.5/2.0** | 1 draw, 1 loss (ply 45) |
+| deepseek/deepseek-chat (`dag`) | **0.0/2.0** | 2 losses (ply 42, ply 59) |
+| meta-llama/llama-3.3-70b-instruct (`dag`) | **0.0/2.0** | 2 losses (ply 28, ply 41) |
 
 <details>
 <summary>Concrete Match & Puzzle Examples (`dag` vs `flat`)</summary>
@@ -133,24 +133,24 @@ In all four cases below, `dag` finds the ground-truth move while `flat` misses:
 
 | Model | Exact / `SF30` | Format Fails | Misses (blunder / reasonable) | Endgame (`N=14`, avg cp loss) | Middlegame (`N=26`, avg cp loss) | Best Fit & Failure Mode |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| `gemini-3-flash-preview` | 32/40 / 30 | 0 | 8 (8 / 0) | 11/14 (92 cp) | 21/26 (132 cp) | Highest accuracy (80.0%, `SF30=30`); `--reasoning` on all branches adds +22.6% total tokens |
-| `gpt-4.1-mini` | 24/40 / 22 | 0 | 16 (15 / 1) | 9/14 (120 cp) | 15/26 (484 cp) | Best overall cost-accuracy balance (-50.6% total tokens); 0 format errors |
-| `claude-haiku-4.5` | 21/40 / 19 | 0 | 19 (18 / 1) | 5/14 (405 cp) | 16/26 (358 cp) | Strong middlegame; `dag` eliminates format drift (0 fail) and cuts total tokens -21.8% |
-| `deepseek-chat` | 21/40 / 19 | 0 | 19 (18 / 1) | 7/14 (333 cp) | 14/26 (526 cp) | High value (-48.0% total tokens); 1 puzzle behind `flat + graph` |
-| `gemini-2.5-flash-lite` | 20/40 / 17 | 5 | 15 (14 / 1) | 5/14 (504 cp) | 15/26 (404 cp) | 5 format fails under `--reasoning` (0 fails under `--escalation-reasoning`) |
-| `llama-3.3-70b-instruct` | 20/40 / 18 | 0 | 20 (19 / 1) | 6/14 (319 cp) | 14/26 (483 cp) | Best open-weights accuracy (50.0%, -49.7% total tokens, 0 fail) |
-| `gpt-4o-mini` | 19/40 / 19 | 0 | 21 (20 / 1) | 8/14 (204 cp) | 11/26 (674 cp) | Solid endgames (8/14), -49.3% total tokens |
-| `nemotron-3.5-lightning` | 19/40 / 17 | 0 | 21 (20 / 1) | 9/14 (228 cp) | 10/26 (996 cp) | Non-thinking 1024-tok arm (0 fails; `1-pass esc` reasoning hits 4 fails) |
-| `gemma-3-4b-it` | 17/40 / 15 | 3 | 20 (19 / 1) | 6/14 (467 cp) | 11/26 (1103 cp) | Large jump over `flat` (10.0% → 42.5%) and `flat + graph` (17.5%) |
-| `gpt-4.1-nano` | 14/40 / 14 | 0 | 26 (25 / 1) | 6/14 (245 cp) | 8/26 (1165 cp) | Clean JSON, struggles on sharp middlegame tactics (`dag` trails `flat + graph`) |
+| gemini-3-flash-preview | 32/40 / 30 | 0 | 8 (8 / 0) | 11/14 (92 cp) | 21/26 (132 cp) | Highest accuracy (80.0%, `SF30=30`); `--reasoning` on all branches adds +22.6% total tokens |
+| gpt-4.1-mini | 24/40 / 22 | 0 | 16 (15 / 1) | 9/14 (120 cp) | 15/26 (484 cp) | Best overall cost-accuracy balance (-50.6% total tokens); 0 format errors |
+| claude-haiku-4.5 | 21/40 / 19 | 0 | 19 (18 / 1) | 5/14 (405 cp) | 16/26 (358 cp) | Strong middlegame; `dag` eliminates format drift (0 fail) and cuts total tokens -21.8% |
+| deepseek-chat | 21/40 / 19 | 0 | 19 (18 / 1) | 7/14 (333 cp) | 14/26 (526 cp) | High value (-48.0% total tokens); 1 puzzle behind `flat + graph` |
+| gemini-2.5-flash-lite | 20/40 / 17 | 5 | 15 (14 / 1) | 5/14 (504 cp) | 15/26 (404 cp) | 5 format fails under `--reasoning` (0 fails under `--escalation-reasoning`) |
+| llama-3.3-70b-instruct | 20/40 / 18 | 0 | 20 (19 / 1) | 6/14 (319 cp) | 14/26 (483 cp) | Best open-weights accuracy (50.0%, -49.7% total tokens, 0 fail) |
+| gpt-4o-mini | 19/40 / 19 | 0 | 21 (20 / 1) | 8/14 (204 cp) | 11/26 (674 cp) | Solid endgames (8/14), -49.3% total tokens |
+| nemotron-3.5-lightning | 19/40 / 17 | 0 | 21 (20 / 1) | 9/14 (228 cp) | 10/26 (996 cp) | Non-thinking 1024-tok arm (0 fails; `1-pass esc` reasoning hits 4 fails) |
+| gemma-3-4b-it | 17/40 / 15 | 3 | 20 (19 / 1) | 6/14 (467 cp) | 11/26 (1103 cp) | Large jump over `flat` (10.0% → 42.5%) and `flat + graph` (17.5%) |
+| gpt-4.1-nano | 14/40 / 14 | 0 | 26 (25 / 1) | 6/14 (245 cp) | 8/26 (1165 cp) | Clean JSON, struggles on sharp middlegame tactics (`dag` trails `flat + graph`) |
 
 </details>
 
 ## Limitations & Threats to Validity
 
-- **Domain proxy:** Chess provides a deterministic tactical graph and exact engine oracle (`Stockfish`). In open-ended domains (code generation, SQL, customer support), gains from deterministic preprocessing often exceed gains from micro-skill splitting alone.
-- **Statistical power & repeated-puzzle correlation:** `N=40` puzzles per model gives wide per-model confidence intervals. On the `51.8%` (`207/400`) branch-reasoning study cohort (`evals/paired_stats.py`), `dag` vs `flat + graph` has `37` vs `21` discordant pairs (exact McNemar `p=0.0479`, stratified paired bootstrap 95% CI `[+0.25, +7.50] pp`). However, the same 40 puzzles repeat across all 10 models, and removing `gemma-3-4b-it` (`10` vs `0`, `p=0.0020`) leaves `27` vs `21` (`p=0.4709`). Paired McNemar/CIs for the `51.0%` (`204/400`) recommended policy are not yet computed because `esc_reason_40_*_dag.json` saved only aggregate arm metrics without per-puzzle pass/fail records.
-- **Compute parity, latency & reasoning confounding:** Beyond total tokens, `flat` and `flat + graph` make 1 LLM call per ply whereas `dag` makes 2–3 parallel calls (+ optional 1 escalation call). Per-ply `escalation_rate`, `avg_calls_per_ply`, and USD cost were not aggregated in the `reason_40_*` JSON summaries (beyond the `2m35s` vs `43m46s` wall-clock timing on `gemini-3-flash-preview`). Under the recommended policy (`N=400`), the **-53.3%** total token reduction (`-50.8%` input, `-66.5%` output) combines both DAG pruning and turning off branch reasoning on the 4 reasoning-capable models; on the **7 non-thinking 3-arm runs** (6 non-thinking models plus `nemotron-3.5-lightning` in non-thinking mode, isolating architecture), `dag` cuts total tokens by **-47.4%** (`-49.7%` input, `+42.8%` output: `26.9k` → `38.4k`). Output-token bloat occurs only when `--reasoning` is enabled on every branch (**+94.0%** across the 10-model study cohort, `299.0k` → `580.1k`; **+98.6%** across the 4 reasoning-capable models, `276.9k` → `549.8k`).
+- **Domain proxy:** Chess has a deterministic tactical graph and exact engine oracle (`Stockfish`). In open-ended domains, deterministic preprocessing often matters more than micro-skill splitting alone.
+- **Statistical power (`N=40`/model):** On the `51.8%` (`207/400`) `dag (study)` cohort (`evals/paired_stats.py`), `dag` vs `flat + graph` has `37` vs `21` discordant pairs (exact McNemar `p=0.0479`, 95% CI `[+0.25, +7.50] pp`), but the same 40 puzzles repeat across all 10 models and removing `gemma-3-4b-it` (`10` vs `0`, `p=0.0020`) leaves `27` vs `21` (`p=0.4709`). Paired stats for the `51.0%` (`204/400`) `dag (rec.)` cohort are uncomputed because `esc_reason_40_*_dag.json` saved only aggregate arm metrics.
+- **Compute parity & reasoning confounding:** `dag` makes 2–3 parallel calls (+ optional escalation) vs 1 call for `flat`; `avg_calls_per_ply`, `escalation_rate`, and USD cost were not aggregated in `reason_40_*` JSONs (beyond `2m35s` vs `43m46s` on `gemini-3-flash-preview`). Under `dag (rec.)`, `-53.3%` total tokens mixes DAG pruning with disabling branch reasoning; on the 7 non-thinking 3-arm runs alone, `dag` cuts total tokens by `-47.4%` (`-49.7%` in, `+42.8%` out: `26.9k` → `38.4k`). Output bloat (`+94.0%` across `N=400`; `+98.6%` across `N=160`) occurs only with `--reasoning` on every branch.
 
 ### Next Ablations / Open Work
 
@@ -159,9 +159,9 @@ In all four cases below, `dag` finds the ground-truth move while `flat` misses:
 
 ## Testing, Verified Nodes & How to Extend
 
-Splitting a prompt only helps if you can trust each piece and change one skill without breaking the rest. Every run pins `puzzle_set_sha256` and `sha256` skill hashes, logs immutable JSONL traces, and lets you replay any single ply offline ([`docs/DEBUGGING_A_LOST_GAME.md`](docs/DEBUGGING_A_LOST_GAME.md)).
+Splitting a prompt only helps if you can trust each piece and change one skill without breaking the rest. Every run pins `puzzle_set_sha256` and `sha256` skill hashes, logs immutable JSONL traces, and lets you replay any single ply offline ([docs/DEBUGGING_A_LOST_GAME.md](docs/DEBUGGING_A_LOST_GAME.md)).
 
-### Verified Nodes (19/19 nodes, 7/7 edges in [`tests/test_dag_nodes.py`](tests/test_dag_nodes.py))
+### Verified Nodes (19/19 nodes, 7/7 edges in [tests/test_dag_nodes.py](tests/test_dag_nodes.py))
 
 `make eval` enforces contracts across all 19 graph nodes (8 deterministic/pipeline nodes + 11 `*.SKILL.md` micro-skills) and 7 core edges (42 tests total):
 - **`opening_book` (0 tok):** Known book FENs return a legal move with 0 LLM calls (disabled via `--no-opening-book` in benchmarks).
@@ -191,7 +191,7 @@ In plain English, the benchmark points to three practical rules for building ski
 | **Ultra-tiny models** (`gpt-4.1-nano` class) | Test `flat + deterministic facts` vs `dag` | Gate on `N >= 30` paired cases; if `dag` trails, keep `flat + deterministic facts`. |
 
 *(Note: the 90-ply sequential check and 2-game Stockfish matches verify handoff and pipeline stability, not a full playing-strength rating. Applying this hierarchy to SRE log triage, code review, SQL/schema checks, or local NPU models is a transfer hypothesis not directly benchmarked here: write skills like code, verify deterministic checks first, keep branches non-thinking, and validate against a non-thinking monolith on `N >= 30` cases.)*
-- **Template:** [`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder) packages these `SKILL.md` sizing rules, model-tier routing conditions, escalation-only reasoning policy, and `evals/node_eval_template.py` contract checks for other domains.
+- **Template:** [dag-skill-builder](https://github.com/antoxar/dag-skill-builder) packages these `SKILL.md` sizing rules, model-tier routing conditions, escalation-only reasoning policy, and `evals/node_eval_template.py` contract checks for other domains.
 
 ## License
 
