@@ -47,23 +47,21 @@ flowchart TD
 
 ## Benchmark Results
 
-**Setup:** 10 models on OpenRouter, `N=40` puzzles/model (`seed=42`, `--no-opening-book`, `max_tokens=4096`). `--reasoning` was passed to 9 models (3 emitted reasoning tokens and 6 ignored it as non-thinking), and explicitly disabled on `nvidia/nemotron-3.5-lightning` at `max_tokens=1024` (where branch reasoning caused 25/40 format failures)—giving 4 reasoning-capable models and 6 non-thinking models (7 non-thinking 3-arm runs total). Verified with exact match and Stockfish (`SF30`: ≤30 cp). All token `%` deltas are relative to `flat + graph`.
+**Setup:** 10 models on OpenRouter, `N=40` puzzles/model (`seed=42`, `--no-opening-book`, `max_tokens=4096`). `--reasoning` was passed to 9 models (3 emitted reasoning tokens; 6 ignored it as non-thinking) and disabled on `nvidia/nemotron-3.5-lightning` at `max_tokens=1024` (where branch reasoning caused 25/40 format failures)—giving 10 models total: 4 reasoning-capable (with Nemotron tested in non-thinking mode for the 3-arm study run) and 6 non-thinking models. Verified with exact match and Stockfish (`SF30`: ≤30 cp). All token `%` deltas are relative to `flat + graph`.
 
 **Arms compared:**
 - **`graph-only` (0 LLM):** deterministic tactical search (`build_combination_graph`) alone; finds **14/40 (35.0%)** exact wins (`triggered=15/40`) with 0 LLM tokens.
 - **`flat`:** all 11 domain skills in one monolithic prompt (1 LLM call/ply).
 - **`flat + graph`:** same monolith + `build_combination_graph` facts in context (1 LLM call/ply).
-- **`dag` (base):** routed + pruned micro-skills (2–3 parallel LLM calls/ply) + `build_combination_graph` + deterministic arbiter. `Arbiter` hard-filters `allows_mate` refutations from `refuted_forcing`, but does **not** auto-override LLM moves with `verified_wins` (both `flat + graph` and `dag` see the same graph facts in context).
-- **`dag` (non-think + 1-pass escalation):** non-thinking branches + single-pass `--escalation-reasoning` only when the arbiter hits a conflict (tested on the 4 reasoning-capable models).
+- **`dag` (rec.):** recommended policy—routed + pruned micro-skills (2–3 non-thinking parallel calls/ply) + `build_combination_graph` + deterministic arbiter (hard-filters `allows_mate` from `refuted_forcing`, does **not** auto-override with `verified_wins`), with `--escalation-reasoning` on arbiter conflicts for reasoning-capable models.
+- **`dag` (study):** 3-arm baseline where `--reasoning` was enabled on every parallel branch for the 3 thinking models (kept in code as an ablation study, not recommended).
 
 **Key takeaways:**
-- **Core finding — hierarchy of code, routing, and model tier:** The deterministic `tactical graph` drives the largest jump (`flat` 31.5% → `flat + graph` 47.8%, **+16.3 pp**). Beyond that, the right LLM topology depends on model tier and code capability: execute code-verified wins directly (`graph_auto_override`), give strong models a single routed skill (`router_only`, hypothesis on `N=40`), and use multi-branch `dag` + arbiter where mid/small models need multi-branch support.
-- **Recommended policy (`51.0%`, `204/400`) vs study cohort (`51.8%`, `207/400`):** Across `N=400`, the recommended policy (`non-think` branches + `--escalation-reasoning` on conflicts) scores **51.0%** vs `flat + graph` **47.8%** and cuts total tokens by **-53.3%** (note: `-53.3%` combines DAG pruning and turning off branch reasoning; on the 7 non-thinking 3-arm runs alone, DAG cuts total tokens by **-47.4%**). Paired McNemar (`p=0.0479`, 95% CI `[+0.25, +7.50] pp`; `p=0.4709` excluding `gemma-3-4b-it`) is computed on the `51.8%` (`207/400`) study cohort; paired stats for the `51.0%` policy are not yet computed because `esc_reason_40_*_dag.json` stored only aggregate arm metrics without per-puzzle outcomes.
-- **Reasoning belongs on conflicts, not every branch:** Running `--reasoning` on every parallel branch (kept in code only as an ablation study) burns **+98.6% more output tokens** on the 4 reasoning-capable models (`N=160`, `276.9k` → `549.8k`) for only +1.9 pp over `--escalation-reasoning` (57.5% vs 55.6%) and can break formatting (`nemotron-3.5-lightning` hits 25/40 format fails). Using non-thinking branches + `--escalation-reasoning` cuts output tokens by **74.7%** and total tokens by **58.7%** on those 4 models.
+- **Code first, then match LLM topology to model tier:** The deterministic `tactical graph` drives the largest jump (`flat` 31.5% → `flat + graph` 47.8%, **+16.3 pp**). Beyond that, `dag (rec.)` reaches **51.0%** (204/400) at **-53.3% total tokens**.
+- **Small models gain the most from context isolation:** Removing monolith noise lifts `gemma-3-4b-it` by **+25.0 pp** (17.5% → 42.5%, `p=0.0020`) and drops `claude-haiku-4.5` to 0 format fails—a substantive win for small/local models, even though ultra-tiny `gpt-4.1-nano` still trails `flat + graph`.
+- **Reasoning belongs on conflicts, not every branch:** Running `--reasoning` on every branch (`dag (study)`) burns **+98.6% more output tokens** on the 4 reasoning-capable models for only +1.9 pp over `--escalation-reasoning` (57.5% vs 55.6%) and can break JSON formatting.
 
 ### 1. Summary Accuracy (`N=40` puzzles/model, recommended policy)
-
-*For the 4 reasoning-capable models (`gemini-3-flash-preview`, `claude-haiku-4.5`, `gemini-2.5-flash-lite`, `nemotron-3.5-lightning`), `dag` below uses the recommended `non-think + 1-pass escalation` policy. Cohort `dag` with branch reasoning on all branches (study arm) is `51.8%` (`207/400`, exact McNemar `p=0.0479`, 95% CI `[+0.25, +7.50] pp`; `p=0.4709` excluding `gemma-3-4b-it`).*
 
 | Model | `flat` | `flat + graph` | `dag` (rec.) | Delta vs `flat + graph` | Traces |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -85,7 +83,7 @@ flowchart TD
 | :--- | :---: | :---: | :--- |
 | `flat + graph` | 51.9% (83/160) | baseline | Single monolithic call with graph facts in context |
 | `dag` (non-think + 1-pass escalation, **recommended**) | 55.6% (89/160) | **-58.7%** | -52.0% input, **-74.7% output**; matches `gemini-3-flash-preview` at 32/40 (-72.0% total tokens, 2m35s vs 43m46s) and eliminates `gemini-2.5-flash-lite` format fails (0 vs 5) |
-| `dag` (reasoning on all branches, **anti-pattern study**) | **57.5%** (92/160) | -5.2% | **Not recommended** (kept in code as study only): burns **+98.6% more output tokens** (`+22.6%` total on `gemini-3-flash-preview`), and `nemotron-3.5-lightning` hits 25/40 format fails under branch reasoning |
+| `dag` (study: reasoning on all branches, **anti-pattern**) | **57.5%** (92/160) | -5.2% | **Not recommended** (`51.8%` / `207/400` across all 10 models): burns **+98.6% more output tokens** (`276.9k` → `549.8k`), and `nemotron-3.5-lightning` hits 25/40 format fails under branch reasoning |
 
 ### 3. `router_only` & `graph_auto_override` Ablation (3 models, `N=40`, `seed=42`)
 
@@ -126,7 +124,9 @@ In all four cases below, `dag` finds the ground-truth move while `flat` misses:
 </details>
 
 <details>
-<summary>Model Error Profiles (3-arm base DAG run, `N=40`: Exact + Format Fails + Misses = 40; includes branch-reasoning format fails that drop to 0 under `--escalation-reasoning`)</summary>
+<summary>Model Error Profiles (`N=40`, 3-arm `dag (study)` run)</summary>
+
+*Note: This breakdown is from the 3-arm `dag (study)` run (where `gemini-2.5-flash-lite`'s 5 format fails occurred under branch reasoning; under `--escalation-reasoning` it has 0 format fails).*
 
 | Model | Exact / `SF30` | Format Fails | Misses (blunder / reasonable) | Endgame (`N=14`, avg cp loss) | Middlegame (`N=26`, avg cp loss) | Best Fit & Failure Mode |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -147,7 +147,7 @@ In all four cases below, `dag` finds the ground-truth move while `flat` misses:
 
 - **Domain proxy:** Chess provides a deterministic tactical graph and exact engine oracle (`Stockfish`). In open-ended domains (code generation, SQL, customer support), gains from deterministic preprocessing often exceed gains from micro-skill splitting alone.
 - **Statistical power & repeated-puzzle correlation:** `N=40` puzzles per model gives wide per-model confidence intervals. On the `51.8%` (`207/400`) branch-reasoning study cohort (`evals/paired_stats.py`), `dag` vs `flat + graph` has `37` vs `21` discordant pairs (exact McNemar `p=0.0479`, stratified paired bootstrap 95% CI `[+0.25, +7.50] pp`). However, the same 40 puzzles repeat across all 10 models, and removing `gemma-3-4b-it` (`10` vs `0`, `p=0.0020`) leaves `27` vs `21` (`p=0.4709`). Paired McNemar/CIs for the `51.0%` (`204/400`) recommended policy are not yet computed because `esc_reason_40_*_dag.json` saved only aggregate arm metrics without per-puzzle pass/fail records.
-- **Compute parity & reasoning confounding:** Beyond total tokens, `flat` and `flat + graph` make 1 LLM call per ply whereas `dag` makes 2–3 parallel calls (+ optional 1 escalation call), which affects latency and rate limits. Under the recommended policy (`N=400`), the **-53.3%** total token reduction (`-50.8%` input, `-66.5%` output) combines both DAG pruning and turning off branch reasoning on the 4 reasoning-capable models; on the **7 non-thinking 3-arm runs** (6 non-thinking models plus `nemotron-3.5-lightning` in non-thinking mode, isolating architecture), `dag` cuts total tokens by **-47.4%** (`-49.7%` input, `+42.8%` output: `26.9k` → `38.4k`). Output-token bloat occurs only when `--reasoning` is enabled on every branch (**+94.0%** across the 10-model study cohort, `299.0k` → `580.1k`; **+98.6%** across the 4 reasoning-capable models, `276.9k` → `549.8k`).
+- **Compute parity, latency & reasoning confounding:** Beyond total tokens, `flat` and `flat + graph` make 1 LLM call per ply whereas `dag` makes 2–3 parallel calls (+ optional 1 escalation call). Per-ply `escalation_rate`, `avg_calls_per_ply`, and USD cost were not aggregated in the `reason_40_*` JSON summaries (beyond the `2m35s` vs `43m46s` wall-clock timing on `gemini-3-flash-preview`). Under the recommended policy (`N=400`), the **-53.3%** total token reduction (`-50.8%` input, `-66.5%` output) combines both DAG pruning and turning off branch reasoning on the 4 reasoning-capable models; on the **7 non-thinking 3-arm runs** (6 non-thinking models plus `nemotron-3.5-lightning` in non-thinking mode, isolating architecture), `dag` cuts total tokens by **-47.4%** (`-49.7%` input, `+42.8%` output: `26.9k` → `38.4k`). Output-token bloat occurs only when `--reasoning` is enabled on every branch (**+94.0%** across the 10-model study cohort, `299.0k` → `580.1k`; **+98.6%** across the 4 reasoning-capable models, `276.9k` → `549.8k`).
 
 ### Next Ablations / Open Work
 
@@ -187,16 +187,8 @@ In plain English, the benchmark points to three practical rules for building ski
 | **Reasoning-capable models on conflicts** | `--escalation-reasoning` (conflict only) | Never enable thinking on every branch (**+98.6% output** bloat, format drift); escalate with thinking only when branches disagree (**-58.7% total tokens**). |
 | **Ultra-tiny models** (`gpt-4.1-nano` class) | Test `flat + deterministic facts` vs `dag` | Gate on `N >= 30` paired cases; if `dag` trails, keep `flat + deterministic facts`. |
 
-*(Note: the 90-ply sequential check and 2-game Stockfish matches verify handoff and pipeline stability, not a full playing-strength rating.)*
+*(Note: the 90-ply sequential check and 2-game Stockfish matches verify handoff and pipeline stability, not a full playing-strength rating. Applying this hierarchy to SRE log triage, code review, SQL/schema checks, or local NPU models is a transfer hypothesis not directly benchmarked here: write skills like code, verify deterministic checks first, keep branches non-thinking, and validate against a non-thinking monolith on `N >= 30` cases.)*
 - **Template:** [`dag-skill-builder`](https://github.com/antoxar/dag-skill-builder) packages these `SKILL.md` sizing rules, model-tier routing conditions, escalation-only reasoning policy, and `evals/node_eval_template.py` contract checks for other domains.
-
-## Epilogue: Building Skills Beyond Chess
-
-Chess is only the testbed here—as an engineering hypothesis for domains we did not directly benchmark (**SRE log triage, CI/CD diagnostics, code review, SQL/schema checks, and local NPU / on-device models** where frontier cloud models are too expensive, slow, or unnecessary):
-
-1. **Write, test, and research every skill like code:** Separate deterministic checks into code first, keep each skill short and single-purpose, pin hashes, log traces, and run contract + `N >= 30` A/B evals before shipping an edit.
-2. **Follow the code-first hierarchy (`auto-override` → `router_only` → `DAG + arbiter`):** Execute code-verified answers directly (`0` LLM tokens) first. For the remaining cases, match topology to model capability—use single-skill routing (`router_only`) when a strong model already handles isolated context, and use multi-branch `DAG + arbiter` when mid-sized or small/local models need parallel checks and deterministic filtering.
-3. **Reserve reasoning for conflicts:** Keep branches non-thinking and enable reasoning only on conflict escalation (never on every parallel branch), and verify the final policy against a non-thinking monolithic baseline on your target model.
 
 ## License
 
