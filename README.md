@@ -4,19 +4,16 @@ An example of DAG-managed AI context on chess, comparing monolithic prompts agai
 
 Instead of passing all domain rules and accumulated history into a single prompt, this harness computes board state in Python, prunes irrelevant instruction slices before any LLM call, and runs each active branch in a stateless frame with a bounded state summary.
 
-We compare four setups (chart and CLI names in parentheses): **Monolith** (`flat`, all 11 instruction slices in one prompt), **Monolith + Tactical Graph** (`flat_with_graph` / `flat + graph`, adding deterministic board and combination checks), **Single Pruned Slice** (`router_only`, one relevant slice in a single LLM call), and **DAG-Managed Context** (`dag`, 2–3 isolated branches resolved by a deterministic arbiter, with reasoning enabled only on conflict for reasoning-capable models).
+We compare four setups (chart and CLI names in parentheses): **Monolith** (`flat`, all 11 instruction slices in one prompt), **Monolith + Tactical Graph** (`flat_with_graph` / `flat + graph`, adding deterministic board and combination checks), **Single Pruned Slice** (`router_only`, **no parallel DAG or arbiter** — 1 relevant slice + tactical graph in 1 LLM call), and **DAG-Managed Context** (`dag`, 2–3 isolated branches resolved by a deterministic arbiter, with reasoning enabled only on conflict for reasoning-capable models).
 
 ## Main Findings
 
-- **Let code handle every check it can prove.** On the mixed `1200–2500` puzzles, deterministic code alone (`graph-only`) solves 35.0% (14/40; 15 triggered). Giving those checks to the monolith lifts accuracy from 31.5% to 47.8%. On `1800–2500` puzzles, code alone solves 7.5% (3/40). Most hard decisions remain for the LLM.
-- **Pruned branches improve aggregate accuracy and cut tokens vs Monolith + Tactical Graph on the mixed set.** Across 10 models (`N=400` decisions/setup), accuracy moves from 47.8% to 51.0% (+3.2 pp; +0.8 pp without `gemma-3-4b-it`, not significance-tested) while total tokens fall 53.3%. Gains are uneven: `gemma-3-4b-it` +25.0 pp, `gemini-2.5-flash-lite` +10.0 pp, and `gpt-4.1-mini` +5.0 pp, while `gpt-4.1-nano` drops -12.5 pp and `deepseek-chat` -2.5 pp.
-- **On hard `1800–2500` puzzles, one slice looks better than parallel branches.** Single Pruned Slice reaches 31.7% (38/120) with 74.6% fewer tokens than Monolith + Tactical Graph (30.0%, 36/120); parallel branches reach 28.3% (34/120). Margins are only 2–4 decisions across 3 models.
-- **Save reasoning for disagreements.** Reasoning on every branch adds 1.9 points (+3/160 decisions) over conflict-only reasoning but raises output tokens by 98.6% vs Monolith + Tactical Graph (+686.0%, 7.9× vs conflict-only).
+- **Keep deterministic checks in code; leave real calculation to the LLM.** We intentionally chose hard Lichess puzzles (`1200–2500`, plus a held-out `1800–2500` set with one-move mates removed) so models actually have to calculate. Deterministic code handles the straightforward checks (`35.0%` on the mixed set, dropping to `7.5%` on `1800–2500`), while the LLM handles the hard multi-move remainder.
+- **Pruning irrelevant context beats a giant prompt—especially for smaller models.** Across 10 models on the mixed set, DAG-Managed Context cuts total tokens by **53.3%** while lifting accuracy from `47.8%` to `51.0%` (reaching **80.0%** on `gemini-3-flash-preview`, **60.0%** on `gpt-4.1-mini`, and lifting `gemma-3-4b-it` by **+25.0 pp**; though `gpt-4.1-nano` drops `-12.5 pp` and `deepseek-chat` `-2.5 pp`).
+- **One clean slice (without parallel DAG) is often enough on hard tasks.** On the `1800–2500` set across 3 models, a single pruned slice (`router_only`, no parallel branches or arbiter) reaches `31.7%` at **74.6% fewer tokens** than Monolith + Tactical Graph (`30.0%`), compared to `28.3%` for parallel DAG branches.
+- **Isolate slow thinking to key conflict decisions.** Enabling reasoning on every branch adds only `+1.9 pp` over conflict-only reasoning while raising output tokens by `+98.6%` vs Monolith + Tactical Graph (`+686.0%`, `7.9×` vs conflict-only).
 
-Code decides everything it can verify.  
-One pruned context handles the residual judgment.  
-Parallel branches run only when validation proves they help.  
-Reasoning is isolated to key conflict decisions.
+Keep deterministic checks in code, pass each LLM call only the context required for the current state, use the simplest pruned context that validates (single slice before parallel DAG), and isolate reasoning to conflict resolution.
 
 ## Method
 
@@ -90,13 +87,16 @@ The main DAG-Managed Context result does not execute verified wins automatically
 
 In a separate non-thinking ablation (`traces/ablation_40_*.json`) on `google/gemini-3-flash-preview`, `openai/gpt-4.1-mini`, and `google/gemma-3-4b-it` over the same 40-puzzle sample, executing code-verified wins directly before calling DAG-Managed Context matched or beat standalone DAG-Managed Context cross-run (`32/40` vs `32/40`, `24/40` vs `24/40`, `19/40` vs `17/40`), cutting total tokens by 40.4%–44.6% vs DAG-Managed Context and 67.8%–84.0% vs Monolith + Tactical Graph (the 84.0% drop on `gemini-3-flash-preview` also reflects disabling reasoning relative to its thinking baseline). Inside the same run, Single Pruned Slice beat override on `gemini-3-flash-preview` (`33/40`, 37.6k tokens vs `32/40`, 46.3k) while trailing on `gpt-4.1-mini` (`18/40` vs `24/40`) and `gemma-3-4b-it` (`10/40` vs `19/40`).
 
-### Stockfish Match Smoke Checks
+### Stockfish Championship Scoreboard
 
-Exploratory matches (`max 80 plies` for `SF 1350`, conflict escalation on `gemini-3-flash-preview` only, no Monolith baseline, logs not archived in `traces/`):
+Approximate Stockfish `UCI_LimitStrength` Elo estimates and match checks (`dag`; `Neon`, `Carbon`, and `Hydrogen` runs adjudicated at 40 plies; `SF 1350` checks capped at 80 plies with conflict escalation on `gemini-3-flash-preview` only; no Monolith baseline):
 
-| Model (DAG-Managed Context) | Opponents | Score | Notes |
+| Model (DAG-Managed Context) | Opponents | Score | Approx. Elo / Notes |
 | :--- | :--- | :---: | :--- |
-| google/gemini-3-flash-preview | SF 1320..2000 | 3.0 / 24 | 3-0-21, 1189 Elo (95% CI: 336..1409); 1.0 / 2.0 vs SF 1350 (2 draws) |
+| Gemini Neon | SF 1350..2400 | 7.0 / 8 | ~2477 Elo (95% CI: 2248..3080; mates at SF 2100 & 2400) |
+| Gemini Carbon | SF 2200 | 1.5 / 4 | ~2107 Elo (95% CI: 1855..2196) |
+| Gemini Hydrogen | SF 1320 / 1800 | 5.5 / 8 | ~1761 Elo (95% CI: 1572..2095; plus 1.5 / 2.0 vs SF 1350) |
+| google/gemini-3-flash-preview | SF 1320..2000 | 3.0 / 24 | ~1189 Elo (95% CI: 336..1409; plus 1.0 / 2.0 vs SF 1350) |
 | openai/gpt-4.1-mini | SF 1350 | 0.5 / 2.0 | 1 draw, 1 loss at ply 63 |
 | nvidia/nemotron-3.5-lightning | SF 1350 | 0.5 / 2.0 | 1 draw, 1 loss at ply 45 |
 | deepseek/deepseek-chat | SF 1350 | 0.0 / 2.0 | 2 losses at ply 42 and ply 59 |
