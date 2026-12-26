@@ -4,7 +4,7 @@ An example of DAG-managed AI context on chess, comparing monolithic prompts agai
 
 Instead of passing all domain rules and accumulated history into a single prompt, this harness computes board state in Python, prunes irrelevant instruction slices before any LLM call, and runs each active branch in a stateless frame with a bounded state summary.
 
-We compare four setups (chart and CLI names in parentheses): **Monolith** (`flat`, all 11 instruction slices in one prompt), **Monolith + Tactical Graph** (`flat_with_graph` / `flat + graph`, adding deterministic board and combination checks), **Single Pruned Slice** (`router_only`, **no parallel DAG or arbiter** — 1 relevant slice + tactical graph in 1 LLM call), and **DAG-Managed Context** (`dag`, 2–3 isolated branches resolved by a deterministic arbiter, with reasoning enabled only on conflict for reasoning-capable models).
+We compare four setups (chart and CLI names in parentheses): **Monolith** (`flat`, all 11 instruction slices in one prompt), **Monolith + Tactical Graph** (`flat_with_graph` / `flat + graph`, adding deterministic board and combination checks), **Single Pruned Slice** (`router_only`, **unlike Monolith, it strips out 10 of 11 slices and sends only the 1 relevant slice + tactical graph in 1 LLM call, with no parallel branches or arbiter**), and **DAG-Managed Context** (`dag`, 2–3 isolated branches resolved by a deterministic arbiter, with reasoning enabled only on conflict for reasoning-capable models).
 
 ## Main Findings
 
