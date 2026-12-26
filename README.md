@@ -84,6 +84,15 @@ On 40 held-out puzzles rated 1800–2500 in [data/lichess_hard_1800_2500.json](d
 
 In a separate 3-model ablation on the main puzzle set, executing code-verified wins directly before calling the Graph Decision Tree matched or beat the Graph Decision Tree alone on all three models while cutting total tokens by 67.8% to 84.0%.
 
+### Stockfish Championship Scoreboard
+
+| Model (Graph Decision Tree) | Opponents | Score | Elo Estimate | Notes |
+| :--- | :--- | :---: | :---: | :--- |
+| Gemini Neon | SF 1350..2400 | 7.0 / 8 | 2477 Elo | Checkmates at SF 2100 and SF 2400 |
+| Gemini Carbon | SF 2200 | 1.5 / 4 | 2107 Elo | 40-ply adjudicated |
+| Gemini Hydrogen | SF 1320 / 1800 | 5.5 / 8 | 1761 Elo | 1.5/2 vs SF 1350 on HEAD DAG |
+| gemini-3-flash-preview | SF 1320..2000 | 3-0-21 | 1189 Elo | 1.0/2 vs SF 1350 over 80 plies |
+
 ## Limitations
 
 - Chess provides a deterministic tactical graph and exact engine oracle, unlike open-ended text domains.
@@ -93,6 +102,7 @@ In a separate 3-model ablation on the main puzzle set, executing code-verified w
 - Enabling reasoning on all branches increases output tokens by 98.6% on the 4 reasoning models and caused 25 of 40 format failures on `nemotron-3.5-lightning`.
 - Parallel Graph Decision Tree branches make 2 to 3 calls per ply plus optional escalation instead of 1 call for the Monolith, affecting latency and rate limits.
 - Single Pruned Slice, Code-First Override, and the `1800–2500` held-out check cover 3 models at 40 puzzles on a single seed.
+- Championship Elo estimates rely on 4 to 8 games per model with cutoff adjudications and wide confidence intervals.
 
 ## Principle
 
