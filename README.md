@@ -89,12 +89,11 @@ In a separate non-thinking ablation (`traces/ablation_40_*.json`) on `google/gem
 
 ### Stockfish Championship Scoreboard
 
-Approximate Stockfish `UCI_LimitStrength` Elo estimates and match checks (`dag`; `Neon`, `Carbon`, and `Hydrogen` runs adjudicated at 40 plies; `SF 1350` checks capped at 80 plies with conflict escalation on `gemini-3-flash-preview` only; no Monolith baseline):
+Approximate Stockfish `UCI_LimitStrength` Elo estimates and match checks (`dag`; `Neon` and `Hydrogen` runs adjudicated at 40 plies; `SF 1350` checks capped at 80 plies with conflict escalation on `gemini-3-flash-preview` only; no Monolith baseline):
 
 | Model (DAG-Managed Context) | Opponents | Score | Approx. Elo / Notes |
 | :--- | :--- | :---: | :--- |
 | Gemini Neon | SF 1350..2400 | 7.0 / 8 | ~2477 Elo (95% CI: 2248..3080; mates at SF 2100 & 2400) |
-| Gemini Carbon | SF 2200 | 1.5 / 4 | ~2107 Elo (95% CI: 1855..2196) |
 | Gemini Hydrogen | SF 1320 / 1800 | 5.5 / 8 | ~1761 Elo (95% CI: 1572..2095; plus 1.5 / 2.0 vs SF 1350) |
 | google/gemini-3-flash-preview | SF 1320..2000 | 3.0 / 24 | ~1189 Elo (95% CI: 336..1409; plus 1.0 / 2.0 vs SF 1350) |
 | openai/gpt-4.1-mini | SF 1350 | 0.5 / 2.0 | 1 draw, 1 loss at ply 63 |
