@@ -12,6 +12,7 @@ We compare four setups (chart and CLI names in parentheses): **Monolith** (`flat
 - **Pruning irrelevant context beats a giant prompt—especially for smaller models.** Across 10 models on the mixed set, DAG-Managed Context cuts total tokens by **53.3%** while lifting accuracy from `47.8%` to `51.0%` (reaching **80.0%** on `gemini-3-flash-preview`, **60.0%** on `gpt-4.1-mini`, and lifting `gemma-3-4b-it` by **+25.0 pp**; though `gpt-4.1-nano` drops `-12.5 pp` and `deepseek-chat` `-2.5 pp`).
 - **Selecting 1 DAG branch is often enough on hard tasks.** On the `1800–2500` set across 3 models, **DAG 1-Branch** (pruning 10 of 11 slices down to 1 selected branch) reaches `31.7%` at **74.6% fewer tokens** than Monolith + Tactical Graph (`30.0%`), compared to `28.3%` for 2–3 parallel DAG branches.
 - **Isolate slow thinking to key conflict decisions.** Enabling reasoning on every branch adds only `+1.9 pp` over conflict-only reasoning while raising output tokens by `+98.6%` vs Monolith + Tactical Graph (`+686.0%`, `7.9×` vs conflict-only).
+- **Use the DAG for backtesting and root-cause debugging.** Because every slice is `sha256`-pinned and every step logs an immutable JSONL trace, you can isolate which slice caused a miss and replay an edited slice offline against frozen failures before merging.
 
 Keep deterministic checks in code, pass each LLM call only the context required for the current state, use the simplest pruned context that validates (single slice before parallel DAG), and isolate reasoning to conflict resolution.
 
@@ -81,12 +82,6 @@ On 40 held-out puzzles rated 1800–2500 in [data/lichess_hard_1800_2500.json](d
 | DAG 1-Branch (1 selected slice) | 31.7% (38/120) | -74.6% |
 | DAG-Managed Context, parallel branches | 28.3% (34/120) | -46.6% |
 
-### Code-First Override Ablation
-
-The main DAG-Managed Context result does not execute verified wins automatically.
-
-In a separate non-thinking ablation (`traces/ablation_40_*.json`) on `google/gemini-3-flash-preview`, `openai/gpt-4.1-mini`, and `google/gemma-3-4b-it` over the same 40-puzzle sample, executing code-verified wins directly before calling DAG-Managed Context matched or beat standalone DAG-Managed Context cross-run (`32/40` vs `32/40`, `24/40` vs `24/40`, `19/40` vs `17/40`), cutting total tokens by 40.4%–44.6% vs DAG-Managed Context and 67.8%–84.0% vs Monolith + Tactical Graph (the 84.0% drop on `gemini-3-flash-preview` also reflects disabling reasoning relative to its thinking baseline). Inside the same run, DAG 1-Branch beat override on `gemini-3-flash-preview` (`33/40`, 37.6k tokens vs `32/40`, 46.3k) while trailing on `gpt-4.1-mini` (`18/40` vs `24/40`) and `gemma-3-4b-it` (`10/40` vs `19/40`).
-
 ### Stockfish Championship Scoreboard
 
 Approximate Stockfish `UCI_LimitStrength` Elo estimates and match checks (`dag`; `Neon` and `Hydrogen` runs adjudicated at 40 plies; `SF 1350` checks capped at 80 plies with conflict escalation on `gemini-3-flash-preview` only; no Monolith baseline):
@@ -109,7 +104,7 @@ Approximate Stockfish `UCI_LimitStrength` Elo estimates and match checks (`dag`;
 - The 53.3% cohort token reduction combines context pruning with disabling branch reasoning; across the 7 non-thinking 3-arm runs alone (`N=280`, including `nemotron-3.5-lightning`), total tokens drop 47.4% (-49.7% input, +42.8% output).
 - Enabling reasoning on all branches raises output tokens by 98.6% vs Monolith + Tactical Graph (+686.0% vs conflict-only) and, in an archived `max_tokens=1024` run not included in `traces/`, caused 25 of 40 format failures on `nemotron-3.5-lightning`.
 - Parallel DAG-Managed Context branches make 2 to 3 calls per ply plus optional escalation instead of 1 call for the Monolith, affecting latency and rate limits.
-- DAG 1-Branch, Code-First Override, and the `1800–2500` held-out check cover 3 models at 40 puzzles on a single seed.
+- DAG 1-Branch and the `1800–2500` held-out check cover 3 models at 40 puzzles on a single seed.
 - Stockfish match checks rely on 2 to 24 games per model with no archived trace files or Monolith baseline.
 
 ## Principle
