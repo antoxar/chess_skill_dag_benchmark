@@ -8,11 +8,11 @@ Stuffing every instruction into one monolithic prompt or dumping RAG chunks into
 
 ## Main Takeaway
 
-1. Deterministic code delivers the largest accuracy jump.
-2. Code-verified answers should be executed directly without calling an LLM.
-3. A narrow routed skill is often better than a monolithic prompt.
-4. A parallel DAG is not always needed and should be validated separately against single-skill routing.
-5. Reasoning should be enabled only on arbiter conflict, not in every branch.
+1. Deterministic checks handle only the simplest cases: `graph-only` solves 35.0% on the mixed set and 7.5% on `1800–2500` puzzles, so the LLM still solves the hard problems.
+2. Isolating context beats monolithic prompts: giving an LLM only the relevant micro-skill cuts tokens by 53% to 75% while matching or beating monolith accuracy.
+3. Smaller models benefit most from removing monolith noise, while frontier models often only need single-skill routing via `router_only`.
+4. A parallel DAG is not always needed and should be tested against `router_only` on your target model.
+5. Keep branches non-thinking and enable reasoning only on arbiter conflict, not in every branch.
 
 ## Method
 
