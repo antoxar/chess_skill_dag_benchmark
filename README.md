@@ -6,10 +6,12 @@ Most agent systems add context. This benchmark removes it. Deterministic code co
 
 ## Main Findings
 
-- Deterministic tactical checks solve shallow cases: `graph-only` solves 35.0% on the mixed set and 7.5% on `1800–2500` puzzles, lifting the monolith from 31.5% to 47.8% while leaving hard calculation to the LLM.
-- Context-pruned branches reach 51.0% across 10 models and use 53.3% fewer total tokens than the monolithic prompt with deterministic state.
-- On held-out `1800–2500` puzzles, one pruned context slice via `router_only` reaches 31.7% at 74.6% fewer tokens, while parallel branches reach 28.3%.
-- Reasoning on every branch is wasteful. Keep branches non-thinking and enable reasoning only on conflict.
+- **Code closes shallow cases.** `graph-only` solves 35.0% of the mixed set but only 7.5% of `1800–2500` puzzles. Adding deterministic state lifts the monolith from 31.5% to 47.8%.
+- **Pruned branches beat the monolith on the mixed set.** Accuracy rises from 47.8% to 51.0% across 10 models. Total tokens fall by 53.3%.
+- **One slice beats parallel branches on hard puzzles.** `router_only` reaches 31.7% with 74.6% fewer tokens than `flat + graph`. Parallel branches reach 28.3%.
+- **Reasoning belongs only on conflict.** Reasoning on every branch adds 1.9 points over conflict-only escalation but increases output tokens by 98.6%.
+
+The order is code first, one pruned context second, parallel branches only when validation proves they help.
 
 ## Method
 
@@ -78,12 +80,15 @@ On 40 held-out puzzles rated 1800–2500 in [data/lichess_hard_1800_2500.json](d
 
 In a separate 3-model ablation on the main puzzle set, executing `verified_wins` directly via `graph_auto_override` matched or beat `dag` on all three models while cutting total tokens by 67.8% to 84.0%.
 
-### Stockfish Championship Matches
+### Stockfish Championship Scoreboard (`dag`)
 
-- `Gemini Carbon` scored `1.5/4` against SF 2200, estimating 2107 Elo over 40-ply adjudicated games.
-- `Gemini Neon` on `HEAD DAG` scored `7.0/8` across SF 1350, 1800, 2100, and 2400, estimating 2477 Elo with checkmates at SF 2100 and SF 2400.
-- `Gemini Hydrogen` scored `5.5/8` against SF 1320 and SF 1800, estimating 1761 Elo over 40-ply adjudicated games, plus `1.5/2` vs SF 1350 on `HEAD DAG`.
-- `gemini-3-flash-preview` scored `3-0-21` against SF 1320–2000, estimating 1189 Elo, and `1.0/2.0` against SF 1350 over 80 plies.
+```text
+Model                      Opponents          Score     Elo Estimate
+Gemini Neon (HEAD DAG)     SF 1350..2400      7.0 / 8   2477 Elo  (mates at SF 2100 & 2400)
+Gemini Carbon              SF 2200            1.5 / 4   2107 Elo  (40-ply adjudicated)
+Gemini Hydrogen            SF 1320 / 1800     5.5 / 8   1761 Elo  (1.5/2 vs SF 1350 on HEAD DAG)
+gemini-3-flash-preview     SF 1320..2000     3-0-21     1189 Elo  (1.0/2 vs SF 1350, 80 plies)
+```
 
 ## Limitations
 
