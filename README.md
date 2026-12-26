@@ -2,13 +2,15 @@
 
 An example of DAG-managed AI context on chess, comparing monolithic prompts against deterministic state extraction, context pruning, and isolated decision branches.
 
-Instead of passing all domain rules and accumulated history into a single prompt, this harness computes board state in Python, prunes irrelevant instruction slices before any LLM call, and runs each active branch in a stateless frame with a bounded state summary. Verified tactical wins resolve without an LLM, and reasoning is enabled only when parallel branches disagree.
+Instead of passing all domain rules and accumulated history into a single prompt, this harness computes board state in Python, prunes irrelevant instruction slices before any LLM call, and runs each active branch in a stateless frame with a bounded state summary.
+
+We compare four setups: **Monolith** (all 11 instruction slices in one prompt), **Monolith + Tactical Graph** (the monolith plus deterministic board and combination checks), **Single Pruned Slice** (one relevant slice in a single LLM call), and **DAG-Managed Context** (2–3 isolated branches resolved by a deterministic arbiter, with reasoning enabled only on conflict).
 
 ## Main Findings
 
 - **Let code handle every check it can prove.** On the mixed puzzles, code alone solves 35.0%. Giving those checks to the monolith lifts accuracy from 31.5% to 47.8%. On `1800–2500` puzzles, code alone solves 7.5%. Most hard decisions remain for the LLM.
 - **Pruned branches beat the monolith on the mixed set.** Across 10 models, accuracy rises from 47.8% to 51.0% while total tokens fall by 53.3%. Smaller models gain the most: `gemma-3-4b-it` rises by 25.0 points, `gemini-2.5-flash-lite` by 10.0 points, and `gpt-4.1-mini` by 5.0 points.
-- **On hard puzzles, one slice looks better than parallel branches.** A single pruned slice reaches 31.7% with 74.6% fewer tokens than the monolith with tactical graph. Parallel branches reach 28.3%. The sample is still small.
+- **On hard puzzles, one slice looks better than parallel branches.** Single Pruned Slice reaches 31.7% with 74.6% fewer tokens than Monolith + Tactical Graph. Parallel branches reach 28.3%. The sample is still small.
 - **Save reasoning for disagreements.** Reasoning on every branch adds 1.9 points over conflict-only reasoning but increases output tokens by 98.6%.
 
 Code decides everything it can verify.  
