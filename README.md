@@ -6,10 +6,10 @@ Most agent systems add context. This benchmark removes it. Deterministic code co
 
 ## Main Findings
 
-- **Let code handle every check it can prove.** When a rule can be checked by simple math or search, don't ask an AI to guess it. On the mixed puzzles, code alone solves 35.0%, and giving the AI those code checks lifts accuracy from 31.5% to 47.8%. On harder `1800–2500` puzzles, code alone solves only 7.5%, showing the exact boundary where AI judgment is still needed.
-- **Smaller, cleaner instructions beat a giant manual.** On the mixed puzzles across 10 models, giving each branch only the rules for the current board lifts accuracy from 47.8% to 51.0% while cutting total tokens by 53.3%.
-- **On hard problems, one focused page beats a committee.** On `1800–2500` puzzles, sending one clean instruction slice reaches 31.7% at 74.6% fewer tokens than the monolith + code checks, while splitting into parallel branches scores 28.3%.
-- **Save slow thinking only for disagreements.** Asking the AI to think hard on every single branch adds only 1.9 points over thinking only when branches disagree, while nearly doubling output tokens by +98.6%. Isolating reasoning to key conflict decisions keeps cost low and avoids formatting errors.
+- **Let code handle every check it can prove.** On the mixed puzzles, the tactical graph alone solves 35.0%, and adding it to the monolith lifts accuracy from 31.5% to 47.8%. On harder `1800–2500` puzzles, code alone solves 7.5%, showing the exact boundary where AI judgment is still needed.
+- **Small and open-source models need context isolation.** Removing monolith noise lifts `gemma-3-4b-it` from 17.5% to 42.5% and brings `llama-3.3-70b-instruct` to 50.0% at 49.7% fewer tokens. For small and OSS models, we recommend a Graph Decision Tree with an arbiter, or one pruned slice on hard tasks, rather than a full manual.
+- **For top and reasoning models, stay lean and think only on conflict.** A single pruned slice (`31.7%` on `1800–2500` at `-74.6%` tokens) often matches or beats parallel branches, and isolating reasoning to conflict decisions cuts total tokens by 58.7% instead of burning +98.6% more output tokens on every branch.
+- **Track failures like regular software.** Pin every slice with a `sha256` hash, log immutable JSONL traces, and replay failing steps offline with contract tests before merging any prompt change.
 
 Code decides everything it can verify.  
 One pruned context handles the residual judgment.  
@@ -55,37 +55,37 @@ The selector drops 9 of 11 slices and keeps only the Averbakh/Dvoretsky opposite
 
 Forty puzzles per model with `seed=42` on [data/lichess_100_puzzles.json](data/lichess_100_puzzles.json), giving 400 decisions per arm.
 
-| Setup | Accuracy | Total tokens vs monolith + code checks |
+| Setup | Accuracy | Total tokens vs Monolith + Tactical Graph |
 | :--- | :---: | :---: |
-| Code checks only (0 LLM) | 35.0% | 0 LLM tokens |
-| Monolith (all instructions) | 31.5% | -3.7% |
-| Monolith + code checks | 47.8% | baseline |
-| Decision DAG (conflict reasoning) | 51.0% | -53.3% |
+| Tactical Graph Only (0 LLM) | 35.0% | 0 LLM tokens |
+| Monolith | 31.5% | -3.7% |
+| Monolith + Tactical Graph | 47.8% | baseline |
+| Graph Decision Tree (conflict reasoning) | 51.0% | -53.3% |
 
 On the 4 reasoning-capable models, keeping branches non-thinking and escalating only on conflict preserves most of the accuracy gain while avoiding output bloat.
 
-| Reasoning policy on 4 models | Accuracy | Total tokens vs monolith + code checks |
+| Reasoning policy on 4 models | Accuracy | Total tokens vs Monolith + Tactical Graph |
 | :--- | :---: | :---: |
-| Monolith + code checks | 51.9% | baseline |
-| Decision DAG (conflict reasoning only) | 55.6% | -58.7% |
-| Decision DAG (reasoning on all branches) | 57.5% | -5.2% |
+| Monolith + Tactical Graph | 51.9% | baseline |
+| Graph Decision Tree (conflict reasoning only) | 55.6% | -58.7% |
+| Graph Decision Tree (reasoning on all branches) | 57.5% | -5.2% |
 
 ### Held-Out Hard Puzzles
 
-On 40 held-out puzzles rated 1800–2500 in [data/lichess_hard_1800_2500.json](data/lichess_hard_1800_2500.json), code checks alone solve 7.5% because shallow tactical search cannot resolve deep multi-move lines. Across three tested models totaling 120 decisions per setup, one pruned context slice matches or beats both the monolith and parallel branches while cutting tokens by three quarters.
+On 40 held-out puzzles rated 1800–2500 in [data/lichess_hard_1800_2500.json](data/lichess_hard_1800_2500.json), the tactical graph alone solves 7.5% because shallow tactical search cannot resolve deep multi-move lines. Across three tested models totaling 120 decisions per setup, one pruned context slice matches or beats both the monolith and parallel branches while cutting tokens by three quarters.
 
-| Setup on `1800–2500` | Accuracy | Total tokens vs monolith + code checks |
+| Setup on `1800–2500` | Accuracy | Total tokens vs Monolith + Tactical Graph |
 | :--- | :---: | :---: |
-| Monolith (all instructions) | 25.0% | -6.0% |
-| Monolith + code checks | 30.0% | baseline |
-| Single pruned slice (1 branch) | 31.7% | -74.6% |
-| Decision DAG (parallel branches) | 28.3% | -46.6% |
+| Monolith | 25.0% | -6.0% |
+| Monolith + Tactical Graph | 30.0% | baseline |
+| Single Pruned Slice (1 branch) | 31.7% | -74.6% |
+| Graph Decision Tree (parallel branches) | 28.3% | -46.6% |
 
-In a separate 3-model ablation on the main puzzle set, executing code-verified wins directly before calling the Decision DAG matched or beat the Decision DAG alone on all three models while cutting total tokens by 67.8% to 84.0%.
+In a separate 3-model ablation on the main puzzle set, executing code-verified wins directly before calling the Graph Decision Tree matched or beat the Graph Decision Tree alone on all three models while cutting total tokens by 67.8% to 84.0%.
 
 ### Stockfish Championship Scoreboard
 
-| Model (Decision DAG) | Opponents | Score | Elo Estimate | Notes |
+| Model (Graph Decision Tree) | Opponents | Score | Elo Estimate | Notes |
 | :--- | :--- | :---: | :---: | :--- |
 | Gemini Neon | SF 1350..2400 | 7.0 / 8 | 2477 Elo | Checkmates at SF 2100 and SF 2400 |
 | Gemini Carbon | SF 2200 | 1.5 / 4 | 2107 Elo | 40-ply adjudicated |
