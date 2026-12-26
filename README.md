@@ -19,11 +19,9 @@ Reasoning is isolated to key conflict decisions.
 
 ## Method
 
-Python computes board features, tactical combinations, and refuted moves before any LLM call.
+The Graph Decision Tree runs isolated context branches in parallel and resolves them through a deterministic arbiter.
 
-A deterministic context selector then builds two or three isolated context branches. Each branch receives one focused context slice under 50 lines and a minimal state. Irrelevant context never enters the branch.
-
-A deterministic arbiter filters refuted moves and resolves agreement. Disagreement triggers one reasoning call.
+Python computes board features, tactical combinations, and refuted moves before any LLM call. A deterministic context selector then builds two or three isolated branches, each receiving one focused context slice under 50 lines and a minimal state. The arbiter filters refuted moves, resolves agreement, and triggers one reasoning call only on disagreement.
 
 <details>
 <summary>Example: opposite-colored bishops endgame (puzzle lichess_00A5m, rating 1965)</summary>
