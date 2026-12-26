@@ -1,8 +1,8 @@
 # chess-context-pruning-benchmark
 
-A benchmark of monolithic prompts against deterministic state computation, context pruning, and isolated context branches on chess puzzles.
+A benchmark comparing monolithic prompts against deterministic state extraction, context pruning, and isolated decision branches on chess puzzles.
 
-Most agent systems add context. This benchmark removes it. Deterministic code computes the current state and selects the smallest relevant context for each branch. Each branch sees one focused context slice and a minimal state. Irrelevant instructions never enter the branch. Code-verified answers execute without an LLM. Reasoning runs only when branches conflict.
+Instead of passing all domain rules and accumulated history into a single prompt, this harness computes board state in Python, prunes irrelevant instruction slices before any LLM call, and runs each active branch in a stateless frame with a bounded state summary. Verified tactical wins resolve without an LLM, and reasoning is enabled only when parallel branches disagree.
 
 ## Main Findings
 
@@ -106,9 +106,7 @@ In a separate 3-model ablation on the main puzzle set, executing code-verified w
 
 ## Principle
 
-Specialization is not created by adding instructions. It is created by removing everything the branch does not need.
-
-Do not give the model more context. Give each branch only the context it cannot work without.
+Keep deterministic checks in code, pass each LLM call only the context required for the current state, and isolate reasoning to conflict resolution.
 
 ## Reproduce & References
 
