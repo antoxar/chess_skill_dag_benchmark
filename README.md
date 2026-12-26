@@ -1,6 +1,6 @@
 # chess-context-pruning-benchmark
 
-A benchmark comparing monolithic prompts against deterministic state extraction, context pruning, and isolated decision branches on chess puzzles.
+An example of DAG-managed AI context on chess, comparing monolithic prompts against deterministic state extraction, context pruning, and isolated decision branches.
 
 Instead of passing all domain rules and accumulated history into a single prompt, this harness computes board state in Python, prunes irrelevant instruction slices before any LLM call, and runs each active branch in a stateless frame with a bounded state summary. Verified tactical wins resolve without an LLM, and reasoning is enabled only when parallel branches disagree.
 
