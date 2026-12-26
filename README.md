@@ -7,10 +7,9 @@ Instead of passing all domain rules and accumulated history into a single prompt
 ## Main Findings
 
 - **Let code handle every check it can prove.** On the mixed puzzles, code alone solves 35.0%. Giving those checks to the monolith lifts accuracy from 31.5% to 47.8%. On `1800–2500` puzzles, code alone solves 7.5%. Most hard decisions remain for the LLM.
-- **Pruned branches beat the monolith on the mixed set.** Across 10 models, accuracy rises from 47.8% to 51.0% while total tokens fall by 53.3%, with the largest gains on small and open-source models like `gemma-3-4b-it` jumping from 17.5% to 42.5%.
+- **Pruned branches beat the monolith on the mixed set.** Across 10 models, accuracy rises from 47.8% to 51.0% while total tokens fall by 53.3%. Smaller models gain the most: `gemma-3-4b-it` rises by 25.0 points, `gemini-2.5-flash-lite` by 10.0 points, and `gpt-4.1-mini` by 5.0 points.
 - **On hard puzzles, one slice looks better than parallel branches.** A single pruned slice reaches 31.7% with 74.6% fewer tokens than the monolith with tactical graph. Parallel branches reach 28.3%. The sample is still small.
 - **Save reasoning for disagreements.** Reasoning on every branch adds 1.9 points over conflict-only reasoning but increases output tokens by 98.6%.
-- **Track failures like regular software.** Pin every slice with a `sha256` hash, log immutable JSONL traces, and replay failing steps offline with contract tests before merging any prompt change.
 
 Code decides everything it can verify.  
 One pruned context handles the residual judgment.  
@@ -23,26 +22,28 @@ The Graph Decision Tree runs isolated context branches in parallel and resolves 
 
 Python computes board features, tactical combinations, and refuted moves before any LLM call. A deterministic context selector then builds two or three isolated branches, each receiving one focused context slice under 50 lines and a minimal state. The arbiter filters refuted moves, resolves agreement, and triggers one reasoning call only on disagreement.
 
+Every slice is pinned with a `sha256` hash. Runs are logged as immutable JSONL traces and can be replayed offline with contract tests.
+
 <details>
-<summary>Example: opposite-colored bishops endgame (puzzle lichess_00A5m, rating 1965)</summary>
+<summary>Example: opposite-colored bishops endgame, puzzle lichess_00A5m, rating 1965</summary>
 
 ```mermaid
 flowchart TD
     IN["Position lichess_00A5m: White Kc4 Bd3 vs Black Kd2 Be5<br/>FEN + minimal state"]
-    IN --> PY["Deterministic Python (0 LLM tokens):<br/>phase = endgame, ocb = True, checks = none, captures = none"]
+    IN --> PY["Deterministic Python, 0 LLM tokens:<br/>phase = endgame, ocb = True, checks = none, captures = none"]
 
-    PY -->|"Excluded (9 of 11 slices)"| PRUNED["Pruned: all opening, middlegame, queenless,<br/>single-queen, and tactics_forcing slices"]
-    PY -->|"Active slice 1 (~1.4 KB)"| B1["Branch 1: endgame_conversion<br/>+ king_dist=2, ocb=True + Averbakh/Dvoretsky motif"]
-    PY -->|"Active slice 2 (~1.2 KB)"| B2["Branch 2: opposite_bishops<br/>+ blockade & separated-passer checklist"]
+    PY -->|"Excluded, 9 of 11 slices"| PRUNED["Pruned: all opening, middlegame, queenless,<br/>single-queen, and tactics_forcing slices"]
+    PY -->|"Active slice 1, about 1.4 KB"| B1["Branch 1: endgame_conversion<br/>king_dist=2, ocb=True, Averbakh/Dvoretsky motif"]
+    PY -->|"Active slice 2, about 1.2 KB"| B2["Branch 2: opposite_bishops<br/>blockade and separated-passer checklist"]
 
-    B1 -->|"move_1, conf"| ARB["Arbiter (0 LLM tokens):<br/>filter mate refutations → consensus / priority"]
+    B1 -->|"move_1, conf"| ARB["Arbiter, 0 LLM tokens:<br/>filter mate refutations, then consensus or priority"]
     B2 -->|"move_2, conf"| ARB
 
-    ARB -->|"Agreement"| OUT["Output: d3f5 + minimal state (≤240 chars)"]
-    ARB -->|"Conflict"| ESC["1-Pass Reasoning Escalation"] --> OUT
+    ARB -->|"Agreement"| OUT["Output: d3f5 + minimal state, at most 240 chars"]
+    ARB -->|"Conflict"| ESC["One reasoning escalation"] --> OUT
 ```
 
-The selector drops 9 of 11 slices and keeps only the Averbakh/Dvoretsky opposite-colored bishop motif and the two matching endgame slices (~2.6 KB total instead of ~14 KB).
+The selector drops 9 of 11 slices and keeps only the Averbakh/Dvoretsky opposite-colored bishop motif and the two matching endgame slices. Total active context is about 2.6 KB instead of about 14 KB.
 
 </details>
 
@@ -79,6 +80,10 @@ On 40 held-out puzzles rated 1800–2500 in [data/lichess_hard_1800_2500.json](d
 | Monolith + Tactical Graph | 30.0% | baseline |
 | Single Pruned Slice (1 branch) | 31.7% | -74.6% |
 | Graph Decision Tree (parallel branches) | 28.3% | -46.6% |
+
+### Code-First Override Ablation
+
+The main Graph Decision Tree result does not execute verified wins automatically.
 
 In a separate 3-model ablation on the main puzzle set, executing code-verified wins directly before calling the Graph Decision Tree matched or beat the Graph Decision Tree alone on all three models while cutting total tokens by 67.8% to 84.0%.
 
