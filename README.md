@@ -6,12 +6,15 @@ Most agent systems add context. This benchmark removes it. Deterministic code co
 
 ## Main Findings
 
-- **Code closes shallow cases.** `graph-only` solves 35.0% of the mixed set but only 7.5% of `1800–2500` puzzles. Adding deterministic state lifts the monolith from 31.5% to 47.8%.
+- **Move every checkable decision into code.** On this puzzle sample, deterministic code alone solves 35.0%. Adding its state to the monolith lifts accuracy from 31.5% to 47.8%. On `1800–2500` puzzles, code alone falls to 7.5%. That drop marks the boundary where LLM judgment is still required.
 - **Pruned branches beat the monolith on the mixed set.** Accuracy rises from 47.8% to 51.0% across 10 models. Total tokens fall by 53.3%.
 - **One slice beats parallel branches on hard puzzles.** `router_only` reaches 31.7% with 74.6% fewer tokens than `flat + graph`. Parallel branches reach 28.3%.
 - **Reasoning belongs only on conflict.** Reasoning on every branch adds 1.9 points over conflict-only escalation but increases output tokens by 98.6%.
 
-The order is code first, one pruned context second, parallel branches only when validation proves they help.
+Code decides everything it can verify.  
+One pruned context handles the residual judgment.  
+Parallel branches run only when validation proves they help.  
+Reasoning runs only when branches conflict.
 
 ## Method
 
