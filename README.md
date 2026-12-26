@@ -6,9 +6,10 @@ Most agent systems add context. This benchmark removes it. Deterministic code co
 
 ## Main Findings
 
-- **Let code handle every check it can prove.** On the mixed puzzles, the tactical graph alone solves 35.0%, and adding it to the monolith lifts accuracy from 31.5% to 47.8%. On harder `1800–2500` puzzles, code alone solves 7.5%, showing the exact boundary where AI judgment is still needed.
-- **Small and open-source models need context isolation.** Removing monolith noise lifts `gemma-3-4b-it` from 17.5% to 42.5% and brings `llama-3.3-70b-instruct` to 50.0% at 49.7% fewer tokens. For small and OSS models, we recommend a Graph Decision Tree with an arbiter, or one pruned slice on hard tasks, rather than a full manual.
-- **For top and reasoning models, stay lean and think only on conflict.** A single pruned slice (`31.7%` on `1800–2500` at `-74.6%` tokens) often matches or beats parallel branches, and isolating reasoning to conflict decisions cuts total tokens by 58.7% instead of burning +98.6% more output tokens on every branch.
+- **Let code handle every check it can prove.** On the mixed puzzles, code alone solves 35.0%. Giving those checks to the monolith lifts accuracy from 31.5% to 47.8%. On `1800–2500` puzzles, code alone solves 7.5%. Most hard decisions remain for the LLM.
+- **Pruned branches beat the monolith on the mixed set.** Across 10 models, accuracy rises from 47.8% to 51.0% while total tokens fall by 53.3%, with the largest gains on small and open-source models like `gemma-3-4b-it` jumping from 17.5% to 42.5%.
+- **On hard puzzles, one slice looks better than parallel branches.** A single pruned slice reaches 31.7% with 74.6% fewer tokens than the monolith with tactical graph. Parallel branches reach 28.3%. The sample is still small.
+- **Save reasoning for disagreements.** Reasoning on every branch adds 1.9 points over conflict-only reasoning but increases output tokens by 98.6%.
 - **Track failures like regular software.** Pin every slice with a `sha256` hash, log immutable JSONL traces, and replay failing steps offline with contract tests before merging any prompt change.
 
 Code decides everything it can verify.  
@@ -83,25 +84,15 @@ On 40 held-out puzzles rated 1800–2500 in [data/lichess_hard_1800_2500.json](d
 
 In a separate 3-model ablation on the main puzzle set, executing code-verified wins directly before calling the Graph Decision Tree matched or beat the Graph Decision Tree alone on all three models while cutting total tokens by 67.8% to 84.0%.
 
-### Stockfish Championship Scoreboard
-
-| Model (Graph Decision Tree) | Opponents | Score | Elo Estimate | Notes |
-| :--- | :--- | :---: | :---: | :--- |
-| Gemini Neon | SF 1350..2400 | 7.0 / 8 | 2477 Elo | Checkmates at SF 2100 and SF 2400 |
-| Gemini Carbon | SF 2200 | 1.5 / 4 | 2107 Elo | 40-ply adjudicated |
-| Gemini Hydrogen | SF 1320 / 1800 | 5.5 / 8 | 1761 Elo | 1.5/2 vs SF 1350 on HEAD DAG |
-| gemini-3-flash-preview | SF 1320..2000 | 3-0-21 | 1189 Elo | 1.0/2 vs SF 1350 over 80 plies |
-
 ## Limitations
 
 - Chess provides a deterministic tactical graph and exact engine oracle, unlike open-ended text domains.
-- The 400-decision cohort repeats the same 40 puzzles across 10 models, and `p=0.0479` on the 51.8% study arm is driven by `gemma-3-4b-it`, with `p=0.4709` without it.
-- Paired statistics are not computed for the 51.0% recommended policy because its standalone trace files stored only aggregate metrics.
-- The 53.3% cohort token reduction combines context pruning with disabling branch reasoning; on non-thinking runs alone, `dag` cuts total tokens by 47.4%.
+- The 400-decision cohort repeats the same 40 puzzles across 10 models, and `p=0.0479` on the 51.8% branch-reasoning study is driven by `gemma-3-4b-it`, with `p=0.4709` without it.
+- Paired statistics are not computed for the 51.0% Graph Decision Tree policy because its standalone trace files stored only aggregate metrics.
+- The 53.3% cohort token reduction combines context pruning with disabling branch reasoning; on non-thinking runs alone, the Graph Decision Tree cuts total tokens by 47.4%.
 - Enabling reasoning on all branches increases output tokens by 98.6% on the 4 reasoning models and caused 25 of 40 format failures on `nemotron-3.5-lightning`.
-- Parallel `dag` branches make 2 to 3 calls per ply plus optional escalation instead of 1 call, affecting latency and rate limits.
-- `router_only`, `graph_auto_override`, and the `1800–2500` held-out check cover 3 models at 40 puzzles on a single seed.
-- Championship Elo estimates rely on 4 to 8 games per model with cutoff adjudications and wide confidence intervals.
+- Parallel Graph Decision Tree branches make 2 to 3 calls per ply plus optional escalation instead of 1 call for the Monolith, affecting latency and rate limits.
+- Single Pruned Slice, Code-First Override, and the `1800–2500` held-out check cover 3 models at 40 puzzles on a single seed.
 
 ## Principle
 
