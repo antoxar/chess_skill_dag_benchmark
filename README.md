@@ -55,7 +55,7 @@ The selector drops 9 of 11 slices and keeps only the Averbakh/Dvoretsky opposite
 
 ### 10-Model Cohort
 
-Forty puzzles per model with `seed=42` on [data/lichess_100_puzzles.json](data/lichess_100_puzzles.json), giving 400 decisions per arm.
+Each model is evaluated on strict exact match against the ground-truth best move across 40 Lichess puzzles rated 1200–2500 (`seed=42`, no opening book) in [data/lichess_100_puzzles.json](data/lichess_100_puzzles.json), giving 400 decisions per setup. The 51.0% cohort mean spans weak/tiny models up to frontier models: under DAG-Managed Context, accuracy ranges from 35.0% (`gpt-4.1-nano`) and 42.5% (`gemma-3-4b-it`) to 60.0% (`gpt-4.1-mini`) and 80.0% (`gemini-3-flash-preview`).
 
 | Setup | Accuracy | Total tokens vs Monolith + Tactical Graph |
 | :--- | :---: | :---: |
