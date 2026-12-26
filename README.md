@@ -20,15 +20,25 @@ A deterministic context selector then builds two or three isolated context branc
 A deterministic arbiter filters refuted moves and resolves agreement. Disagreement triggers one reasoning call.
 
 <details>
-<summary>Example: what one isolated branch sees vs. the monolith</summary>
+<summary>Example: opposite-colored bishops endgame (puzzle lichess_00A5m, rating 1965)</summary>
 
-Instead of loading all 11 instruction sets at once (~14 KB), the context selector activates only 1 to 3 slices for the current board state:
+```mermaid
+flowchart TD
+    IN["Position lichess_00A5m: White Kc4 Bd3 vs Black Kd2 Be5<br/>FEN + minimal state"]
+    IN --> PY["Deterministic Python (0 LLM tokens):<br/>phase = endgame, ocb = True, checks = none, captures = none"]
 
-- **Tactical & endgame slices:** `tactics_forcing`, `endgame_conversion`
-- **Structural & opening slices:** `middlegame_attack`, `opposite_bishops`, `queenless_play`, `single_queen_asymmetry`, `anti_gambit_tactics`, `open_game`, `semi_open_game`, `closed_center`, `opening_principles`
-- **Deterministic state:** known book lines in `data/opening_book.json`, classical game motifs in `data/historical_patterns.json`, and verified wins / mate refutations from `src/patterns.py`
+    PY -->|"Excluded (9 of 11 slices)"| PRUNED["Pruned: all opening, middlegame, queenless,<br/>single-queen, and tactics_forcing slices"]
+    PY -->|"Active slice 1 (~1.4 KB)"| B1["Branch 1: endgame_conversion<br/>+ king_dist=2, ocb=True + Averbakh/Dvoretsky motif"]
+    PY -->|"Active slice 2 (~1.2 KB)"| B2["Branch 2: opposite_bishops<br/>+ blockade & separated-passer checklist"]
 
-In an endgame with opposite-colored bishops, the branch receives only `endgame_conversion` + `opposite_bishops` + `tactics_forcing` (around 1.2–1.4 KB per branch), the `FEN`, and a minimal state under 240 characters—while all opening and queen-middlegame slices stay out of the prompt.
+    B1 -->|"move_1, conf"| ARB["Arbiter (0 LLM tokens):<br/>filter mate refutations → consensus / priority"]
+    B2 -->|"move_2, conf"| ARB
+
+    ARB -->|"Agreement"| OUT["Output: d3f5 + minimal state (≤240 chars)"]
+    ARB -->|"Conflict"| ESC["1-Pass Reasoning Escalation"] --> OUT
+```
+
+The selector drops 9 of 11 slices and keeps only the Averbakh/Dvoretsky opposite-colored bishop motif and the two matching endgame slices (~2.6 KB total instead of ~14 KB).
 
 </details>
 
