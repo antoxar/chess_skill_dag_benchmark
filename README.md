@@ -19,6 +19,19 @@ A deterministic context selector then builds two or three isolated context branc
 
 A deterministic arbiter filters refuted moves and resolves agreement. Disagreement triggers one reasoning call.
 
+<details>
+<summary>Example: what one isolated branch sees vs. the monolith</summary>
+
+Instead of loading all 11 instruction sets at once (~14 KB), the context selector activates only 1 to 3 slices for the current board state:
+
+- **Tactical & endgame slices:** `tactics_forcing`, `endgame_conversion`
+- **Structural & opening slices:** `middlegame_attack`, `opposite_bishops`, `queenless_play`, `single_queen_asymmetry`, `anti_gambit_tactics`, `open_game`, `semi_open_game`, `closed_center`, `opening_principles`
+- **Deterministic state:** known book lines in `data/opening_book.json`, classical game motifs in `data/historical_patterns.json`, and verified wins / mate refutations from `src/patterns.py`
+
+In an endgame with opposite-colored bishops, the branch receives only `endgame_conversion` + `opposite_bishops` + `tactics_forcing` (around 1.2–1.4 KB per branch), the `FEN`, and a minimal state under 240 characters—while all opening and queen-middlegame slices stay out of the prompt.
+
+</details>
+
 ## Key Results
 
 ![Exact-Match Accuracy and Token Savings](docs/accuracy_chart.svg)
