@@ -6,15 +6,15 @@ Most agent systems add context. This benchmark removes it. Deterministic code co
 
 ## Main Findings
 
-- **Move every checkable decision into code.** On this puzzle sample, deterministic code alone solves 35.0%. Adding its state to the monolith lifts accuracy from 31.5% to 47.8%. On `1800–2500` puzzles, code alone falls to 7.5%. That drop marks the boundary where LLM judgment is still required.
-- **Pruned branches beat the monolith on the mixed set.** Accuracy rises from 47.8% to 51.0% across 10 models. Total tokens fall by 53.3%.
-- **One slice beats parallel branches on hard puzzles.** `router_only` reaches 31.7% with 74.6% fewer tokens than `flat + graph`. Parallel branches reach 28.3%.
-- **Reasoning belongs only on conflict.** Reasoning on every branch adds 1.9 points over conflict-only escalation but increases output tokens by 98.6%.
+- **Let code handle every check it can prove.** When a rule can be checked by simple math or search, don't ask an AI to guess it. On the mixed puzzles, code alone solves 35.0%, and giving the AI those code checks lifts accuracy from 31.5% to 47.8%. On harder `1800–2500` puzzles, code alone solves only 7.5%, showing the exact boundary where AI judgment is still needed.
+- **Smaller, cleaner instructions beat a giant manual.** On the mixed puzzles across 10 models, giving each branch only the rules for the current board lifts accuracy from 47.8% to 51.0% while cutting total tokens by 53.3%.
+- **On hard problems, one focused page beats a committee.** On `1800–2500` puzzles, sending one clean instruction slice via `router_only` reaches 31.7% at 74.6% fewer tokens than the full manual, while splitting into parallel branches scores 28.3%.
+- **Save slow thinking only for disagreements.** Asking the AI to think hard on every single branch adds only 1.9 points over thinking only when branches disagree, while nearly doubling output tokens by +98.6%. Isolating reasoning to key conflict decisions keeps cost low and avoids formatting errors.
 
 Code decides everything it can verify.  
 One pruned context handles the residual judgment.  
 Parallel branches run only when validation proves they help.  
-Reasoning runs only when branches conflict.
+Reasoning is isolated to key conflict decisions.
 
 ## Method
 
