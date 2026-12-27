@@ -1,115 +1,116 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="580" viewBox="0 0 980 580">
-<rect x="0" y="0" width="980" height="580" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-<text x="28" y="36" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Exact-Match Accuracy &amp; Token Savings (N=40/model, seed=42)</text>
-<text x="28" y="58" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13">10-model cohort: flat 31.5% → flat + graph 47.8% → dag (rec.) 51.0% | -53.3% total tokens (-50.8% in, -66.5% out)</text>
-<text x="195" y="80" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Exact-Match Accuracy (%)</text>
-<text x="750" y="80" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Total Tokens vs flat + graph</text>
-<line x1="195.0" y1="102" x2="195.0" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="195.0" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">0%</text>
-<line x1="290.6" y1="102" x2="290.6" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="290.6" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">20%</text>
-<line x1="386.1" y1="102" x2="386.1" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="386.1" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">40%</text>
-<line x1="481.7" y1="102" x2="481.7" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="481.7" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">60%</text>
-<line x1="577.2" y1="102" x2="577.2" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="577.2" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">80%</text>
-<line x1="362.2" y1="98" x2="362.2" y2="518" stroke="#f0883e" stroke-width="1.5" stroke-dasharray="5,4"/>
-<text x="362.2" y="94" fill="#f0883e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">graph-only: 35.0%</text>
-<line x1="750.0" y1="102" x2="750.0" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="750.0" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">0%</text>
-<line x1="807.4" y1="102" x2="807.4" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="807.4" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">-25%</text>
-<line x1="864.7" y1="102" x2="864.7" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="864.7" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">-50%</text>
-<line x1="922.1" y1="102" x2="922.1" y2="518" stroke="#21262d" stroke-width="1"/>
-<text x="922.1" y="536" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">-75%</text>
-<text x="183" y="126.8" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gemini-3-flash-preview</text>
-<rect x="195" y="108.0" width="310.6" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="118.5" width="370.3" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="129.1" width="382.2" height="8.5" rx="3" fill="#3fb950"/>
-<text x="585.2" y="126.8" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">80.0%</text>
-<text x="623.2" y="126.8" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+2.5)</text>
-<rect x="750" y="116.8" width="165.3" height="12" rx="3" fill="#a371f7"/>
-<text x="921.3" y="126.8" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-72.0%</text>
-<text x="183" y="168.4" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gpt-4.1-mini</text>
-<rect x="195" y="149.7" width="155.3" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="160.2" width="262.8" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="170.7" width="286.7" height="8.5" rx="3" fill="#3fb950"/>
-<text x="489.7" y="168.4" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">60.0%</text>
-<text x="527.7" y="168.4" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+5.0)</text>
-<rect x="750" y="158.4" width="116.1" height="12" rx="3" fill="#a371f7"/>
-<text x="872.1" y="168.4" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-50.6%</text>
-<text x="183" y="210.0" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">claude-haiku-4.5</text>
-<rect x="195" y="191.2" width="131.4" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="201.8" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="212.2" width="238.9" height="8.5" rx="3" fill="#3fb950"/>
-<text x="441.9" y="210.0" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">50.0%</text>
-<text x="479.9" y="210.0" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+2.5)</text>
-<rect x="750" y="200.0" width="127.0" height="12" rx="3" fill="#a371f7"/>
-<text x="883.0" y="210.0" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-55.4%</text>
-<text x="183" y="251.6" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">deepseek-chat</text>
-<rect x="195" y="232.9" width="155.3" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="243.4" width="262.8" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="253.9" width="250.8" height="8.5" rx="3" fill="#3fb950"/>
-<text x="465.8" y="251.6" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">52.5%</text>
-<text x="503.8" y="251.6" fill="#f85149" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(-2.5)</text>
-<rect x="750" y="241.6" width="110.1" height="12" rx="3" fill="#a371f7"/>
-<text x="866.1" y="251.6" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-48.0%</text>
-<text x="183" y="293.2" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">llama-3.3-70b-instruct</text>
-<rect x="195" y="274.4" width="131.4" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="284.9" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="295.4" width="238.9" height="8.5" rx="3" fill="#3fb950"/>
-<text x="441.9" y="293.2" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">50.0%</text>
-<text x="479.9" y="293.2" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+2.5)</text>
-<rect x="750" y="283.2" width="114.0" height="12" rx="3" fill="#a371f7"/>
-<text x="870.0" y="293.2" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-49.7%</text>
-<text x="183" y="334.8" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gemini-2.5-flash-lite</text>
-<rect x="195" y="316.1" width="155.3" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="326.6" width="179.2" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="337.1" width="226.9" height="8.5" rx="3" fill="#3fb950"/>
-<text x="429.9" y="334.8" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">47.5%</text>
-<text x="467.9" y="334.8" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+10.0)</text>
-<rect x="750" y="324.8" width="147.6" height="12" rx="3" fill="#a371f7"/>
-<text x="903.6" y="334.8" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-64.3%</text>
-<text x="183" y="376.4" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gpt-4o-mini</text>
-<rect x="195" y="357.7" width="143.3" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="368.2" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="378.7" width="226.9" height="8.5" rx="3" fill="#3fb950"/>
-<text x="429.9" y="376.4" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">47.5%</text>
-<text x="467.9" y="376.4" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(0.0)</text>
-<rect x="750" y="366.4" width="113.0" height="12" rx="3" fill="#a371f7"/>
-<text x="869.0" y="376.4" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-49.3%</text>
-<text x="183" y="418.0" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">nemotron-3.5-lightning</text>
-<rect x="195" y="399.2" width="143.3" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="409.8" width="215.0" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="420.2" width="215.0" height="8.5" rx="3" fill="#3fb950"/>
-<text x="418.0" y="418.0" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">45.0%</text>
-<text x="456.0" y="418.0" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(0.0)</text>
-<rect x="750" y="408.0" width="68.8" height="12" rx="3" fill="#a371f7"/>
-<text x="824.8" y="418.0" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-30.0%</text>
-<text x="183" y="459.6" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gemma-3-4b-it</text>
-<rect x="195" y="440.9" width="47.8" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="451.4" width="83.6" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="461.9" width="203.1" height="8.5" rx="3" fill="#3fb950"/>
-<text x="406.1" y="459.6" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">42.5%</text>
-<text x="444.1" y="459.6" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+25.0)</text>
-<rect x="750" y="449.6" width="95.8" height="12" rx="3" fill="#a371f7"/>
-<text x="851.8" y="459.6" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-41.8%</text>
-<text x="183" y="501.2" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gpt-4.1-nano</text>
-<rect x="195" y="482.5" width="131.4" height="8.5" rx="3" fill="#8b949e"/>
-<rect x="195" y="493.0" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
-<rect x="195" y="503.5" width="167.2" height="8.5" rx="3" fill="#3fb950"/>
-<text x="429.9" y="501.2" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">35.0%</text>
-<text x="467.9" y="501.2" fill="#f85149" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(-12.5)</text>
-<rect x="750" y="491.2" width="110.9" height="12" rx="3" fill="#a371f7"/>
-<text x="866.9" y="501.2" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-48.3%</text>
-<rect x="195" y="550" width="12" height="12" rx="3" fill="#8b949e"/>
-<text x="213" y="560" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">flat</text>
-<rect x="275" y="550" width="12" height="12" rx="3" fill="#58a6ff"/>
-<text x="293" y="560" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">flat + graph</text>
-<rect x="395" y="550" width="12" height="12" rx="3" fill="#3fb950"/>
-<text x="413" y="560" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">dag (rec.)</text>
-<rect x="750" y="550" width="12" height="12" rx="3" fill="#a371f7"/>
-<text x="768" y="560" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">total tokens saved vs flat + graph</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="610" viewBox="0 0 980 610">
+<rect x="0" y="0" width="980" height="610" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="28" y="36" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">DAG-Managed Context: Exact-Match Accuracy &amp; Token Savings</text>
+<text x="28" y="58" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5">10-model cohort (40 hard puzzles/model, seed=42): Monolith 31.5% → Monolith+Graph 47.8% → DAG-Managed 51.0% (-53.3% total tokens)</text>
+<text x="195" y="84" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Exact-Match Accuracy (%)</text>
+<text x="750" y="84" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Total Tokens vs Monolith + Graph</text>
+<line x1="195.0" y1="108" x2="195.0" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="195.0" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">0%</text>
+<line x1="290.6" y1="108" x2="290.6" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="290.6" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">20%</text>
+<line x1="386.1" y1="108" x2="386.1" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="386.1" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">40%</text>
+<line x1="481.7" y1="108" x2="481.7" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="481.7" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">60%</text>
+<line x1="577.2" y1="108" x2="577.2" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="577.2" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">80%</text>
+<line x1="362.2" y1="104" x2="362.2" y2="522" stroke="#f0883e" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="362.2" y="99" fill="#f0883e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">Tactical Graph Only (0 LLM): 35.0%</text>
+<line x1="750.0" y1="108" x2="750.0" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="750.0" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">0%</text>
+<line x1="807.4" y1="108" x2="807.4" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="807.4" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">-25%</text>
+<line x1="864.7" y1="108" x2="864.7" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="864.7" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">-50%</text>
+<line x1="922.1" y1="108" x2="922.1" y2="522" stroke="#21262d" stroke-width="1"/>
+<text x="922.1" y="540" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">-75%</text>
+<text x="183" y="132.7" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gemini-3-flash-preview</text>
+<rect x="195" y="113.9" width="310.6" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="124.4" width="370.3" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="134.9" width="382.2" height="8.5" rx="3" fill="#3fb950"/>
+<text x="585.2" y="132.7" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">80.0%</text>
+<text x="623.2" y="132.7" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+2.5)</text>
+<rect x="750" y="122.7" width="165.3" height="12" rx="3" fill="#a371f7"/>
+<text x="921.3" y="132.7" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-72.0%</text>
+<text x="183" y="174.1" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gpt-4.1-mini</text>
+<rect x="195" y="155.3" width="155.3" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="165.8" width="262.8" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="176.3" width="286.7" height="8.5" rx="3" fill="#3fb950"/>
+<text x="489.7" y="174.1" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">60.0%</text>
+<text x="527.7" y="174.1" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+5.0)</text>
+<rect x="750" y="164.1" width="116.1" height="12" rx="3" fill="#a371f7"/>
+<text x="872.1" y="174.1" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-50.6%</text>
+<text x="183" y="215.5" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">claude-haiku-4.5</text>
+<rect x="195" y="196.8" width="131.4" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="207.2" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="217.8" width="238.9" height="8.5" rx="3" fill="#3fb950"/>
+<text x="441.9" y="215.5" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">50.0%</text>
+<text x="479.9" y="215.5" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+2.5)</text>
+<rect x="750" y="205.5" width="127.0" height="12" rx="3" fill="#a371f7"/>
+<text x="883.0" y="215.5" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-55.4%</text>
+<text x="183" y="256.9" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">deepseek-chat</text>
+<rect x="195" y="238.1" width="155.3" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="248.6" width="262.8" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="259.1" width="250.8" height="8.5" rx="3" fill="#3fb950"/>
+<text x="465.8" y="256.9" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">52.5%</text>
+<text x="503.8" y="256.9" fill="#f85149" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(-2.5)</text>
+<rect x="750" y="246.9" width="110.1" height="12" rx="3" fill="#a371f7"/>
+<text x="866.1" y="256.9" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-48.0%</text>
+<text x="183" y="298.3" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">llama-3.3-70b-instruct</text>
+<rect x="195" y="279.6" width="131.4" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="290.1" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="300.6" width="238.9" height="8.5" rx="3" fill="#3fb950"/>
+<text x="441.9" y="298.3" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">50.0%</text>
+<text x="479.9" y="298.3" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+2.5)</text>
+<rect x="750" y="288.3" width="114.0" height="12" rx="3" fill="#a371f7"/>
+<text x="870.0" y="298.3" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-49.7%</text>
+<text x="183" y="339.7" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gemini-2.5-flash-lite</text>
+<rect x="195" y="320.9" width="155.3" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="331.4" width="179.2" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="341.9" width="226.9" height="8.5" rx="3" fill="#3fb950"/>
+<text x="429.9" y="339.7" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">47.5%</text>
+<text x="467.9" y="339.7" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+10.0)</text>
+<rect x="750" y="329.7" width="147.6" height="12" rx="3" fill="#a371f7"/>
+<text x="903.6" y="339.7" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-64.3%</text>
+<text x="183" y="381.1" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gpt-4o-mini</text>
+<rect x="195" y="362.3" width="143.3" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="372.8" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="383.3" width="226.9" height="8.5" rx="3" fill="#3fb950"/>
+<text x="429.9" y="381.1" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">47.5%</text>
+<text x="467.9" y="381.1" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(0.0)</text>
+<rect x="750" y="371.1" width="113.0" height="12" rx="3" fill="#a371f7"/>
+<text x="869.0" y="381.1" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-49.3%</text>
+<text x="183" y="422.5" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">nemotron-3.5-lightning</text>
+<rect x="195" y="403.8" width="143.3" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="414.2" width="215.0" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="424.8" width="215.0" height="8.5" rx="3" fill="#3fb950"/>
+<text x="418.0" y="422.5" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">45.0%</text>
+<text x="456.0" y="422.5" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(0.0)</text>
+<rect x="750" y="412.5" width="68.8" height="12" rx="3" fill="#a371f7"/>
+<text x="824.8" y="422.5" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-30.0%</text>
+<text x="183" y="463.9" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gemma-3-4b-it</text>
+<rect x="195" y="445.1" width="47.8" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="455.6" width="83.6" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="466.1" width="203.1" height="8.5" rx="3" fill="#3fb950"/>
+<text x="406.1" y="463.9" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">42.5%</text>
+<text x="444.1" y="463.9" fill="#3fb950" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(+25.0)</text>
+<rect x="750" y="453.9" width="95.8" height="12" rx="3" fill="#a371f7"/>
+<text x="851.8" y="463.9" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-41.8%</text>
+<text x="183" y="505.3" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" text-anchor="end">gpt-4.1-nano</text>
+<rect x="195" y="486.5" width="131.4" height="8.5" rx="3" fill="#8b949e"/>
+<rect x="195" y="497.0" width="226.9" height="8.5" rx="3" fill="#58a6ff"/>
+<rect x="195" y="507.5" width="167.2" height="8.5" rx="3" fill="#3fb950"/>
+<text x="429.9" y="505.3" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">35.0%</text>
+<text x="467.9" y="505.3" fill="#f85149" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500">(-12.5)</text>
+<rect x="750" y="495.3" width="110.9" height="12" rx="3" fill="#a371f7"/>
+<text x="866.9" y="505.3" fill="#d2a8ff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">-48.3%</text>
+<rect x="195" y="554" width="12" height="12" rx="3" fill="#8b949e"/>
+<text x="213" y="564" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">Monolith</text>
+<rect x="287" y="554" width="12" height="12" rx="3" fill="#58a6ff"/>
+<text x="305" y="564" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">Monolith + Tactical Graph</text>
+<rect x="470" y="554" width="12" height="12" rx="3" fill="#3fb950"/>
+<text x="488" y="564" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">DAG-Managed Context</text>
+<rect x="750" y="554" width="12" height="12" rx="3" fill="#a371f7"/>
+<text x="768" y="564" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12">Tokens saved vs Monolith + Graph</text>
+<text x="28" y="592" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Takeaway: Code decides verifiable checks → Pruned context handles residual judgment → Reasoning runs only on conflict (-58.7% tokens on reasoning models)</text>
 </svg>
